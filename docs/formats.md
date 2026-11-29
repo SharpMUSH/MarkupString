@@ -92,8 +92,12 @@ line.Render(MarkupFormat.Ansi);    // A map of the city The door creaks.
 | `Relocate`, `LoginPrompt` | `<RELOCATE>`, `<USER>` / `<PASSWORD>` | nothing | `ms-relocate`, `ms-login` | nothing |
 | `Bell` | U+0007 | U+0007 | `ms-bell` | ANSI U+0007 |
 
-`CommandMenuMarkup` is a `ms-menu` element whose `data-commands` holds the choices as JSON,
-`HighlightMarkup` a `ms-highlight` with its background, and `LinkGroupMarkup` a `ms-link-group` with
+`CommandMenuMarkup` is written in MXP as one `<SEND HREF="a|b" HINT="hint|A|B">`: a click sends the
+first command, and a client with menus (Mudlet, MUSHclient) offers every choice on a right-click. A choice
+whose command holds `|` or a control character is left out, since MXP cannot separate it; a label holding
+`|` gives way to its command. Pueblo has no menus, so it is a link to the first command (`<a xch_cmd>`, with
+`xch_mode="prompt"` for `Prompt`). ANSI and Plain write the text. In HTML it is a `ms-menu` element whose
+`data-commands` holds the choices as JSON, `HighlightMarkup` a `ms-highlight` with its background, and `LinkGroupMarkup` a `ms-link-group` with
 its `data-group`, so an expiry can find its links.
 
 An `ms-` element is a hook: the page decides what a clear, a pane or a gauge looks like.

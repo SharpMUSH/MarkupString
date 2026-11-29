@@ -8,6 +8,13 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+### Added
+
+- `CommandMenuMarkup` is written in MXP and Pueblo. MXP gets one `<SEND HREF="a|b" HINT="hint|A|B">` around
+  the whole text, so Mudlet and MUSHclient offer every choice on a right-click; Pueblo, which has no menus, gets
+  a link to the first command. A choice MXP cannot separate (a `|` or a control character in its command) is
+  left out. Both formats wrote only the text before.
+
 ### Fixed
 
 - A heavy rule, and the line between several titles on a heavy rule or box edge, is drawn 2px thick in HTML, as a

@@ -199,6 +199,59 @@ public class SharedVocabularyTests
 		}
 	}
 
+	[Test]
+	public async Task AMenuIsOneSendInMxpAndItsFirstCommandInPueblo()
+	{
+		var menu = MarkupText.Wrap(new CommandMenuMarkup([new("Look", "look Wren"), new("Page", "page Wren=")], "Wren"),
+			MarkupText.Plain("Wren"));
+
+		await Assert.That(Render(menu, MarkupFormat.Mxp)).IsEqualTo(
+			"<SEND HREF=\"look Wren|page Wren=\" HINT=Wren|Look|Page>Wren</SEND>");
+		await Assert.That(Render(menu, MarkupFormat.Pueblo)).IsEqualTo(
+			"<a xch_cmd=\"look Wren\" xch_hint=\"Wren\">Wren</a>");
+		await Assert.That(Render(menu, MarkupFormat.Ansi)).IsEqualTo("Wren");
+		await Assert.That(Render(menu, MarkupFormat.Plain)).IsEqualTo("Wren");
+	}
+
+	[Test]
+	public async Task AMenuOverSeveralRunsIsOneLink()
+	{
+		var name = MarkupText.Concat([
+			MarkupText.Wrap(AnsiMarkup.Create(foreground: new AnsiColor.Rgb(255, 0, 0)), MarkupText.Plain("Wr")),
+			MarkupText.Plain("en")]);
+		var menu = MarkupText.Wrap(new CommandMenuMarkup([new("Look", "look Wren"), new("Page", "page Wren=")]), name);
+
+		var mxp = Render(menu, MarkupFormat.Mxp);
+		var pueblo = Render(menu, MarkupFormat.Pueblo);
+
+		await Assert.That(mxp.Split("<SEND").Length).IsEqualTo(2);
+		await Assert.That(mxp).EndsWith("en</SEND>");
+		await Assert.That(pueblo.Split("<a ").Length).IsEqualTo(2);
+		await Assert.That(pueblo).EndsWith("en</a>");
+	}
+
+	[Test]
+	public async Task AMenuOfOneChoiceHintsWithItsLabelAndAPromptIsMarked()
+	{
+		var menu = MarkupText.Wrap(new CommandMenuMarkup([new("Say something", "say ")], Prompt: true), MarkupText.Plain("talk"));
+
+		await Assert.That(Render(menu, MarkupFormat.Mxp)).IsEqualTo("<SEND HREF=\"say \" HINT=\"Say something\" PROMPT>talk</SEND>");
+		await Assert.That(Render(menu, MarkupFormat.Pueblo)).IsEqualTo(
+			"<a xch_cmd=\"say \" xch_hint=\"Say something\" xch_mode=\"prompt\">talk</a>");
+	}
+
+	[Test]
+	public async Task AMenuLeavesOutAChoiceMxpCannotSeparate()
+	{
+		var menu = MarkupText.Wrap(
+			new CommandMenuMarkup([new("Pipe", "think a|b"), new("Look", "look"), new("Odd|label", "inventory")]),
+			MarkupText.Plain("here"));
+		var none = MarkupText.Wrap(new CommandMenuMarkup([new("Pipe", "think a|b")]), MarkupText.Plain("here"));
+
+		await Assert.That(Render(menu, MarkupFormat.Mxp)).IsEqualTo("<SEND HREF=look|inventory HINT=Look|Look|inventory>here</SEND>");
+		await Assert.That(Render(none, MarkupFormat.Mxp)).IsEqualTo("here");
+	}
+
 	// ── MXP holds each element to the client's answer ────────────────────────────
 
 	[Test]

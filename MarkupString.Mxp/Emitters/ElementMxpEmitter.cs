@@ -17,7 +17,7 @@ internal sealed class ElementMxpEmitter(Type markupType, Func<string, bool>? sup
 	[
 		typeof(SoundMarkup), typeof(SoundStopMarkup), typeof(ImageMarkup), typeof(PaneMarkup),
 		typeof(ExpireLinksMarkup), typeof(RelocateMarkup), typeof(LoginPromptMarkup),
-		typeof(VariableMarkup), typeof(GaugeMarkup), typeof(StatusMarkup),
+		typeof(VariableMarkup), typeof(GaugeMarkup), typeof(StatusMarkup), typeof(CommandMenuMarkup),
 	];
 
 	public Type MarkupType { get; } = markupType;
@@ -172,10 +172,56 @@ internal sealed class ElementMxpEmitter(Type markupType, Func<string, bool>? sup
 					.Close();
 				return;
 
+			case CommandMenuMarkup menu:
+				WriteMenu(menu, body, context, output);
+				return;
+
 			default:
 				output.Write(body);
 				return;
 		}
+	}
+
+	/// <summary>
+	/// A menu as one <c>&lt;SEND&gt;</c>: a click sends the first command, and a client with menus offers every
+	/// choice by its label (the hint first, then one label a command). MXP separates the commands with <c>|</c>,
+	/// so a choice whose command holds one, or a control character, is left out; with none left, only the text.
+	/// </summary>
+	private static void WriteMenu(CommandMenuMarkup menu, ReadOnlySpan<char> body, in EmitContext context, IBufferWriter<char> output)
+	{
+		var choices = menu.Choices.Where(choice => choice.Command.Length > 0 && !HasSeparatorOrControl(choice.Command)).ToArray();
+		if (choices.Length == 0)
+		{
+			output.Write(body);
+			return;
+		}
+
+		// One link around the whole text, however many runs an inner layer splits it into.
+		if (context.StartsRegion(menu))
+		{
+			var hint = choices.Length == 1
+				? menu.Hint ?? Label(choices[0])
+				: string.Join("|", [menu.Hint ?? Label(choices[0]), .. choices.Select(Label)]);
+			new MxpTag(output).Open("SEND")
+				.Named("HREF", string.Join("|", choices.Select(choice => choice.Command)))
+				.Named("HINT", hint)
+				.Flag("PROMPT", menu.Prompt)
+				.Close();
+		}
+
+		output.Write(body);
+		if (context.EndsRegion(menu)) output.Write("</SEND>");
+	}
+
+	/// <summary>A choice's label for the menu; a label holding the separator gives way to the command.</summary>
+	private static string Label(CommandChoice choice) =>
+		choice.Label.Length > 0 && !HasSeparatorOrControl(choice.Label) ? choice.Label : choice.Command;
+
+	private static bool HasSeparatorOrControl(string text)
+	{
+		foreach (var c in text)
+			if (c == '|' || char.IsControl(c)) return true;
+		return false;
 	}
 
 	private bool Supports(string element) => supports?.Invoke(element) ?? true;
