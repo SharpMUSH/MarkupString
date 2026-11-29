@@ -30,7 +30,7 @@ var link = MarkupText.Wrap(
   MarkupText.Wrap(AnsiCodeParser.Parse("hr"), "north"));
 
 link.Render(MarkupFormat.Html);    // <span style="color: #ff5555"><a class="ms-cmd-link" role="button" tabindex="0" xch_cmd="north" title="Go north">north</a></span>
-link.Render(MarkupFormat.Pueblo);  // \e[1;31m<A XCH_CMD="north" XCH_HINT="Go north">north</A>\e[0m
+link.Render(MarkupFormat.Pueblo);  // \e[1;31m<A XCH_CMD="north" XCH_HINT="Go north"><SEND HREF="north" HINT="Go north">north</SEND></A>\e[0m
 link.Render(MarkupFormat.Mxp);     // \e[1;31m<SEND HREF="north" HINT="Go north">north</SEND>\e[0m
 link.Render(MarkupFormat.Ansi);    // \e[1;31mnorth\e[0m
 link.Render(MarkupFormat.BBCode);  // [color=#ff5555]north[/color]
@@ -96,7 +96,9 @@ line.Render(MarkupFormat.Ansi);    // A map of the city The door creaks.
 first command, and a client with menus (Mudlet, MUSHclient) offers every choice on a right-click. A choice
 whose command holds `|` or a control character is left out, since MXP cannot separate it; a label holding
 `|` gives way to its command. Pueblo has no menus, so it is a link to the first command (`<a xch_cmd>`, with
-`xch_mode="prompt"` for `Prompt`). ANSI and Plain write the text. In HTML it is a `ms-menu` element whose
+`xch_mode="prompt"` for `Prompt`). Inside the link, a `<send>` carries the choices as MXP writes them, for
+BeipMU, which reads that element in Pueblo and offers the choices on a right-click; other Pueblo clients skip
+it. A `Prompt` menu has none. ANSI and Plain write the text. In HTML it is a `ms-menu` element whose
 `data-commands` holds the choices as JSON, `HighlightMarkup` a `ms-highlight` with its background, and `LinkGroupMarkup` a `ms-link-group` with
 its `data-group`, so an expiry can find its links.
 
@@ -160,7 +162,7 @@ spelled alike, but links are not, and each client prints the other's tags as tex
 
 | | Pueblo | MXP | Html (the portal's terminal) |
 |---|---|---|---|
-| Command link | `<A XCH_CMD="cmd" XCH_HINT="hint">` | `<SEND HREF="cmd" HINT="hint">` | `<a class="ms-cmd-link" xch_cmd="cmd" title="hint">` |
+| Command link | `<A XCH_CMD="cmd" XCH_HINT="hint">`, with `<SEND HREF="cmd" HINT="hint">` inside for BeipMU | `<SEND HREF="cmd" HINT="hint">` | `<a class="ms-cmd-link" xch_cmd="cmd" title="hint">` |
 | URL link | `<A HREF="url">` | `<A HREF="url">` | `<a href="url">` |
 | Tag read on | any line | a line opened in secure mode (`ESC[1z`) | — |
 

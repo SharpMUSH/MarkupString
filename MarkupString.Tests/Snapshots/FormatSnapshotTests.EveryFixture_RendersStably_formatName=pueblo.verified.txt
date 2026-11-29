@@ -18,7 +18,7 @@
 18 bg-rgb             | <ESC>[48;2;0;128;64mon rgb<ESC>[0m
 19 bg-default         | <ESC>[49mdefault bg<ESC>[0m
 20 link-url           | <A HREF="https://example.com/a?b=1&amp;c=2">example</A>
-21 link-command       | <A XCH_CMD="+who" XCH_HINT="Who is on?">who</A>
+21 link-command       | <A XCH_CMD="+who" XCH_HINT="Who is on?"><SEND HREF="+who" HINT="Who is on?">who</SEND></A>
 22 nested-three-deep  | <ESC>[1;4;31mdeep<ESC>[0m
 23 adjacent-runs      | <ESC>[31mred<ESC>[0m-<ESC>[1;32mbold green<ESC>[0m<ESC>[4munder<ESC>[0m
 24 html-send          | <send href="north" hint="Go north">north</send>

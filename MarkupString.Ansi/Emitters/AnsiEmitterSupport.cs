@@ -280,6 +280,14 @@ internal static class AnsiEmitterSupport
 		|| style.Bold || style.Faint || style.Italic || style.Underlined
 		|| style.Overlined || style.Blink || style.Inverted || style.StrikeThrough || style.Concealed;
 
+	/// <summary>Whether <paramref name="text"/> holds <c>|</c>, which <c>&lt;SEND&gt;</c> reads as a separator, or a control character.</summary>
+	private static bool HasSeparatorOrControl(string text)
+	{
+		foreach (var c in text)
+			if (c == '|' || char.IsControl(c)) return true;
+		return false;
+	}
+
 	private static void WriteTaggedLink(
 		in AnsiStyle style,
 		ReadOnlySpan<char> body,
@@ -302,14 +310,27 @@ internal static class AnsiEmitterSupport
 			output.Write(open);
 			output.Write(WebUtility.HtmlEncode(url));
 			output.Write("\"");
+			// BeipMU makes a link of <A XCH_CMD> only when it has no other attribute, so a hinted Pueblo link carries
+			// MXP's <SEND> inside it, which BeipMU reads in Pueblo too; other Pueblo clients skip what they do not know.
+			var send = false;
 			if (style.LinkText is { Length: > 0 } text)
 			{
 				output.Write(hint);
 				output.Write(WebUtility.HtmlEncode(text));
 				output.Write("\"");
+				send = flavour == TagFlavour.Pueblo && !HasSeparatorOrControl(url) && !HasSeparatorOrControl(text);
+				if (send)
+				{
+					output.Write("><SEND HREF=\"");
+					output.Write(WebUtility.HtmlEncode(url));
+					output.Write("\" HINT=\"");
+					output.Write(WebUtility.HtmlEncode(text));
+					output.Write("\"");
+				}
 			}
 			output.Write(">");
 			output.Write(body);
+			if (send) output.Write("</SEND>");
 			output.Write(close);
 			return;
 		}

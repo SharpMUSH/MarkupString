@@ -130,4 +130,15 @@ public class PuebloDecodingTests
 		var menu = Markups(lines[0]).OfType<CommandMenuMarkup>().Single();
 		await Assert.That(menu.Choices).IsEquivalentTo([new CommandChoice("Buy", "buy"), new CommandChoice("Look", "look")]);
 	}
+
+	[Test]
+	public async Task ASendJustInsideALink_IsThatLinkOnce()
+	{
+		var lines = Decode("</xch_mudtext><a xch_cmd=\"buy\" xch_hint=\"Shop\"><send href=\"buy|look\" hint=\"Shop|Buy|Look\">sword</send></a> after<br>");
+		var markups = Markups(lines[0]).ToArray();
+		var menu = markups.OfType<CommandMenuMarkup>().Single();
+		await Assert.That(menu.Choices).IsEquivalentTo([new CommandChoice("Buy", "buy"), new CommandChoice("Look", "look")]);
+		await Assert.That(menu.Hint).IsEqualTo("Shop");
+		await Assert.That(lines[0].Content.Runs.Count(run => run.Markups.Count > 0)).IsEqualTo(1);
+	}
 }
