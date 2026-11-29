@@ -139,6 +139,8 @@ public class PuebloDecodingTests
 		var menu = markups.OfType<CommandMenuMarkup>().Single();
 		await Assert.That(menu.Choices).IsEquivalentTo([new CommandChoice("Buy", "buy"), new CommandChoice("Look", "look")]);
 		await Assert.That(menu.Hint).IsEqualTo("Shop");
+		var sword = lines[0].Content.Runs.Single(run => run.Start == 0);
+		await Assert.That(sword.Markups.OfType<ElementMarkup>().Count()).IsEqualTo(1);
 		await Assert.That(lines[0].Content.Runs.Count(run => run.Markups.Count > 0)).IsEqualTo(1);
 	}
 }
