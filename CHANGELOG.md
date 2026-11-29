@@ -8,6 +8,13 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+### Changed
+
+- A Pueblo command link with a hint, and a Pueblo command menu, carry MXP's `<SEND>` inside their `<a xch_cmd>`.
+  BeipMU makes a link of `<a xch_cmd>` only when it has no other attribute, and reads `<SEND>` in Pueblo, so it now
+  gets the link, and a menu's choices on a right-click. Other Pueblo clients skip the element. Decoding reads the
+  pair as one link.
+
 ### Added
 
 - `CommandMenuMarkup` is written in MXP and Pueblo. MXP gets one `<SEND HREF="a|b" HINT="hint|A|B">` around

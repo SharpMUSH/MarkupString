@@ -292,7 +292,7 @@ public class AnsiRenderTests
 	public async Task Pueblo_CommandLink_UsesXchCmd()
 	{
 		var text = MarkupText.Wrap(AnsiMarkup.Create(linkUrl: "look", linkKind: LinkKind.Command, linkText: "h"), "a");
-		await Assert.That(Render(text, MarkupFormat.Pueblo)).IsEqualTo("<A XCH_CMD=\"look\" XCH_HINT=\"h\">a</A>");
+		await Assert.That(Render(text, MarkupFormat.Pueblo)).IsEqualTo("<A XCH_CMD=\"look\" XCH_HINT=\"h\"><SEND HREF=\"look\" HINT=\"h\">a</SEND></A>");
 	}
 
 	[Test]

@@ -228,6 +228,15 @@ internal sealed class PuebloReader : ITextProtocol, ITagSink
 						return true;
 					}
 
+					// A <send> just inside an <a> link is the same link written again for BeipMU, which reads only
+					// the inner one: it takes the outer's place, and </a> then closes nothing more.
+					var open = State.Open;
+					if (open.Count > 0 && open[^1] is ("a", { } outer))
+					{
+						Context.Close(outer);
+						open[^1] = ("a", null);
+					}
+
 					OpenSend(name, command, tag.Get("hint"));
 					return true;
 				}

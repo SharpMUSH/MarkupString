@@ -99,27 +99,62 @@ internal sealed class ElementPuebloEmitter(Type markupType) : IMarkupEmitter
 				return;
 
 			case CommandMenuMarkup menu:
-				// Pueblo has no menus: the text becomes a link to the first command, as cmdlink() writes one.
-				if (menu.Choices.FirstOrDefault(choice => choice.Command.Length > 0 && !choice.Command.Any(char.IsControl)) is not { } first)
-				{
-					output.Write(body);
-					return;
-				}
-
-				if (context.StartsRegion(markup))
-				{
-					Tag(output, "a", ("xch_cmd", first.Command), ("xch_hint", menu.Hint ?? (first.Label.Length > 0 ? first.Label : null)),
-						("xch_mode", menu.Prompt ? "prompt" : null));
-				}
-
-				output.Write(body);
-				if (context.EndsRegion(markup)) output.Write("</a>");
+				WriteMenu(menu, body, context, output);
 				return;
 
 			default:
 				output.Write(body);
 				return;
 		}
+	}
+
+	/// <summary>
+	/// Pueblo has no menus, so a menu is a link to its first command, as <c>cmdlink()</c> writes one. Inside it, a
+	/// <c>&lt;send&gt;</c> carries every choice the way MXP writes them, for BeipMU, which reads that element in Pueblo
+	/// and offers the choices on a right-click; other Pueblo clients skip an element they do not know. BeipMU makes a
+	/// link of <c>&lt;a xch_cmd&gt;</c> only when it has no other attribute, so the inner element is its link too. A
+	/// menu that puts its command on the input line has no inner element: <c>&lt;send&gt;</c> there has no prompt.
+	/// </summary>
+	private static void WriteMenu(CommandMenuMarkup menu, ReadOnlySpan<char> body, in EmitContext context, IBufferWriter<char> output)
+	{
+		if (menu.Choices.FirstOrDefault(choice => choice.Command.Length > 0 && !choice.Command.Any(char.IsControl)) is not { } first)
+		{
+			output.Write(body);
+			return;
+		}
+
+		var choices = menu.Choices.Where(choice => choice.Command.Length > 0 && !HasSeparatorOrControl(choice.Command)).ToArray();
+		var send = !menu.Prompt && choices.Length > 0;
+
+		// One link around the whole text, however many runs an inner layer splits it into.
+		if (context.StartsRegion(menu))
+		{
+			Tag(output, "a", ("xch_cmd", first.Command), ("xch_hint", menu.Hint ?? (first.Label.Length > 0 ? first.Label : null)),
+				("xch_mode", menu.Prompt ? "prompt" : null));
+			if (send)
+			{
+				// A hint holding the separator would read as one more label, so it gives way to the first choice's.
+				var head = menu.Hint is { } given && !HasSeparatorOrControl(given) ? given : Label(choices[0]);
+				Tag(output, "send", ("href", string.Join("|", choices.Select(choice => choice.Command))),
+					("hint", choices.Length == 1 ? head : string.Join("|", [head, .. choices.Select(Label)])));
+			}
+		}
+
+		output.Write(body);
+		if (!context.EndsRegion(menu)) return;
+		if (send) output.Write("</send>");
+		output.Write("</a>");
+	}
+
+	/// <summary>A choice's label in the menu; a label holding the separator gives way to the command.</summary>
+	private static string Label(CommandChoice choice) =>
+		choice.Label.Length > 0 && !HasSeparatorOrControl(choice.Label) ? choice.Label : choice.Command;
+
+	private static bool HasSeparatorOrControl(string text)
+	{
+		foreach (var c in text)
+			if (c == '|' || char.IsControl(c)) return true;
+		return false;
 	}
 
 	private static void Tag(IBufferWriter<char> output, string name, params ReadOnlySpan<(string Name, string? Value)> attributes)

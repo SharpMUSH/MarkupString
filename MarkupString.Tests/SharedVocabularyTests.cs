@@ -208,7 +208,7 @@ public class SharedVocabularyTests
 		await Assert.That(Render(menu, MarkupFormat.Mxp)).IsEqualTo(
 			"<SEND HREF=\"look Wren|page Wren=\" HINT=Wren|Look|Page>Wren</SEND>");
 		await Assert.That(Render(menu, MarkupFormat.Pueblo)).IsEqualTo(
-			"<a xch_cmd=\"look Wren\" xch_hint=\"Wren\">Wren</a>");
+			"<a xch_cmd=\"look Wren\" xch_hint=\"Wren\"><send href=\"look Wren|page Wren=\" hint=\"Wren|Look|Page\">Wren</send></a>");
 		await Assert.That(Render(menu, MarkupFormat.Ansi)).IsEqualTo("Wren");
 		await Assert.That(Render(menu, MarkupFormat.Plain)).IsEqualTo("Wren");
 	}
@@ -227,7 +227,8 @@ public class SharedVocabularyTests
 		await Assert.That(mxp.Split("<SEND").Length).IsEqualTo(2);
 		await Assert.That(mxp).EndsWith("en</SEND>");
 		await Assert.That(pueblo.Split("<a ").Length).IsEqualTo(2);
-		await Assert.That(pueblo).EndsWith("en</a>");
+		await Assert.That(pueblo.Split("<send ").Length).IsEqualTo(2);
+		await Assert.That(pueblo).EndsWith("en</send></a>");
 	}
 
 	[Test]
