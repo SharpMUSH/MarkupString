@@ -25,7 +25,7 @@ internal sealed class ElementPuebloEmitter(Type markupType) : IMarkupEmitter
 	internal static readonly Type[] Types =
 	[
 		typeof(SoundMarkup), typeof(SoundStopMarkup), typeof(ClearScreenMarkup), typeof(PrefetchMarkup),
-		typeof(ImageMarkup), typeof(PaneMarkup),
+		typeof(ImageMarkup), typeof(PaneMarkup), typeof(CommandMenuMarkup),
 	];
 
 	/// <summary>The pane name Pueblo reads as "back to wherever text was going before".</summary>
@@ -96,6 +96,24 @@ internal sealed class ElementPuebloEmitter(Type markupType) : IMarkupEmitter
 				// The redirect stays in force until it is sent back, so it is turned round once, after
 				// everything the pane covers — not around each run of it.
 				if (context.EndsRegion(markup)) Tag(output, "xch_pane", ("action", "redirect"), ("name", PreviousPane));
+				return;
+
+			case CommandMenuMarkup menu:
+				// Pueblo has no menus: the text becomes a link to the first command, as cmdlink() writes one.
+				if (menu.Choices.FirstOrDefault(choice => choice.Command.Length > 0 && !choice.Command.Any(char.IsControl)) is not { } first)
+				{
+					output.Write(body);
+					return;
+				}
+
+				if (context.StartsRegion(markup))
+				{
+					Tag(output, "a", ("xch_cmd", first.Command), ("xch_hint", menu.Hint ?? (first.Label.Length > 0 ? first.Label : null)),
+						("xch_mode", menu.Prompt ? "prompt" : null));
+				}
+
+				output.Write(body);
+				if (context.EndsRegion(markup)) output.Write("</a>");
 				return;
 
 			default:
