@@ -252,6 +252,18 @@ public class SharedVocabularyTests
 		await Assert.That(Render(none, MarkupFormat.Mxp)).IsEqualTo("here");
 	}
 
+	[Test]
+	public async Task AMenuHintMxpCannotSeparateGivesWayToTheFirstLabel()
+	{
+		var menu = MarkupText.Wrap(
+			new CommandMenuMarkup([new("Look", "look"), new("Inventory", "inventory")], Hint: "Look | or not"),
+			MarkupText.Plain("here"));
+		var one = MarkupText.Wrap(new CommandMenuMarkup([new("Look", "look")], Hint: "a|b"), MarkupText.Plain("here"));
+
+		await Assert.That(Render(menu, MarkupFormat.Mxp)).IsEqualTo("<SEND HREF=look|inventory HINT=Look|Look|Inventory>here</SEND>");
+		await Assert.That(Render(one, MarkupFormat.Mxp)).IsEqualTo("<SEND HREF=look HINT=Look>here</SEND>");
+	}
+
 	// ── MXP holds each element to the client's answer ────────────────────────────
 
 	[Test]

@@ -199,9 +199,11 @@ internal sealed class ElementMxpEmitter(Type markupType, Func<string, bool>? sup
 		// One link around the whole text, however many runs an inner layer splits it into.
 		if (context.StartsRegion(menu))
 		{
+			// A hint holding the separator would read as one more label, so it gives way to the first choice's.
+			var head = menu.Hint is { } given && !HasSeparatorOrControl(given) ? given : Label(choices[0]);
 			var hint = choices.Length == 1
-				? menu.Hint ?? Label(choices[0])
-				: string.Join("|", [menu.Hint ?? Label(choices[0]), .. choices.Select(Label)]);
+				? head
+				: string.Join("|", [head, .. choices.Select(Label)]);
 			new MxpTag(output).Open("SEND")
 				.Named("HREF", string.Join("|", choices.Select(choice => choice.Command)))
 				.Named("HINT", hint)

@@ -13,7 +13,7 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `CommandMenuMarkup` is written in MXP and Pueblo. MXP gets one `<SEND HREF="a|b" HINT="hint|A|B">` around
   the whole text, so Mudlet and MUSHclient offer every choice on a right-click; Pueblo, which has no menus, gets
   a link to the first command. A choice MXP cannot separate (a `|` or a control character in its command) is
-  left out. Both formats wrote only the text before.
+  left out, and a hint holding one gives way to the first choice's label. Both formats wrote only the text before.
 
 ### Fixed
 
