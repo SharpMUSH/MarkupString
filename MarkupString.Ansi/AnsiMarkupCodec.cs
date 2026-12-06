@@ -66,9 +66,9 @@ public sealed class AnsiMarkupCodec : IMarkupCodec
 	/// </remarks>
 	public IMarkup Read(JsonElement element)
 	{
-		AnsiColor? foreground = null, background = null, standardForeground = null;
-		string? linkText = null, linkUrl = null;
-		var linkKind = LinkKind.Url;
+		// The values are kept and read after the loop, so only the one that counts is read: an earlier value of a key
+		// written twice is never read, as a lookup by name never reads it.
+		JsonElement? f = null, g = null, fs = null, lt = null, lu = null, lk = null;
 		bool blink = false, bold = false, clear = false, faint = false, inverted = false, italic = false, overlined = false,
 			underlined = false, strikeThrough = false, concealed = false, blinkOff = false, boldOff = false, invertedOff = false,
 			underlinedOff = false;
@@ -76,17 +76,14 @@ public sealed class AnsiMarkupCodec : IMarkupCodec
 		foreach (var property in element.EnumerateObject())
 		{
 			var value = property.Value;
-			if (property.NameEquals("f"u8)) foreground = ReadColor(value);
-			else if (property.NameEquals("g"u8)) background = ReadColor(value);
+			if (property.NameEquals("f"u8)) f = value;
+			else if (property.NameEquals("g"u8)) g = value;
 			else if (property.NameEquals("bo"u8)) bold = true;
 			else if (property.NameEquals("un"u8)) underlined = true;
-			else if (property.NameEquals("fs"u8)) standardForeground = ReadColor(value);
-			else if (property.NameEquals("lu"u8)) linkUrl = ReadString(value);
-			else if (property.NameEquals("lt"u8)) linkText = ReadString(value);
-			else if (property.NameEquals("lk"u8))
-				linkKind = value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out var kind) && kind == (int)LinkKind.Command
-					? LinkKind.Command
-					: LinkKind.Url;
+			else if (property.NameEquals("fs"u8)) fs = value;
+			else if (property.NameEquals("lu"u8)) lu = value;
+			else if (property.NameEquals("lt"u8)) lt = value;
+			else if (property.NameEquals("lk"u8)) lk = value;
 			else if (property.NameEquals("it"u8)) italic = true;
 			else if (property.NameEquals("bl"u8)) blink = true;
 			else if (property.NameEquals("cl"u8)) clear = true;
@@ -100,6 +97,15 @@ public sealed class AnsiMarkupCodec : IMarkupCodec
 			else if (property.NameEquals("nin"u8)) invertedOff = true;
 			else if (property.NameEquals("nun"u8)) underlinedOff = true;
 		}
+
+		var foreground = f is { } fValue ? ReadColor(fValue) : null;
+		var background = g is { } gValue ? ReadColor(gValue) : null;
+		var standardForeground = fs is { } fsValue ? ReadColor(fsValue) : null;
+		var linkText = lt is { } ltValue ? ReadString(ltValue) : null;
+		var linkUrl = lu is { } luValue ? ReadString(luValue) : null;
+		var linkKind = lk is { ValueKind: JsonValueKind.Number } lkValue && lkValue.TryGetInt32(out var kind) && kind == (int)LinkKind.Command
+			? LinkKind.Command
+			: LinkKind.Url;
 
 		return new AnsiMarkup(new AnsiStyle
 		{

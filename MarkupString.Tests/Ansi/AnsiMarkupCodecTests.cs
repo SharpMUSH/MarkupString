@@ -235,4 +235,12 @@ public class AnsiMarkupCodecTests
 		await Assert.That(style.UnderlinedOff).IsTrue();
 		await Assert.That(style.Italic).IsFalse();
 	}
+
+	[Test]
+	public async Task Read_AKeyWrittenTwice_EarlierValueUnreadable_ReadsTheLastOne()
+	{
+		var style = Deserialize(Palette("\"k\":\"ansi\",\"lu\":\"\\uD800\",\"lu\":\"last\",\"f\":\"\\uD800\",\"f\":9"));
+		await Assert.That(style.LinkUrl).IsEqualTo("last");
+		await Assert.That(style.Foreground).IsEqualTo(new AnsiColor.Standard(1, true));
+	}
 }
