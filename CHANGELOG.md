@@ -10,6 +10,12 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- Reading and writing the stored form is faster and allocates less, and reads and writes exactly what it did before.
+  Text with no markup (`{"t":"…"}`) is read without building a JSON document, a colour object is read in one pass
+  over its keys, and `Serialize` to a string keeps its buffer for the thread's next call instead of growing a new one
+  to several times the text. Measured on SharpMUSH's package attributes: a plain read takes about half the time, a
+  coloured one about a fifth less, and a write a fifth to a half less, with a quarter to a sixth of the allocation.
+
 - A Pueblo command link with a hint, and a Pueblo command menu, carry MXP's `<SEND>` inside their `<a xch_cmd>`.
   BeipMU makes a link of `<a xch_cmd>` only when it has no other attribute, and reads `<SEND>` in Pueblo, so it now
   gets the link, and a menu's choices on a right-click. Other Pueblo clients skip the element. Decoding reads the

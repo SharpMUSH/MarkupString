@@ -60,38 +60,74 @@ public sealed class AnsiMarkupCodec : IMarkupCodec
 	}
 
 	/// <inheritdoc/>
-	public IMarkup Read(JsonElement element) =>
-		new AnsiMarkup(new AnsiStyle
-		{
-			Foreground = ReadColor(element, "f"),
-			Background = ReadColor(element, "g"),
-			StandardForeground = ReadColor(element, "fs"),
-			LinkText = ReadString(element, "lt"),
-			LinkUrl = ReadString(element, "lu"),
-			LinkKind = element.TryGetProperty("lk", out var kind) && kind.ValueKind == JsonValueKind.Number
-				&& kind.TryGetInt32(out var value) && value == (int)LinkKind.Command
-					? LinkKind.Command
-					: LinkKind.Url,
-			Blink = element.TryGetProperty("bl", out _),
-			Bold = element.TryGetProperty("bo", out _),
-			Clear = element.TryGetProperty("cl", out _),
-			Faint = element.TryGetProperty("fa", out _),
-			Inverted = element.TryGetProperty("in", out _),
-			Italic = element.TryGetProperty("it", out _),
-			Overlined = element.TryGetProperty("ov", out _),
-			Underlined = element.TryGetProperty("un", out _),
-			StrikeThrough = element.TryGetProperty("st", out _),
-			Concealed = element.TryGetProperty("cn", out _),
-			BlinkOff = element.TryGetProperty("nbl", out _),
-			BoldOff = element.TryGetProperty("nbo", out _),
-			InvertedOff = element.TryGetProperty("nin", out _),
-			UnderlinedOff = element.TryGetProperty("nun", out _),
-		});
+	/// <remarks>
+	/// One pass over the object's properties, rather than a lookup for each key the style can carry: an object holds
+	/// two or three of the twenty. A key written more than once reads as its last value, as a lookup by name does.
+	/// </remarks>
+	public IMarkup Read(JsonElement element)
+	{
+		AnsiColor? foreground = null, background = null, standardForeground = null;
+		string? linkText = null, linkUrl = null;
+		var linkKind = LinkKind.Url;
+		bool blink = false, bold = false, clear = false, faint = false, inverted = false, italic = false, overlined = false,
+			underlined = false, strikeThrough = false, concealed = false, blinkOff = false, boldOff = false, invertedOff = false,
+			underlinedOff = false;
 
-	private static string? ReadString(JsonElement element, string name) =>
-		element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
-			? value.GetString()
-			: null;
+		foreach (var property in element.EnumerateObject())
+		{
+			var value = property.Value;
+			if (property.NameEquals("f"u8)) foreground = ReadColor(value);
+			else if (property.NameEquals("g"u8)) background = ReadColor(value);
+			else if (property.NameEquals("bo"u8)) bold = true;
+			else if (property.NameEquals("un"u8)) underlined = true;
+			else if (property.NameEquals("fs"u8)) standardForeground = ReadColor(value);
+			else if (property.NameEquals("lu"u8)) linkUrl = ReadString(value);
+			else if (property.NameEquals("lt"u8)) linkText = ReadString(value);
+			else if (property.NameEquals("lk"u8))
+				linkKind = value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out var kind) && kind == (int)LinkKind.Command
+					? LinkKind.Command
+					: LinkKind.Url;
+			else if (property.NameEquals("it"u8)) italic = true;
+			else if (property.NameEquals("bl"u8)) blink = true;
+			else if (property.NameEquals("cl"u8)) clear = true;
+			else if (property.NameEquals("fa"u8)) faint = true;
+			else if (property.NameEquals("in"u8)) inverted = true;
+			else if (property.NameEquals("ov"u8)) overlined = true;
+			else if (property.NameEquals("st"u8)) strikeThrough = true;
+			else if (property.NameEquals("cn"u8)) concealed = true;
+			else if (property.NameEquals("nbl"u8)) blinkOff = true;
+			else if (property.NameEquals("nbo"u8)) boldOff = true;
+			else if (property.NameEquals("nin"u8)) invertedOff = true;
+			else if (property.NameEquals("nun"u8)) underlinedOff = true;
+		}
+
+		return new AnsiMarkup(new AnsiStyle
+		{
+			Foreground = foreground,
+			Background = background,
+			StandardForeground = standardForeground,
+			LinkText = linkText,
+			LinkUrl = linkUrl,
+			LinkKind = linkKind,
+			Blink = blink,
+			Bold = bold,
+			Clear = clear,
+			Faint = faint,
+			Inverted = inverted,
+			Italic = italic,
+			Overlined = overlined,
+			Underlined = underlined,
+			StrikeThrough = strikeThrough,
+			Concealed = concealed,
+			BlinkOff = blinkOff,
+			BoldOff = boldOff,
+			InvertedOff = invertedOff,
+			UnderlinedOff = underlinedOff,
+		});
+	}
+
+	private static string? ReadString(JsonElement value) =>
+		value.ValueKind == JsonValueKind.String ? value.GetString() : null;
 
 	private static void WriteColor(Utf8JsonWriter writer, string name, AnsiColor? color)
 	{
@@ -119,18 +155,14 @@ public sealed class AnsiMarkupCodec : IMarkupCodec
 	/// rather than throwing: losing a colour on one corrupt row beats failing the read that carries
 	/// it.
 	/// </summary>
-	private static AnsiColor? ReadColor(JsonElement element, string name)
-	{
-		if (!element.TryGetProperty(name, out var value)) return null;
-
-		return value.ValueKind switch
+	private static AnsiColor? ReadColor(JsonElement value) =>
+		value.ValueKind switch
 		{
 			JsonValueKind.String => FromHex(value.GetString()),
 			JsonValueKind.Number => value.TryGetInt32(out var index) ? FromPaletteIndex(index) : null,
 			JsonValueKind.Array => FromLegacyCodes(value),
 			_ => null
 		};
-	}
 
 	private static AnsiColor? FromHex(string? text)
 	{

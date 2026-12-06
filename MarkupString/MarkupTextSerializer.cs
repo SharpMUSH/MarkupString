@@ -71,10 +71,36 @@ public static class MarkupTextSerializer
 	public static string Serialize(MarkupText text, MarkupRegistry? registry)
 	{
 		ArgumentNullException.ThrowIfNull(text);
-		var buffer = new ArrayBufferWriter<byte>(text.Length + 64);
-		Serialize(text, buffer, registry);
-		return Encoding.UTF8.GetString(buffer.WrittenSpan);
+		// The writer asks for room for every character escaped six times over before it writes a string, so a buffer
+		// made for each call grows to several times the text; one kept per thread grows once.
+		var buffer = t_buffer ?? new ArrayBufferWriter<byte>(256);
+		t_buffer = null;
+		buffer.ResetWrittenCount();
+		try
+		{
+			Serialize(text, buffer, registry);
+			return Encoding.UTF8.GetString(buffer.WrittenSpan);
+		}
+		finally
+		{
+			if (buffer.Capacity <= MaxKeptBuffer) t_buffer = buffer;
+		}
 	}
+
+	/// <summary>The largest buffer <see cref="Serialize(MarkupText, MarkupRegistry?)"/> keeps for its thread's next call.</summary>
+	private const int MaxKeptBuffer = 64 * 1024;
+
+	/// <summary>
+	/// A buffer and a writer kept for the thread's next call. A call takes them and puts them back when done, so a codec
+	/// that serialises text of its own inside a call gets new ones rather than the ones in use.
+	/// </summary>
+	[ThreadStatic] private static ArrayBufferWriter<byte>? t_buffer;
+
+	/// <inheritdoc cref="t_buffer"/>
+	[ThreadStatic] private static Utf8JsonWriter? t_writer;
+
+	/// <summary>What a kept writer points at between calls, so it holds no caller's buffer; nothing is written to it.</summary>
+	private static readonly ArrayBufferWriter<byte> Detached = new(1);
 
 	/// <summary>
 	/// Serialises <paramref name="text"/> as UTF-8 JSON into <paramref name="output"/> using
@@ -94,8 +120,20 @@ public static class MarkupTextSerializer
 	{
 		ArgumentNullException.ThrowIfNull(text);
 		ArgumentNullException.ThrowIfNull(output);
-		using var writer = new Utf8JsonWriter(output, WriterOptions);
-		Write(writer, text, registry);
+		var writer = t_writer;
+		t_writer = null;
+		if (writer is null) writer = new Utf8JsonWriter(output, WriterOptions);
+		else writer.Reset(output);
+		try
+		{
+			Write(writer, text, registry);
+			writer.Flush();
+		}
+		finally
+		{
+			writer.Reset(Detached);
+			t_writer = writer;
+		}
 	}
 
 	internal static void Write(Utf8JsonWriter writer, MarkupText text, MarkupRegistry? registry)
@@ -228,6 +266,7 @@ public static class MarkupTextSerializer
 	{
 		ArgumentNullException.ThrowIfNull(json);
 		if (json.Length == 0) return MarkupText.Empty;
+		if (TryReadPlain(json) is { } plain) return plain;
 
 		using var document = JsonDocument.Parse(json);
 		return ReadVersioned(document.RootElement, registry);
@@ -248,6 +287,7 @@ public static class MarkupTextSerializer
 	public static MarkupText Deserialize(ReadOnlySpan<byte> utf8Json, MarkupRegistry? registry)
 	{
 		if (utf8Json.IsEmpty) return MarkupText.Empty;
+		if (TryReadPlain(utf8Json) is { } plain) return plain;
 
 		var reader = new Utf8JsonReader(utf8Json);
 		using var document = JsonDocument.ParseValue(ref reader);
@@ -260,6 +300,64 @@ public static class MarkupTextSerializer
 
 		return ReadVersioned(document.RootElement, registry);
 	}
+
+	/// <summary>
+	/// Text with no markup, <c>{"t":"…"}</c> or <c>{}</c> — what most of a game's stored values are — read without
+	/// building a document. Null for anything else, and for any payload the reader stops on, so that every other
+	/// payload, broken ones included, takes the one general path and reads (or fails) exactly as it does there.
+	/// </summary>
+	private static MarkupText? TryReadPlain(ReadOnlySpan<byte> utf8Json)
+	{
+		try
+		{
+			var reader = new Utf8JsonReader(utf8Json);
+			if (!reader.Read() || reader.TokenType != JsonTokenType.StartObject || !reader.Read()) return null;
+			if (reader.TokenType == JsonTokenType.PropertyName)
+			{
+				if (!reader.ValueTextEquals("t"u8) || !reader.Read() || reader.TokenType != JsonTokenType.String) return null;
+				// The string is made only once the object is known to end after it: text with markup goes on to "p".
+				var value = reader;
+				if (!reader.Read() || reader.TokenType != JsonTokenType.EndObject || reader.Read()) return null;
+				return MarkupText.Plain(value.GetString()!);
+			}
+			return reader.TokenType == JsonTokenType.EndObject && !reader.Read() ? MarkupText.Empty : null;
+		}
+		catch (Exception exception) when (exception is JsonException or InvalidOperationException)
+		{
+			return null;
+		}
+	}
+
+	/// <summary>
+	/// <see cref="TryReadPlain(ReadOnlySpan{byte})"/> for a string. Only one that ends the way a plain payload does is
+	/// tried, so text with markup goes straight to the general path; one that is not valid UTF-16 goes there too, to
+	/// fail as it does there.
+	/// </summary>
+	private static MarkupText? TryReadPlain(string json)
+	{
+		if (json.Length > MaxPlainShortcut) return null;
+		var end = json.AsSpan().TrimEnd(" \t\r\n");
+		if (!end.EndsWith("\"}") && !end.EndsWith("{}")) return null;
+		var buffer = ArrayPool<byte>.Shared.Rent(StrictUtf8.GetMaxByteCount(json.Length));
+		try
+		{
+			return TryReadPlain(buffer.AsSpan(0, StrictUtf8.GetBytes(json, buffer)));
+		}
+		catch (EncoderFallbackException)
+		{
+			return null;
+		}
+		finally
+		{
+			ArrayPool<byte>.Shared.Return(buffer);
+		}
+	}
+
+	/// <summary>The longest string <see cref="TryReadPlain(string)"/> copies into a pooled buffer.</summary>
+	private const int MaxPlainShortcut = 256 * 1024;
+
+	/// <summary>UTF-8 that refuses a lone surrogate rather than writing a replacement character for it.</summary>
+	private static readonly UTF8Encoding StrictUtf8 = new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
 
 	/// <summary>
 	/// Reads the top-level envelope after checking its wire version, which nested texts (inside a
@@ -417,7 +515,12 @@ public static class MarkupTextSerializer
 			// A set must hold at least one markup; an entry that read as none is a slot no cover index
 			// can usefully point at, so it takes a neutral layer rather than dropping and shifting
 			// every later index.
-			entries.Add(markups.Count == 0 ? MarkupSet.Of(NeutralMarkup.Instance) : MarkupSet.Of(markups));
+			entries.Add(markups.Count switch
+			{
+				0 => MarkupSet.Of(NeutralMarkup.Instance),
+				1 => MarkupSet.Of(markups[0]),
+				_ => MarkupSet.Of(markups)
+			});
 		}
 		return [.. entries];
 	}
@@ -455,10 +558,17 @@ public static class MarkupTextSerializer
 	/// <summary>The kind of a markup object, inferred as described on this class for one with no <c>"k"</c>.</summary>
 	private static string KindOf(JsonElement element) =>
 		element.TryGetProperty("k", out var k) && k.ValueKind == JsonValueKind.String
-			? k.GetString()!
+			? KnownKind(k) ?? k.GetString()!
 			: element.TryGetProperty("h", out _) ? "html"
 			: element.TryGetProperty("n", out _) ? NeutralKind
 			: "ansi";
+
+	/// <summary>The kinds most markup is, without a new string for each object that names one.</summary>
+	private static string? KnownKind(JsonElement kind) =>
+		kind.ValueEquals("ansi"u8) ? "ansi"
+		: kind.ValueEquals("html"u8) ? "html"
+		: kind.ValueEquals(NeutralKind) ? NeutralKind
+		: null;
 
 	/// <summary>
 	/// <see cref="ReadMarkup(JsonElement, MarkupRegistry?)"/> for <see cref="Inspect(string)"/>: a codec
