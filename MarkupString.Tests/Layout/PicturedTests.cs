@@ -169,4 +169,54 @@ public class PicturedTests
 		// Still the section, for a reader further on.
 		await Assert.That(BlockLayout.Relayout(relaid, 20, Drawer).ToPlainText()).Contains("( o.o )");
 	}
+
+	[Test]
+	public async Task DeeplyNestedSectionsDrawTheirFigureAFewTimesNotOnceForEveryPath()
+	{
+		var calls = 0;
+		var counting = new LayoutContext { Pictures = (_, _) => { calls++; return new PictureCells(4, 2); } };
+		Block bare = new Figure(Cat, Art);
+		Block boxed = new Figure(Cat, Art);
+		for (var i = 0; i < 20; i++)
+		{
+			bare = new Pictured(bare);
+			boxed = Card(new Pictured(boxed));
+		}
+
+		var bareLines = BlockLayout.Lines(bare, 80, counting);
+		var bareCalls = calls;
+		calls = 0;
+		var boxedLines = BlockLayout.Lines(boxed, 80, counting);
+
+		await Assert.That(string.Join('\n', bareLines.Select(line => line.ToPlainText()))).Contains("( o.o )");
+		await Assert.That(bareCalls).IsLessThan(100);
+		await Assert.That(boxedLines.Count).IsGreaterThan(40);
+		await Assert.That(calls).IsLessThan(2_000);
+	}
+
+	[Test]
+	public async Task ASectionBuiltForAScreenReaderStillCarriesItsContent()
+	{
+		var section = BlockLayout.Build(new Pictured(new Figure(Cat, Art)), 20, context: new LayoutContext { Linear = true });
+
+		await Assert.That(BlockLayout.Relayout(section, 20, Drawer).ToPlainText()).Contains("( o.o )");
+	}
+
+	[Test]
+	public async Task ASectionWithEmptyContentStillCarriesItsOtherText()
+	{
+		var section = BlockLayout.Build(new Pictured(new Stack([])) { Otherwise = MarkupText.Plain("No picture") }, 20);
+
+		await Assert.That(BlockLayout.Relayout(section, 20, LayoutContext.Default).ToPlainText().TrimEnd()).IsEqualTo("No picture");
+		await Assert.That(BlockLayout.Relayout(section, 20, Drawer).ToPlainText()).IsEqualTo(string.Empty);
+	}
+
+	[Test]
+	public async Task MarkdownWritesOtherwiseForAPictureAddressItCannotWrite()
+	{
+		var section = new Pictured(new Figure(new ImageMarkup("javascript:alert(1)", "A cat"), Art)) { Otherwise = MarkupText.Plain("No picture") };
+		var markdown = BlockLayout.Build(Card(section), 20).Render(MarkupFormat.Markdown, Registry);
+
+		await Assert.That(markdown).Contains("No picture");
+	}
 }

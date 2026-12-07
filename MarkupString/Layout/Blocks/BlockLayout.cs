@@ -22,8 +22,13 @@ public static class BlockLayout
 		// The tree stays as it was given; only the lines are folded, by Lines. A section at the root is laid out as its
 		// content, so the text carries the tree even where the section has nothing for this reader; every reader has it
 		// laid out again (Relayout).
-		if (Pictured.Root(root)) context = (context ?? LayoutContext.Default) with { ShowSections = true };
+		var section = Pictured.Root(root);
+		var reader = context ?? LayoutContext.Default;
+		if (section) context = reader with { ShowSections = true, Linear = false };
 		var text = MarkupText.Join(MarkupText.NewLine, Lines(root, width, context));
+		// Where the content is empty, the other branch carries the tree.
+		if (section && text.Length == 0)
+			text = MarkupText.Join(MarkupText.NewLine, Lines(root, width, reader with { Linear = false, Pictures = null }));
 		return text.Length == 0 ? text : MarkupText.Wrap(new LayoutMarkup(root, width, fluid, text.Text), text);
 	}
 

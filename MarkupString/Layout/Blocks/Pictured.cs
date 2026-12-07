@@ -39,8 +39,23 @@ public sealed record Pictured(Block Content) : Block
 		if (context.ShowSections) return true;
 		if (context.Pictures is null) return false;
 
+		width = Math.Max(1, width);
+		using var scope = ProbeScope.Enter();
+		var key = (this, context with { Unpictured = null }, width);
+		if (scope.Probes.TryGetValue(key, out var known)) return known;
+		var shows = TryDraw(context, width, new List<MarkupText>());
+		scope.Probes[key] = shows;
+		return shows;
+	}
+
+	/// <summary>
+	/// Draws <see cref="Content"/> into <paramref name="lines"/>, and whether every figure in it was drawn as its picture.
+	/// A section inside it answers for its own figures.
+	/// </summary>
+	private bool TryDraw(LayoutContext context, int width, List<MarkupText> lines)
+	{
 		var missed = false;
-		_ = (context with { Unpictured = () => missed = true }).Lines(Content, Math.Max(1, width));
+		(context with { Unpictured = () => missed = true }).Draw(Content, width, lines);
 		return !missed;
 	}
 
@@ -63,7 +78,22 @@ public sealed record Pictured(Block Content) : Block
 	/// <inheritdoc/>
 	public override void Draw(LayoutContext context, int width, IList<MarkupText> lines)
 	{
-		if (Shown(context, width) is { } shown) context.Draw(shown, width, lines);
+		// One pass: the content is drawn once, and kept when every figure in it was drawn as its picture.
+		if (context.ShowSections)
+		{
+			context.Draw(Content, width, lines);
+			return;
+		}
+		if (context.Pictures is not null)
+		{
+			var drawn = new List<MarkupText>();
+			if (TryDraw(context, width, drawn))
+			{
+				foreach (var line in drawn) lines.Add(line);
+				return;
+			}
+		}
+		if (Otherwise is { } otherwise) context.Draw(otherwise, width, lines);
 	}
 
 	/// <inheritdoc/>
@@ -80,6 +110,8 @@ public sealed record Pictured(Block Content) : Block
 	public static IEnumerable<Block> Sections(IEnumerable<Block> parts, LayoutContext context, int width)
 	{
 		ArgumentNullException.ThrowIfNull(parts);
+		// Held while the frame draws what this yields, so a section nested in it is judged once per reader and width.
+		using var scope = ProbeScope.Enter();
 		foreach (var part in parts)
 		{
 			if (part is not Pictured pictured)
@@ -90,6 +122,34 @@ public sealed record Pictured(Block Content) : Block
 			if (pictured.Shown(context, width) is not { } shown) continue;
 			var inner = shown is Stack { Children.IsDefault: false } stack ? stack.Children.AsEnumerable() : [shown];
 			foreach (var section in Sections(inner, context, width)) yield return section;
+		}
+	}
+
+	/// <summary>
+	/// What the sections of one drawing were judged to show, so a section nested in sections is judged once for each
+	/// reader and width rather than once for every enclosing probe. It lasts only while the outermost probe or frame
+	/// draws, so a picture fetched later is judged afresh.
+	/// </summary>
+	private readonly struct ProbeScope : IDisposable
+	{
+		[ThreadStatic] private static Dictionary<(Pictured, LayoutContext, int), bool>? current;
+
+		private readonly bool _owner;
+
+		private ProbeScope(bool owner) => _owner = owner;
+
+		public Dictionary<(Pictured, LayoutContext, int), bool> Probes => current!;
+
+		public static ProbeScope Enter()
+		{
+			if (current is not null) return new ProbeScope(false);
+			current = [];
+			return new ProbeScope(true);
+		}
+
+		public void Dispose()
+		{
+			if (_owner) current = null;
 		}
 	}
 }
