@@ -289,6 +289,10 @@ internal static class LayoutHtml
 		html.Write("</div>");
 	}
 
+	/// <summary>The widest line of <paramref name="art"/> in cells, or 0 for none.</summary>
+	private static int ArtColumns(MarkupText art) =>
+		art.Length == 0 ? 0 : art.Split("\n").Max(line => line.DisplayWidth);
+
 	private static void Figure(Figure figure, HtmlLayoutWriter html)
 	{
 		html.Write("<div class=\"ms-figure ms-float-");
@@ -314,6 +318,13 @@ internal static class LayoutHtml
 				html.Write(" height=\"");
 				html.Write(Number(height));
 				html.Write("\"");
+			}
+			if (image is { Width: null, Height: null } && ArtColumns(figure.Art) is > 0 and var columns)
+			{
+				// As wide as its art, the cells a terminal draws it in, rather than the picture's own size.
+				html.Write(" style=\"width:");
+				html.Write(Number(columns));
+				html.Write("ch\"");
 			}
 			html.Write(">");
 		}

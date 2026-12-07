@@ -329,7 +329,20 @@ public class BlockLayoutTests
 
 		var html = BlockLayout.Build(figure, 30).Render(MarkupFormat.Html, Registry);
 
-		await Assert.That(html).Contains("<div class=\"ms-figure ms-float-right\"><img class=\"ms-figure-image\" src=\"https://example.com/cat.png\" alt=\"A &quot;cat&quot;\"><div class=\"ms-text\">Text</div></div>");
+		await Assert.That(html).Contains("<div class=\"ms-figure ms-float-right\"><img class=\"ms-figure-image\" src=\"https://example.com/cat.png\" alt=\"A &quot;cat&quot;\" style=\"width:3ch\"><div class=\"ms-text\">Text</div></div>");
+	}
+
+	/// <summary>A picture is as wide as its art in HTML, as a terminal draws it, unless it is given a size of its own.</summary>
+	[Test]
+	public async Task Figure_InHtml_IsAsWideAsItsArt()
+	{
+		var art = new Figure(new ImageMarkup("https://example.com/cat.png", "A cat"), P("/|_/|\n=^.^=  ")) { Float = FigureFloat.Right, Beside = P("Text") };
+		var sized = art with { Image = new ImageMarkup("https://example.com/cat.png", "A cat", Width: 120) };
+		var bare = art with { Art = MarkupText.Empty };
+
+		await Assert.That(BlockLayout.Build(art, 30).Render(MarkupFormat.Html, Registry)).Contains("style=\"width:7ch\"");
+		await Assert.That(BlockLayout.Build(sized, 30).Render(MarkupFormat.Html, Registry)).Contains("width=\"120\"").And.DoesNotContain("style=\"width:");
+		await Assert.That(BlockLayout.Build(bare, 30).Render(MarkupFormat.Html, Registry)).DoesNotContain("style=\"width:");
 	}
 
 	[Test]

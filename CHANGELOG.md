@@ -10,6 +10,9 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- In HTML, a figure's picture is as wide as its text art (`style="width:<n>ch"`), the cells a terminal and an MXP
+  client draw it in, rather than its own size. A picture given a width or height in pixels keeps that size.
+
 - Reading and writing the stored form is faster and allocates less, and reads and writes exactly what it did before.
   Text with no markup (`{"t":"…"}`) is read without building a JSON document, a colour object is read in one pass
   over its keys, and `Serialize` to a string keeps its buffer for the thread's next call instead of growing a new one
