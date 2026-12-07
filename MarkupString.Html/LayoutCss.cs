@@ -45,6 +45,8 @@ public static class LayoutCss
 		".ms-box-title.ms-titles { display: flex; align-items: center; gap: 1ch; flex-wrap: wrap; padding: 0; margin-inline: calc(-1 * var(--ms-pad)); width: calc(100% + 2 * var(--ms-pad)); box-sizing: border-box; }\n" +
 		".ms-box:has(> .ms-box-bottom) { border-bottom: none; }\n" +
 		".ms-box-bottom { display: flex; align-items: center; gap: 1ch; flex-wrap: wrap; margin: 0 calc(-1 * var(--ms-pad, 1ch)); }\n" +
+		".ms-box > .ms-box-bottom { margin-bottom: -0.5lh; }\n" +
+		".ms-box:has(> .ms-box-bottom) { margin-bottom: 0.5lh; }\n" +
 		".ms-box.ms-border-none > .ms-divider { margin: 0; }\n" +
 		".ms-border-double:is(.ms-rule, .ms-divider)::before, .ms-border-double:is(.ms-rule, .ms-divider)::after { border-top: 3px double var(--ms-border, var(--ms-border-default, currentColor)); }\n" +
 		".ms-border-heavy:is(.ms-rule, .ms-divider)::before, .ms-border-heavy:is(.ms-rule, .ms-divider)::after { border-top-width: 2px; }\n" +
