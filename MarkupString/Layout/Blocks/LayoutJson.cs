@@ -284,6 +284,13 @@ internal static class LayoutJson
 				w.Markup("m", b.Markup);
 			},
 			r => r.Markup("m") is { } markup ? new Colored(r.Block("c") ?? new Stack([]), markup) : new Colored(r.Block("c") ?? new Stack([]), NeutralMarkup.Instance)),
+		BlockCodec.Create<Pictured>("pictured",
+			(b, w) =>
+			{
+				w.Block("c", b.Content);
+				w.Block("o", b.Otherwise);
+			},
+			r => new Pictured(r.Block("c") ?? new Stack([])) { Otherwise = r.Block("o") }),
 		BlockCodec.Create<Themed>("themed",
 			(b, w) =>
 			{

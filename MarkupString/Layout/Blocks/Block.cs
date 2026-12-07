@@ -129,6 +129,18 @@ public sealed record LayoutContext
 	/// </summary>
 	public Func<ImageMarkup, int, PictureCells?>? Pictures { get; init; }
 
+	/// <summary>
+	/// Told when a <see cref="Figure"/> is drawn as anything but its picture, so a <see cref="Pictured"/> can tell
+	/// whether its content reaches this reader as pictures; null where nobody asks.
+	/// </summary>
+	internal Action? Unpictured { get; init; }
+
+	/// <summary>
+	/// Every <see cref="Pictured"/> drawn as its content, whoever reads it: how a section at the root of a layout is first
+	/// laid out, so its text carries the tree to readers who will see it.
+	/// </summary>
+	internal bool ShowSections { get; init; }
+
 	/// <summary>Draws <paramref name="block"/> at <paramref name="width"/> cells, for this reader.</summary>
 	public void Draw(Block block, int width, IList<MarkupText> lines)
 	{

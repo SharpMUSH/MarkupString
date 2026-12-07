@@ -881,3 +881,24 @@ override MarkupString.Layout.Bounded.DrawLinear(MarkupString.Layout.LayoutContex
 MarkupString.MarkupText.Split(MarkupString.MarkupText! delimiter, System.StringSplitOptions options) -> MarkupString.MarkupText![]!
 MarkupString.MarkupText.Split(string! delimiter, System.StringSplitOptions options) -> MarkupString.MarkupText![]!
 static MarkupString.MarkupText.Create(string! text, System.ReadOnlySpan<MarkupString.Run> runs) -> MarkupString.MarkupText!
+MarkupString.Layout.Pictured
+MarkupString.Layout.Pictured.Content.get -> MarkupString.Layout.Block!
+MarkupString.Layout.Pictured.Content.init -> void
+MarkupString.Layout.Pictured.Deconstruct(out MarkupString.Layout.Block! Content) -> void
+MarkupString.Layout.Pictured.Equals(MarkupString.Layout.Pictured? other) -> bool
+MarkupString.Layout.Pictured.Otherwise.get -> MarkupString.Layout.Block?
+MarkupString.Layout.Pictured.Otherwise.init -> void
+MarkupString.Layout.Pictured.Pictured(MarkupString.Layout.Block! Content) -> void
+MarkupString.Layout.Pictured.Shown(MarkupString.Layout.LayoutContext! context, int width) -> MarkupString.Layout.Block?
+MarkupString.Layout.Pictured.Shows(MarkupString.Layout.LayoutContext! context, int width) -> bool
+override MarkupString.Layout.Pictured.<Clone>$() -> MarkupString.Layout.Pictured!
+override MarkupString.Layout.Pictured.Draw(MarkupString.Layout.LayoutContext! context, int width, System.Collections.Generic.IList<MarkupString.MarkupText!>! lines) -> void
+override MarkupString.Layout.Pictured.DrawLinear(MarkupString.Layout.LayoutContext! context, int width, System.Collections.Generic.IList<MarkupString.MarkupText!>! lines) -> void
+override MarkupString.Layout.Pictured.Equals(object? obj) -> bool
+override MarkupString.Layout.Pictured.GetHashCode() -> int
+override MarkupString.Layout.Pictured.MapText(System.Func<MarkupString.MarkupText!, MarkupString.MarkupText!>! map) -> MarkupString.Layout.Block!
+override MarkupString.Layout.Pictured.ToString() -> string!
+override sealed MarkupString.Layout.Pictured.Equals(MarkupString.Layout.Block? other) -> bool
+static MarkupString.Layout.Pictured.Sections(System.Collections.Generic.IEnumerable<MarkupString.Layout.Block!>! parts, MarkupString.Layout.LayoutContext! context, int width) -> System.Collections.Generic.IEnumerable<MarkupString.Layout.Block!>!
+static MarkupString.Layout.Pictured.operator !=(MarkupString.Layout.Pictured? left, MarkupString.Layout.Pictured? right) -> bool
+static MarkupString.Layout.Pictured.operator ==(MarkupString.Layout.Pictured? left, MarkupString.Layout.Pictured? right) -> bool
