@@ -125,6 +125,9 @@ public class JoinedPaneTests
 		await Assert.That(html).Contains("</div></div><div class=\"ms-divider ms-border-double\" role=\"separator\"><span class=\"ms-rule-title\">Footer</span>");
 		await Assert.That(LayoutCss.Fixed).Contains(".ms-box > :is(.ms-box-title, .ms-divider) + .ms-flex.ms-joined { margin-top: -0.5lh; }");
 		await Assert.That(LayoutCss.Fixed).Contains(".ms-box > .ms-flex.ms-joined:has(+ :is(.ms-divider, .ms-box-bottom)) { margin-bottom: -0.5lh; }");
+		// A divider, in a pane or across the box, is drawn with the box's own line.
+		await Assert.That(html).Contains("<div class=\"ms-divider ms-border-double\" role=\"separator\"></div>");
+		await Assert.That(LayoutCss.Fixed).Contains(".ms-border-double:is(.ms-rule, .ms-divider)::before, .ms-border-double:is(.ms-rule, .ms-divider)::after { border-top: 3px double");
 	}
 
 	[Test]

@@ -39,6 +39,9 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- In HTML, a divider in a box, and a rule in a joined pane, is drawn with the box's own line: double in a double box
+  and heavy in a heavy one. They were drawn as single lines.
+
 - In HTML, the line between joined panes meets the box's title edge above them and a titled divider or the box's
   bottom titles below them, as the tees do in a terminal. It stopped half a line short of each.
 
