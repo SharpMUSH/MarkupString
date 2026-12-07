@@ -116,7 +116,7 @@ public sealed record Frame(Block Body) : Block
 			AddEdge(style.TopLeft, style.TopRight, top, style, style.Top);
 
 		var body = new List<MarkupText>();
-		foreach (var child in Parts)
+		foreach (var child in Pictured.Sections(Parts, context, inner))
 		{
 			if (child is Rule rule)
 			{

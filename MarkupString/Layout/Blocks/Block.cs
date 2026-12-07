@@ -129,6 +129,12 @@ public sealed record LayoutContext
 	/// </summary>
 	public Func<ImageMarkup, int, PictureCells?>? Pictures { get; init; }
 
+	/// <summary>
+	/// Told when a <see cref="Figure"/> is drawn as anything but its picture, so a <see cref="Pictured"/> can tell
+	/// whether its content reaches this reader as pictures; null where nobody asks.
+	/// </summary>
+	internal Action? Unpictured { get; init; }
+
 	/// <summary>Draws <paramref name="block"/> at <paramref name="width"/> cells, for this reader.</summary>
 	public void Draw(Block block, int width, IList<MarkupText> lines)
 	{

@@ -152,6 +152,12 @@ internal sealed class MarkdownLayoutWriter(MarkupRegistry registry, int width, b
 			case Figure figure:
 				Figure(figure, chunks);
 				break;
+
+			// Markdown writes a picture of its own: the section, unless a figure in it has no address.
+			case Pictured pictured:
+				if (pictured.Shown(LayoutContext.Default with { Theme = _theme, Pictures = (image, _) => image.Source.Length > 0 ? new PictureCells(1, 1) : null }, width) is { } shown)
+					Block(shown, chunks);
+				break;
 			case Fields fields:
 				Fields(fields, chunks);
 				break;

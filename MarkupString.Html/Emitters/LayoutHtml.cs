@@ -56,7 +56,18 @@ internal static class LayoutHtml
 		Of<Shaded>(Shaded),
 		Of<Colored>(Colored),
 		Of<Themed>(Themed),
+		Of<Pictured>((pictured, html) =>
+		{
+			if (pictured.Shown(PictureReader(html), html.Width) is { } shown) html.Block(shown);
+		}),
 	];
+
+	/// <summary>
+	/// The reader a page is, for a <see cref="Pictured"/>: one that draws every picture it may load, as a picture in its
+	/// own right, wherever the layout puts it.
+	/// </summary>
+	private static LayoutContext PictureReader(HtmlLayoutWriter html) =>
+		html.Context with { Linear = false, Pictures = (image, columns) => html.AllowsImage(image.Source) ? new PictureCells(Math.Max(1, columns), 1) : null };
 
 	private static void Text(TextBlock text, HtmlLayoutWriter html)
 	{
@@ -105,7 +116,7 @@ internal static class LayoutHtml
 			html.Text(top[0].Text);
 			html.Write("</legend>");
 		}
-		foreach (var child in frame.Body is Stack { Children.IsDefault: false } body ? body.Children : [frame.Body])
+		foreach (var child in Pictured.Sections(frame.Body is Stack { Children.IsDefault: false } body ? body.Children : [frame.Body], PictureReader(html), html.Width))
 		{
 			if (child is Rule divider) Rule(divider, "ms-divider", divider.Border ?? frame.Border, html);
 			// A joined row draws as panes only where the text does: across a frame with a border, side by side.

@@ -356,6 +356,7 @@ a flex row with the line drawn between them.
 | `Bullets` | items with a bullet or number, wrapped lines hanging under the text | `<ul>` or `<ol>` | a `-` list, or a numbered one for numbers, letters and numerals |
 | `Grid` | short items in as many columns as fit, down each column or across each row | a CSS multi-column or grid list | a `-` list |
 | `Table` | columns sized to their widest cell, wrapping and then leaving out columns when narrow | a `<table>` that hides low-priority columns on a narrow page | a pipe table, every column, aligned as its column is |
+| `Pictured` (`Otherwise`) | its content when the client draws pictures in its cells and every figure in it is drawn as its picture, else `Otherwise` or nothing; in a frame it is a section, its rules dividers; a screen reader hears `Otherwise` | its content when the page may load every figure's picture, else `Otherwise` | its content when every figure has an address, else `Otherwise` |
 | `TextBlock`, `Stack` | wrapped text; children in order | the same, as blocks | paragraphs, line endings kept as hard breaks; children in order |
 
 | Modifier | What it does |

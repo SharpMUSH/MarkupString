@@ -40,9 +40,13 @@ public sealed record Figure(ImageMarkup Image, MarkupText Art) : Block
 			if (context.Pictures is { } pictures
 				&& pictures(Image, Math.Min(width, art?.Max(line => line.DisplayWidth) ?? width)) is { Columns: > 0, Rows: > 0 } cells)
 				art = PictureRows(art, cells, width);
-			else if (art is not null)
-				art = PictureRows(art, default, width);
+			else
+			{
+				context.Unpictured?.Invoke();
+				if (art is not null) art = PictureRows(art, default, width);
+			}
 		}
+		else context.Unpictured?.Invoke();
 
 		if (art is null)
 		{
