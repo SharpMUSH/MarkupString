@@ -1,3 +1,5 @@
+using System.Runtime.CompilerServices;
+
 namespace MarkupString.Layout;
 
 /// <summary>
@@ -132,18 +134,18 @@ public sealed record Pictured(Block Content) : Block
 	/// </summary>
 	private readonly struct ProbeScope : IDisposable
 	{
-		[ThreadStatic] private static Dictionary<(Pictured, LayoutContext, int), bool>? current;
+		[ThreadStatic] private static Dictionary<(Pictured Section, LayoutContext Context, int Width), bool>? current;
 
 		private readonly bool _owner;
 
 		private ProbeScope(bool owner) => _owner = owner;
 
-		public Dictionary<(Pictured, LayoutContext, int), bool> Probes => current!;
+		public Dictionary<(Pictured Section, LayoutContext Context, int Width), bool> Probes => current!;
 
 		public static ProbeScope Enter()
 		{
 			if (current is not null) return new ProbeScope(false);
-			current = [];
+			current = new(SameSection.Instance);
 			return new ProbeScope(true);
 		}
 
@@ -151,5 +153,20 @@ public sealed record Pictured(Block Content) : Block
 		{
 			if (_owner) current = null;
 		}
+	}
+
+	/// <summary>
+	/// Compares probe keys by the section object itself, so a lookup never hashes the section's whole tree, the branch
+	/// that is not shown included.
+	/// </summary>
+	private sealed class SameSection : IEqualityComparer<(Pictured Section, LayoutContext Context, int Width)>
+	{
+		public static readonly SameSection Instance = new();
+
+		public bool Equals((Pictured Section, LayoutContext Context, int Width) x, (Pictured Section, LayoutContext Context, int Width) y) =>
+			ReferenceEquals(x.Section, y.Section) && x.Width == y.Width && x.Context.Equals(y.Context);
+
+		public int GetHashCode((Pictured Section, LayoutContext Context, int Width) key) =>
+			HashCode.Combine(RuntimeHelpers.GetHashCode(key.Section), key.Context, key.Width);
 	}
 }

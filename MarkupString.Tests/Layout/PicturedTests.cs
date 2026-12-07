@@ -219,4 +219,16 @@ public class PicturedTests
 
 		await Assert.That(markdown).Contains("No picture");
 	}
+
+	[Test]
+	public async Task ASectionWithASharedFallbackGraphIsJudgedWithoutWalkingIt()
+	{
+		Block fallback = MarkupText.Plain("No picture");
+		for (var i = 0; i < 40; i++) fallback = new Pictured(fallback) { Otherwise = fallback };
+		var section = new Pictured(new Figure(Cat, Art)) { Otherwise = fallback };
+
+		var lines = Plain(Card(section), Drawer);
+
+		await Assert.That(string.Join('\n', lines)).Contains("( o.o )");
+	}
 }
