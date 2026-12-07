@@ -25,9 +25,9 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - `Disclosure`, a block a page draws as a show/hide control: a `<details>` element with its `Summary` as the
   `<summary>`, closed unless `Open`. A terminal, a screen reader and Markdown get its `Otherwise`, or the summary line,
-  and never its content, so a spoiler's text stays out of every format but HTML, and out of a layout's plain text
-  unless it is laid out for a reader that opens disclosures itself (`LayoutContext.OpensDisclosures`, as a page's
-  `Pictured` judges them), which draws the summary and content. The content travels in the layout's tree and stored
+  and never its content, so a spoiler's text stays out of their output and out of a layout's plain text. Only a
+  layout built for a reader that opens disclosures itself (`LayoutContext.OpensDisclosures`, as a page's `Pictured`
+  judges them) draws the summary and content as text. The content travels in the layout's tree and stored
   form for a page to draw. Stored as kind `disclosure`.
 
 - `Pictured`, a block shown only to a reader whose client draws its pictures where the layout puts them: a picture

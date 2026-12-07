@@ -10,8 +10,9 @@ namespace MarkupString.Layout;
 /// <remarks>
 /// <para>HTML writes a <c>&lt;details&gt;</c> element, closed unless <see cref="Open"/>, with
 /// <see cref="Summary"/> as its <c>&lt;summary&gt;</c>. A terminal, a screen reader and Markdown get
-/// <see cref="Otherwise"/>: none of them can open it, so the content stays out of their text, and a layout's plain
-/// text never holds it.</para>
+/// <see cref="Otherwise"/>: none of them can open it, so the content stays out of their text and out of a layout's
+/// plain text. Only a layout built for a reader that opens disclosures itself
+/// (<see cref="LayoutContext.OpensDisclosures"/>) draws the content as text.</para>
 /// <para>The content still travels with the layout, in its tree and its stored form, so a page that reads the
 /// layout later can draw it. Keep out of it what the reader may not have.</para>
 /// <para>A layout's text carries its tree, so a disclosure whose closed form is empty, at the root of a layout, lays
