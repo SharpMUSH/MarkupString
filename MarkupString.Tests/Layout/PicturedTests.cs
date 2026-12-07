@@ -146,4 +146,27 @@ public class PicturedTests
 		await Assert.That(markdown).Contains("![A cat](https://example.test/img/cat.png)");
 		await Assert.That(markdown).DoesNotContain("No picture");
 	}
+
+	[Test]
+	public async Task ASectionOnItsOwnCarriesItsContentAndIsLaidOutAgainForEveryReader()
+	{
+		var section = BlockLayout.Build(new Pictured(new Figure(Cat, Art)), 20, fluid: true);
+		var text = MarkupText.Concat([MarkupText.Plain("Before\n"), section, MarkupText.Plain("\nAfter")]);
+
+		await Assert.That(section.ToPlainText()).Contains("( o.o )");
+		await Assert.That(BlockLayout.Relayout(text, 20, LayoutContext.Default).ToPlainText()).IsEqualTo("Before\nAfter");
+		await Assert.That(BlockLayout.Relayout(text, 20, Drawer).ToPlainText()).Contains("( o.o )");
+	}
+
+	[Test]
+	public async Task ASectionOnItsOwnShowsOtherwiseToAReaderWithoutPictures()
+	{
+		var section = BlockLayout.Build(new Pictured(new Figure(Cat, Art)) { Otherwise = MarkupText.Plain("cat.png") }, 20);
+
+		var relaid = BlockLayout.Relayout(section, 20, LayoutContext.Default);
+
+		await Assert.That(relaid.ToPlainText().TrimEnd()).IsEqualTo("cat.png");
+		// Still the section, for a reader further on.
+		await Assert.That(BlockLayout.Relayout(relaid, 20, Drawer).ToPlainText()).Contains("( o.o )");
+	}
 }

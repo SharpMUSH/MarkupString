@@ -135,6 +135,12 @@ public sealed record LayoutContext
 	/// </summary>
 	internal Action? Unpictured { get; init; }
 
+	/// <summary>
+	/// Every <see cref="Pictured"/> drawn as its content, whoever reads it: how a section at the root of a layout is first
+	/// laid out, so its text carries the tree to readers who will see it.
+	/// </summary>
+	internal bool ShowSections { get; init; }
+
 	/// <summary>Draws <paramref name="block"/> at <paramref name="width"/> cells, for this reader.</summary>
 	public void Draw(Block block, int width, IList<MarkupText> lines)
 	{

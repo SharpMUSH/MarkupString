@@ -35,12 +35,30 @@ public sealed record Pictured(Block Content) : Block
 	public bool Shows(LayoutContext context, int width)
 	{
 		ArgumentNullException.ThrowIfNull(context);
-		if (context.Linear || context.Pictures is null) return false;
+		if (context.Linear) return false;
+		if (context.ShowSections) return true;
+		if (context.Pictures is null) return false;
 
 		var missed = false;
 		_ = (context with { Unpictured = () => missed = true }).Lines(Content, Math.Max(1, width));
 		return !missed;
 	}
+
+	/// <summary>
+	/// Whether <paramref name="root"/> is a section, under any modifiers: laid out as its content by
+	/// <see cref="BlockLayout.Build"/> and laid out again for every reader by <see cref="BlockLayout.Relayout"/>.
+	/// </summary>
+	internal static bool Root(Block root) => root switch
+	{
+		Pictured => true,
+		Themed themed => Root(themed.Content),
+		Bounded bounded => Root(bounded.Content),
+		Aligned aligned => Root(aligned.Content),
+		Colored colored => Root(colored.Content),
+		Shaded shaded => Root(shaded.Content),
+		Sized sized => Root(sized.Content),
+		_ => false,
+	};
 
 	/// <inheritdoc/>
 	public override void Draw(LayoutContext context, int width, IList<MarkupText> lines)

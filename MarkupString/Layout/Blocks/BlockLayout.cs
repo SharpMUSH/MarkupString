@@ -19,7 +19,10 @@ public static class BlockLayout
 	public static MarkupText Build(Block root, int width, bool fluid = false, LayoutContext? context = null)
 	{
 		ArgumentNullException.ThrowIfNull(root);
-		// The tree stays as it was given; only the lines are folded, by Lines.
+		// The tree stays as it was given; only the lines are folded, by Lines. A section at the root is laid out as its
+		// content, so the text carries the tree even where the section has nothing for this reader; every reader has it
+		// laid out again (Relayout).
+		if (Pictured.Root(root)) context = (context ?? LayoutContext.Default) with { ShowSections = true };
 		var text = MarkupText.Join(MarkupText.NewLine, Lines(root, width, context));
 		return text.Length == 0 ? text : MarkupText.Wrap(new LayoutMarkup(root, width, fluid, text.Text), text);
 	}
@@ -124,13 +127,38 @@ public static class BlockLayout
 			// A screen reader hears a fixed-width block in reading order, so its lines wrap at the reader's
 			// width, not at the width its columns took: one row of a table stays one line.
 			var target = (layout.Fluid || context.Linear) && width > 0 ? width : layout.Width;
-			if (target == layout.Width && context == LayoutContext.Default) continue;
-			edits.Add((region.Start, region.End - region.Start, Build(layout.Root, target, layout.Fluid, context)));
+			var section = Pictured.Root(layout.Root);
+			if (target == layout.Width && context == LayoutContext.Default && !section) continue;
+			var laid = section ? Section(layout.Root, target, layout.Fluid, context) : Build(layout.Root, target, layout.Fluid, context);
+			var (start, end) = (region.Start, region.End);
+			// A block with nothing for this reader takes its line with it.
+			if (laid.Length == 0) (start, end) = LineOf(text.Text, start, end);
+			edits.Add((start, end - start, laid));
 		}
 
 		for (var i = edits.Count - 1; i >= 0; i--)
 			text = text.Replace(edits[i].Start, edits[i].Length, edits[i].Replacement);
 		return text;
+	}
+
+	/// <summary>
+	/// A section at the root laid out for <paramref name="context"/> as that reader sees it, under the layer that carries
+	/// the tree, so it can be laid out again; empty where it has nothing for them.
+	/// </summary>
+	private static MarkupText Section(Block root, int width, bool fluid, LayoutContext context)
+	{
+		var text = MarkupText.Join(MarkupText.NewLine, Lines(root, width, context));
+		return text.Length == 0 ? text : MarkupText.Wrap(new LayoutMarkup(root, width, fluid, text.Text), text);
+	}
+
+	/// <summary>The stretch from <paramref name="start"/> to <paramref name="end"/>, with the line ending after it, or else the one before it.</summary>
+	private static (int Start, int End) LineOf(string text, int start, int end)
+	{
+		if (end < text.Length && text[end] == '\r') end++;
+		if (end < text.Length && text[end] == '\n') return (start, end + 1);
+		if (start > 0 && text[start - 1] == '\n') start--;
+		if (start > 0 && text[start - 1] == '\r') start--;
+		return (start, end);
 	}
 }
 

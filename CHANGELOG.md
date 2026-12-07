@@ -28,7 +28,9 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   picture, or a page that may load every figure's picture. Everyone else gets its `Otherwise`, or nothing, so a
   Pueblo client, a plain terminal or a screen reader is never sent a picture inside a box that it cannot draw
   there. As a frame's body or a section of it, the branch shown takes its place: its rules divide the frame, and an
-  empty one leaves no line behind. Stored as kind `pictured`.
+  empty one leaves no line behind. A section at the root of a layout is laid out as its content, so its text carries
+  the tree, and `Relayout` lays it out again for every reader, taking its line with it where it has nothing for them.
+  Stored as kind `pictured`.
 
 - `CommandMenuMarkup` is written in MXP and Pueblo. MXP gets one `<SEND HREF="a|b" HINT="hint|A|B">` around
   the whole text, so Mudlet and MUSHclient offer every choice on a right-click; Pueblo, which has no menus, gets
