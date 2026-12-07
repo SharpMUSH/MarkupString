@@ -46,6 +46,29 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- In HTML, a divider in a box, and a rule in a joined pane, is drawn with the box's own line: double in a double box
+  and heavy in a heavy one. They were drawn as single lines.
+
+- In HTML, a title that a line between joined panes meets cuts that line, across its whole width, spaces included, in
+  every border style: the title covers it with `--ms-canvas`. The line ran through the title's text.
+
+- In HTML, a box's bottom edge with titles on it ends at its line: the box's sides stop there instead of running half
+  a line past it, and the half of each title below the line has room under the box.
+
+- In HTML, a double box meets its dividers and panes with clean junctions. The box draws its outer line, and each
+  run of content between dividers, and each joined pane, frames itself with the inner one (`ms-sectioned`,
+  `ms-section`), so two double lines meet as `╠`, `╦` and `╬` do instead of crossing over each other. A title on an edge or a
+  divider covers the lines under it with `--ms-canvas` (the page's `Canvas` colour when unset), so a host drawing on
+  another background sets `--ms-canvas` to it. Boxes in other lines are written as before.
+
+- In HTML, the line between joined panes meets the box's title edge above them and a titled divider or the box's
+  bottom titles below them, as the tees do in a terminal. It stopped half a line short of each.
+
+- In HTML, a figure's picture keeps to its text art's cells, the area a terminal and an MXP client already draw it
+  in: as wide as the art's widest line and no taller than its lines (`width:<n>ch;max-height:<rows>lh`), shrunk to
+  fit without stretching. It was drawn at its own size, up to half the layout. A picture given a width or height in
+  pixels keeps that size.
+
 - A heavy rule, and the line between several titles on a heavy rule or box edge, is drawn 2px thick in HTML, as a
   heavy box's border is. It was drawn 1px, the same as a single rule (SharpMUSH#2912).
 

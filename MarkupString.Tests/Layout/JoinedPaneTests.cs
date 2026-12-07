@@ -115,6 +115,22 @@ public class JoinedPaneTests
 	}
 
 	[Test]
+	public async Task InHtml_ThePanesMeetTheTitleAndEveryDividerAroundThem()
+	{
+		var html = BlockLayout.Build(Sheet(BorderStyle.Double), 44).Render(MarkupFormat.Html, Registry);
+
+		// Right under the box's title, and right above a titled divider or the box's bottom titles, the line between
+		// two panes runs on to meet that edge, as the tees do in a terminal.
+		await Assert.That(html).Contains("<legend class=\"ms-box-title\">Sheet</legend><div class=\"ms-flex ms-joined\"");
+		await Assert.That(html).Contains("</div></div><div class=\"ms-divider ms-border-double\" role=\"separator\"><span class=\"ms-rule-title\">Footer</span>");
+		await Assert.That(LayoutCss.Fixed).Contains(".ms-box > :is(.ms-box-title, .ms-divider) + .ms-flex.ms-joined { margin-top: -0.5lh; }");
+		await Assert.That(LayoutCss.Fixed).Contains(".ms-box > .ms-flex.ms-joined:has(+ :is(.ms-divider, .ms-box-bottom)) { margin-bottom: -0.5lh; }");
+		// A divider, in a pane or across the box, is drawn with the box's own line.
+		await Assert.That(html).Contains("<div class=\"ms-divider ms-border-double\" role=\"separator\"></div>");
+		await Assert.That(LayoutCss.Fixed).Contains(".ms-border-double:is(.ms-rule, .ms-divider)::before, .ms-border-double:is(.ms-rule, .ms-divider)::after { border-top: 3px double");
+	}
+
+	[Test]
 	public async Task APicture_InAPane_KeepsTheLinesInPlace()
 	{
 		var cat = new Figure(new ImageMarkup("cat.png", "A cat"), MarkupText.Plain("/\\_/\\\n(o.o)"));
@@ -184,9 +200,39 @@ public class JoinedPaneTests
 	[Test]
 	public async Task InHtml_APanesDividerTakesTheFramesBorder()
 	{
+		var html = BlockLayout.Build(Sheet(BorderStyle.Single), 44).Render(MarkupFormat.Html, Registry);
+
+		await Assert.That(html).Contains("<div class=\"ms-text\">Stats</div><div class=\"ms-divider ms-border-single\" role=\"separator\"></div>");
+		await Assert.That(html).DoesNotContain("ms-section");
+	}
+
+	[Test]
+	public async Task InHtml_ATitleOverJoinedPanes_CutsTheirLines()
+	{
+		// A pane line that meets a title stops at it, between its words as well as under them, in every line.
+		await Assert.That(LayoutCss.Fixed).Contains(".ms-box:has(> .ms-flex.ms-joined) > .ms-box-title:not(.ms-titles) { position: relative; z-index: 1; background: var(--ms-canvas, Canvas); }");
+		await Assert.That(LayoutCss.Fixed).Contains(".ms-box:has(> .ms-flex.ms-joined) > :is(.ms-box-title, .ms-divider, .ms-box-bottom) .ms-rule-title { position: relative; z-index: 1; padding: 0 1ch; background: var(--ms-canvas, Canvas); }");
+	}
+
+	[Test]
+	public async Task InHtml_ADoubleBox_IsDrawnAsSections()
+	{
 		var html = BlockLayout.Build(Sheet(BorderStyle.Double), 44).Render(MarkupFormat.Html, Registry);
 
-		await Assert.That(html).Contains("<div class=\"ms-text\">Stats</div><div class=\"ms-divider ms-border-double\" role=\"separator\"></div>");
+		// Each run of content between dividers, and each pane's, frames itself; the dividers lie over the gaps.
+		await Assert.That(html).Contains("<fieldset class=\"ms-box ms-border-double ms-sectioned\">");
+		await Assert.That(html).Contains("<div class=\"ms-item\" style=\"flex:0 1 14ch\"><div class=\"ms-section\"><div class=\"ms-text\">Stats</div></div><div class=\"ms-divider ms-border-double\" role=\"separator\"></div><div class=\"ms-section\"><div class=\"ms-text\">Skills</div></div>");
+		await Assert.That(html).Contains("<span class=\"ms-rule-title\">Footer</span></div><div class=\"ms-section\"><div class=\"ms-text\">end</div></div></fieldset>");
+	}
+
+	[Test]
+	public async Task InHtml_ADoubleBoxWithADividerOfAnotherLine_IsNotSectioned()
+	{
+		var frame = new Stack([T("a"), new Rule { Border = BorderStyle.Single }, T("b")]).Bordered(border: BorderStyle.Double);
+		var html = BlockLayout.Build(frame, 20).Render(MarkupFormat.Html, Registry);
+
+		await Assert.That(html).DoesNotContain("ms-sectioned");
+		await Assert.That(html).Contains("<div class=\"ms-divider ms-border-single\" role=\"separator\"></div>");
 	}
 
 	[Test]
