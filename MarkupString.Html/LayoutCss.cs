@@ -58,10 +58,10 @@ public static class LayoutCss
 		".ms-box > .ms-flex.ms-joined > .ms-item + .ms-item { border-left: 1px solid var(--ms-border, var(--ms-border-default, currentColor)); }\n" +
 		".ms-box.ms-border-double > .ms-flex.ms-joined > .ms-item + .ms-item { border-left: 3px double var(--ms-border, var(--ms-border-default, currentColor)); }\n" +
 		".ms-box.ms-border-heavy > .ms-flex.ms-joined > .ms-item + .ms-item { border-left-width: 2px; }\n" +
-		".ms-box > .ms-divider:empty + .ms-flex.ms-joined { margin-top: -0.5lh; }\n" +
-		".ms-box > .ms-flex.ms-joined:has(+ .ms-divider:empty) { margin-bottom: -0.5lh; }\n" +
-		".ms-box > .ms-divider:empty + .ms-flex.ms-joined > .ms-item { padding-top: 0.5lh; }\n" +
-		".ms-box > .ms-flex.ms-joined:has(+ .ms-divider:empty) > .ms-item { padding-bottom: 0.5lh; }\n" +
+		".ms-box > :is(.ms-box-title, .ms-divider) + .ms-flex.ms-joined { margin-top: -0.5lh; }\n" +
+		".ms-box > .ms-flex.ms-joined:has(+ :is(.ms-divider, .ms-box-bottom)) { margin-bottom: -0.5lh; }\n" +
+		".ms-box > :is(.ms-box-title, .ms-divider) + .ms-flex.ms-joined > .ms-item { padding-top: 0.5lh; }\n" +
+		".ms-box > .ms-flex.ms-joined:has(+ :is(.ms-divider, .ms-box-bottom)) > .ms-item { padding-bottom: 0.5lh; }\n" +
 		".ms-box > .ms-divider:empty:has(+ .ms-flex.ms-joined), .ms-box > .ms-flex.ms-joined + .ms-divider:empty, .ms-flex.ms-joined .ms-divider:empty { gap: 0; min-height: 1lh; }\n" +
 		".ms-figure { display: flow-root; }\n" +
 		".ms-figure-image { max-width: 100%; height: auto; vertical-align: top; }\n" +

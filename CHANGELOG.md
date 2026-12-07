@@ -39,6 +39,9 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- In HTML, the line between joined panes meets the box's title edge above them and a titled divider or the box's
+  bottom titles below them, as the tees do in a terminal. It stopped half a line short of each.
+
 - In HTML, a figure's picture keeps to its text art's cells, the area a terminal and an MXP client already draw it
   in: as wide as the art's widest line and no taller than its lines (`width:<n>ch;max-height:<rows>lh`), shrunk to
   fit without stretching. It was drawn at its own size, up to half the layout. A picture given a width or height in

@@ -115,6 +115,19 @@ public class JoinedPaneTests
 	}
 
 	[Test]
+	public async Task InHtml_ThePanesMeetTheTitleAndEveryDividerAroundThem()
+	{
+		var html = BlockLayout.Build(Sheet(BorderStyle.Double), 44).Render(MarkupFormat.Html, Registry);
+
+		// Right under the box's title, and right above a titled divider or the box's bottom titles, the line between
+		// two panes runs on to meet that edge, as the tees do in a terminal.
+		await Assert.That(html).Contains("<legend class=\"ms-box-title\">Sheet</legend><div class=\"ms-flex ms-joined\"");
+		await Assert.That(html).Contains("</div></div><div class=\"ms-divider ms-border-double\" role=\"separator\"><span class=\"ms-rule-title\">Footer</span>");
+		await Assert.That(LayoutCss.Fixed).Contains(".ms-box > :is(.ms-box-title, .ms-divider) + .ms-flex.ms-joined { margin-top: -0.5lh; }");
+		await Assert.That(LayoutCss.Fixed).Contains(".ms-box > .ms-flex.ms-joined:has(+ :is(.ms-divider, .ms-box-bottom)) { margin-bottom: -0.5lh; }");
+	}
+
+	[Test]
 	public async Task APicture_InAPane_KeepsTheLinesInPlace()
 	{
 		var cat = new Figure(new ImageMarkup("cat.png", "A cat"), MarkupText.Plain("/\\_/\\\n(o.o)"));
