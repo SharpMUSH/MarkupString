@@ -42,6 +42,12 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - In HTML, a divider in a box, and a rule in a joined pane, is drawn with the box's own line: double in a double box
   and heavy in a heavy one. They were drawn as single lines.
 
+- In HTML, a double box meets its dividers and panes with clean junctions. The box draws its outer line, and each
+  run of content between dividers, and each joined pane, frames itself with the inner one (`ms-sectioned`,
+  `ms-section`), so two double lines meet as `╠`, `╦` and `╬` do instead of crossing over each other. A title on an edge or a
+  divider covers the lines under it with `--ms-canvas` (the page's `Canvas` colour when unset), so a host drawing on
+  another background sets `--ms-canvas` to it. Boxes in other lines are written as before.
+
 - In HTML, the line between joined panes meets the box's title edge above them and a titled divider or the box's
   bottom titles below them, as the tees do in a terminal. It stopped half a line short of each.
 

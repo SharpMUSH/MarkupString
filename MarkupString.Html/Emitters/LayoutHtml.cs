@@ -85,8 +85,12 @@ internal static class LayoutHtml
 
 	private static void Frame(Frame frame, HtmlLayoutWriter html)
 	{
+		var border = BorderOf(frame.Border, html);
+		var children = Pictured.Sections(frame.Body is Stack { Children.IsDefault: false } body ? body.Children : [frame.Body], PictureReader(html), html.Width).ToList();
+		var sectioned = Sectioned(border, children, html);
 		html.Write("<fieldset class=\"ms-box ms-border-");
-		html.Write(Css(BorderOf(frame.Border, html).Name));
+		html.Write(Css(border.Name));
+		if (sectioned) html.Write(" ms-sectioned");
 		// A box round nothing but a picture fits it: no padding, and no wider than the picture.
 		if (frame.Body is Figure { Float: FigureFloat.None, Beside: null } figure && html.AllowsImage(figure.Image.Source))
 			html.Write(" ms-box-picture");
@@ -116,14 +120,16 @@ internal static class LayoutHtml
 			html.Text(top[0].Text);
 			html.Write("</legend>");
 		}
-		foreach (var child in Pictured.Sections(frame.Body is Stack { Children.IsDefault: false } body ? body.Children : [frame.Body], PictureReader(html), html.Width))
-		{
-			if (child is Rule divider) Rule(divider, "ms-divider", divider.Border ?? frame.Border, html);
-			// A joined row draws as panes only where the text does: across a frame with a border, side by side.
-			else if (child is Flex { Join: true, Vertical: false } row && BorderOf(frame.Border, html).Name != BorderStyle.None.Name)
-				Flex(row, html, BorderOf(frame.Border, html));
-			else html.Block(child);
-		}
+		if (sectioned) Sections(children, border, html);
+		else
+			foreach (var child in children)
+			{
+				if (child is Rule divider) Rule(divider, "ms-divider", divider.Border ?? frame.Border, html);
+				// A joined row draws as panes only where the text does: across a frame with a border, side by side.
+				else if (child is Flex { Join: true, Vertical: false } row && border.Name != BorderStyle.None.Name)
+					Flex(row, html, border);
+				else html.Block(child);
+			}
 		var bottom = Titles(null, Alignment.Center, frame.BottomTitles);
 		if (bottom.Count > 0)
 		{
@@ -135,6 +141,42 @@ internal static class LayoutHtml
 			html.Write("</div>");
 		}
 		html.Write("</fieldset>");
+	}
+
+	/// <summary>
+	/// Whether a box in <paramref name="border"/> is drawn as sections: a double line cannot cross another, so the box
+	/// draws its outer line and each run of content between its dividers, and each pane of a joined row, frames itself
+	/// with the inner one. Where two frames meet, their lines and the gap between them make the divider. Only where every
+	/// divider and pane is drawn in that same line.
+	/// </summary>
+	private static bool Sectioned(BorderStyle border, IEnumerable<Block> children, HtmlLayoutWriter html) =>
+		border.Name == BorderStyle.Double.Name && children.All(child => child switch
+		{
+			Rule rule => BorderOf(rule.Border ?? border, html).Name == border.Name,
+			Flex { Join: true, Vertical: false } row => (row.Items.IsDefault ? [] : row.Items)
+				.All(item => Layout.Flex.SizeOf(item).Content is not Stack { Children.IsDefault: false } stack
+					|| stack.Children.All(inner => inner is not Rule rule || BorderOf(rule.Border ?? border, html).Name == border.Name)),
+			_ => true,
+		});
+
+	/// <summary>
+	/// <paramref name="children"/> of a sectioned box or pane: each run of content between dividers in a section of its
+	/// own, the dividers between them, and a joined row as panes that are sectioned the same way.
+	/// </summary>
+	private static void Sections(IEnumerable<Block> children, BorderStyle border, HtmlLayoutWriter html)
+	{
+		var open = false;
+		foreach (var child in children)
+		{
+			var content = child is not Layout.Rule && child is not Flex { Join: true, Vertical: false };
+			if (content && !open) html.Write("<div class=\"ms-section\">");
+			if (!content && open) html.Write("</div>");
+			open = content;
+			if (child is Rule divider) Rule(divider, "ms-divider", divider.Border ?? border, html);
+			else if (child is Flex { Join: true, Vertical: false } row) Flex(row, html, border, sectioned: true);
+			else html.Block(child);
+		}
+		if (open) html.Write("</div>");
 	}
 
 	/// <summary><paramref name="title"/> at <paramref name="alignment"/>, then <paramref name="more"/>; the empty ones left out.</summary>
@@ -210,7 +252,7 @@ internal static class LayoutHtml
 	/// <paramref name="flex"/>; given the border of the frame it is joined to, as panes sharing that frame's edges,
 	/// a pane's rules drawn as dividers in that border.
 	/// </summary>
-	private static void Flex(Flex flex, HtmlLayoutWriter html, BorderStyle? frame)
+	private static void Flex(Flex flex, HtmlLayoutWriter html, BorderStyle? frame, bool sectioned = false)
 	{
 		var items = flex.Items.IsDefault ? [] : flex.Items;
 		var spacing = flex.Separator is { } separator ? separator.DisplayWidth : Math.Max(0, flex.Gap);
@@ -265,7 +307,8 @@ internal static class LayoutHtml
 				_ => item.Min > 1 ? Number(item.Min) + "ch" : "0",
 			});
 			html.Write("\">");
-			if (frame is not null) Pane(item.Content, frame, html);
+			if (frame is not null && sectioned) Sections(item.Content is Stack { Children.IsDefault: false } pane ? pane.Children : [item.Content], frame, html);
+			else if (frame is not null) Pane(item.Content, frame, html);
 			else html.Block(item.Content);
 			html.Write("</div>");
 		}

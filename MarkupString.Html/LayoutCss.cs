@@ -67,6 +67,27 @@ public static class LayoutCss
 		".ms-figure-image { max-width: 100%; height: auto; vertical-align: top; }\n" +
 		".ms-box.ms-box-picture { padding: 0; width: fit-content; max-width: 100%; box-sizing: border-box; }\n" +
 		".ms-box-picture .ms-figure-image { display: block; }\n" +
+		".ms-box.ms-sectioned, .ms-box.ms-sectioned:has(> .ms-box-bottom) { display: flex; flex-direction: column; gap: 1px; padding: 1px; border: 1px solid var(--ms-border, var(--ms-border-default, currentColor)); }\n" +
+		".ms-section { min-width: 0; padding: 0 var(--ms-pad, 1ch); border: 1px solid var(--ms-border, var(--ms-border-default, currentColor)); }\n" +
+		".ms-box-picture > .ms-section { padding: 0; }\n" +
+		".ms-box.ms-sectioned > .ms-box-title, :is(.ms-box.ms-sectioned, .ms-box.ms-sectioned > .ms-flex.ms-joined > .ms-item) > :is(.ms-divider, .ms-box-bottom) .ms-rule-title { position: relative; z-index: 1; background: var(--ms-canvas, Canvas); }\n" +
+		".ms-box.ms-sectioned > .ms-box-title[data-align=\"left\"] { margin-inline: var(--ms-pad, 1ch) auto; }\n" +
+		".ms-box.ms-sectioned > .ms-box-title[data-align=\"right\"] { margin-inline: auto var(--ms-pad, 1ch); }\n" +
+		".ms-box.ms-sectioned > .ms-box-title.ms-titles { margin-inline: -1px; width: calc(100% + 2px); background: none; }\n" +
+		".ms-box.ms-sectioned > .ms-box-title.ms-titles { gap: 0; }\n" +
+		".ms-box.ms-sectioned > .ms-box-title.ms-titles > .ms-rule-title { position: relative; z-index: 1; padding: 0 1ch; background: var(--ms-canvas, Canvas); }\n" +
+		".ms-box.ms-sectioned > .ms-box-title.ms-titles > .ms-line { border-top: 1px solid var(--ms-border, var(--ms-border-default, currentColor)); }\n" +
+		":is(.ms-box.ms-sectioned, .ms-box.ms-sectioned > .ms-flex.ms-joined > .ms-item) > :is(.ms-divider, .ms-box-bottom) { position: relative; z-index: 1; gap: 0; min-height: 1lh; margin: calc(-0.5lh - 0.5px) 0; }\n" +
+		".ms-box.ms-sectioned > .ms-box-bottom { margin-bottom: calc(-0.5lh - 1.5px); }\n" +
+		":is(.ms-box.ms-sectioned, .ms-box.ms-sectioned > .ms-flex.ms-joined > .ms-item) > :is(.ms-divider, .ms-box-bottom)::before, :is(.ms-box.ms-sectioned, .ms-box.ms-sectioned > .ms-flex.ms-joined > .ms-item) > :is(.ms-divider, .ms-box-bottom)::after { border-top-color: transparent; }\n" +
+		":is(.ms-box.ms-sectioned, .ms-box.ms-sectioned > .ms-flex.ms-joined > .ms-item) > :is(.ms-divider, .ms-box-bottom) > .ms-line { border-top-color: transparent; }\n" +
+		":is(.ms-box.ms-sectioned, .ms-box.ms-sectioned > .ms-flex.ms-joined > .ms-item) > :is(.ms-divider, .ms-box-bottom) .ms-rule-title { padding: 0 1ch; }\n" +
+		".ms-box.ms-sectioned > .ms-box-title + :is(.ms-section, .ms-flex.ms-joined) { margin-top: calc(-0.5lh + 0.5px); }\n" +
+		".ms-box.ms-sectioned > :is(.ms-box-title, .ms-divider) + .ms-section, .ms-box.ms-sectioned > :is(.ms-box-title, .ms-divider) + .ms-flex.ms-joined > .ms-item > .ms-section:first-child, .ms-box.ms-sectioned > .ms-flex.ms-joined > .ms-item > .ms-divider + .ms-section { padding-top: 0.5lh; }\n" +
+		":is(.ms-box.ms-sectioned, .ms-box.ms-sectioned > .ms-flex.ms-joined > .ms-item) > .ms-section:has(+ :is(.ms-divider, .ms-box-bottom)), .ms-box.ms-sectioned > .ms-flex.ms-joined:has(+ :is(.ms-divider, .ms-box-bottom)) > .ms-item > .ms-section:last-child { padding-bottom: 0.5lh; }\n" +
+		".ms-box.ms-sectioned > .ms-flex.ms-joined { margin: 0; column-gap: 1px !important; }\n" +
+		".ms-box.ms-sectioned > .ms-flex.ms-joined > .ms-item, .ms-box.ms-sectioned > .ms-flex.ms-joined > .ms-item + .ms-item { display: flex; flex-direction: column; gap: 1px; padding: 0; border-left: none; }\n" +
+		".ms-box.ms-sectioned > .ms-flex.ms-joined > .ms-item > .ms-section:last-child { flex-grow: 1; }\n" +
 		".ms-figure-art { margin: 0; font: inherit; white-space: pre; }\n" +
 		".ms-float-left > .ms-figure-image, .ms-float-left > .ms-figure-art { float: left; max-width: 50%; margin: 0 2ch 0.5em 0; }\n" +
 		".ms-float-right > .ms-figure-image, .ms-float-right > .ms-figure-art { float: right; max-width: 50%; margin: 0 0 0.5em 2ch; }\n" +
@@ -106,9 +127,9 @@ public static class LayoutCss
 		".ms-shaded:not(:has(.ms-box, .ms-flex, .ms-rule, .ms-divider, .ms-gauge)) { width: fit-content; max-width: 100%; }\n" +
 		".ms-shaded:not(.ms-shade-borders) { -webkit-background-clip: text; background-clip: text; color: transparent; }\n" +
 		".ms-shaded:not(.ms-shade-borders) :is(.ms-box-title, .ms-rule-title, .ms-field > dt, .ms-table th, .ms-bullets .ms-marker) { color: transparent; }\n" +
-		".ms-shaded:not(.ms-shade-text) :is(.ms-box, .ms-gauge-bar), .ms-shaded:not(.ms-shade-text) :is(.ms-rule, .ms-divider)::before, .ms-shaded:not(.ms-shade-text) :is(.ms-rule, .ms-divider)::after, .ms-shaded:not(.ms-shade-text) .ms-line { border-image: var(--ms-shade) 1; }\n" +
+		".ms-shaded:not(.ms-shade-text) :is(.ms-box, .ms-section, .ms-gauge-bar), .ms-shaded:not(.ms-shade-text) :is(.ms-rule, .ms-divider)::before, .ms-shaded:not(.ms-shade-text) :is(.ms-rule, .ms-divider)::after, .ms-shaded:not(.ms-shade-text) .ms-line { border-image: var(--ms-shade) 1; }\n" +
 		".ms-shaded.ms-toned:not(.ms-shade-borders) { background-image: var(--ms-shade); }\n" +
-		"@supports (background-image: linear-gradient(in oklch, red, blue)) { .ms-shaded.ms-toned:not(.ms-shade-borders) { background-image: var(--ms-shade-toned); } .ms-shaded.ms-toned:not(.ms-shade-text) :is(.ms-box, .ms-gauge-bar), .ms-shaded.ms-toned:not(.ms-shade-text) :is(.ms-rule, .ms-divider)::before, .ms-shaded.ms-toned:not(.ms-shade-text) :is(.ms-rule, .ms-divider)::after, .ms-shaded.ms-toned:not(.ms-shade-text) .ms-line { border-image: var(--ms-shade-toned) 1; } .ms-gauge-fill.ms-toned { background-image: var(--ms-shade-toned) !important; } }\n" +
+		"@supports (background-image: linear-gradient(in oklch, red, blue)) { .ms-shaded.ms-toned:not(.ms-shade-borders) { background-image: var(--ms-shade-toned); } .ms-shaded.ms-toned:not(.ms-shade-text) :is(.ms-box, .ms-section, .ms-gauge-bar), .ms-shaded.ms-toned:not(.ms-shade-text) :is(.ms-rule, .ms-divider)::before, .ms-shaded.ms-toned:not(.ms-shade-text) :is(.ms-rule, .ms-divider)::after, .ms-shaded.ms-toned:not(.ms-shade-text) .ms-line { border-image: var(--ms-shade-toned) 1; } .ms-gauge-fill.ms-toned { background-image: var(--ms-shade-toned) !important; } }\n" +
 		".ms-table-wrap { max-width: 100%; overflow-x: auto; }\n" +
 		".ms-table { border-collapse: collapse; }\n" +
 		".ms-table.ms-fill { width: 100%; }\n" +

@@ -200,9 +200,31 @@ public class JoinedPaneTests
 	[Test]
 	public async Task InHtml_APanesDividerTakesTheFramesBorder()
 	{
+		var html = BlockLayout.Build(Sheet(BorderStyle.Single), 44).Render(MarkupFormat.Html, Registry);
+
+		await Assert.That(html).Contains("<div class=\"ms-text\">Stats</div><div class=\"ms-divider ms-border-single\" role=\"separator\"></div>");
+		await Assert.That(html).DoesNotContain("ms-section");
+	}
+
+	[Test]
+	public async Task InHtml_ADoubleBox_IsDrawnAsSections()
+	{
 		var html = BlockLayout.Build(Sheet(BorderStyle.Double), 44).Render(MarkupFormat.Html, Registry);
 
-		await Assert.That(html).Contains("<div class=\"ms-text\">Stats</div><div class=\"ms-divider ms-border-double\" role=\"separator\"></div>");
+		// Each run of content between dividers, and each pane's, frames itself; the dividers lie over the gaps.
+		await Assert.That(html).Contains("<fieldset class=\"ms-box ms-border-double ms-sectioned\">");
+		await Assert.That(html).Contains("<div class=\"ms-item\" style=\"flex:0 1 14ch\"><div class=\"ms-section\"><div class=\"ms-text\">Stats</div></div><div class=\"ms-divider ms-border-double\" role=\"separator\"></div><div class=\"ms-section\"><div class=\"ms-text\">Skills</div></div>");
+		await Assert.That(html).Contains("<span class=\"ms-rule-title\">Footer</span></div><div class=\"ms-section\"><div class=\"ms-text\">end</div></div></fieldset>");
+	}
+
+	[Test]
+	public async Task InHtml_ADoubleBoxWithADividerOfAnotherLine_IsNotSectioned()
+	{
+		var frame = new Stack([T("a"), new Rule { Border = BorderStyle.Single }, T("b")]).Bordered(border: BorderStyle.Double);
+		var html = BlockLayout.Build(frame, 20).Render(MarkupFormat.Html, Registry);
+
+		await Assert.That(html).DoesNotContain("ms-sectioned");
+		await Assert.That(html).Contains("<div class=\"ms-divider ms-border-single\" role=\"separator\"></div>");
 	}
 
 	[Test]
