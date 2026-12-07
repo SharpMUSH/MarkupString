@@ -10,9 +10,6 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
-- In HTML, a figure's picture is as wide as its text art (`style="width:<n>ch"`), the cells a terminal and an MXP
-  client draw it in, rather than its own size. A picture given a width or height in pixels keeps that size.
-
 - Reading and writing the stored form is faster and allocates less, and reads and writes exactly what it did before.
   Text with no markup (`{"t":"…"}`) is read without building a JSON document, a colour object is read in one pass
   over its keys, and `Serialize` to a string keeps its buffer for the thread's next call instead of growing a new one
@@ -41,6 +38,10 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   left out, and a hint holding one gives way to the first choice's label. Both formats wrote only the text before.
 
 ### Fixed
+
+- In HTML, a figure's picture keeps to the width of its text art (`style="width:<n>ch"`), the cells a terminal and an
+  MXP client already draw it in. It was drawn at its own size, up to half the layout. A picture given a width or
+  height in pixels keeps that size.
 
 - A heavy rule, and the line between several titles on a heavy rule or box edge, is drawn 2px thick in HTML, as a
   heavy box's border is. It was drawn 1px, the same as a single rule (SharpMUSH#2912).
