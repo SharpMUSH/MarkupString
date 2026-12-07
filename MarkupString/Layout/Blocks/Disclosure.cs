@@ -14,6 +14,8 @@ namespace MarkupString.Layout;
 /// text never holds it.</para>
 /// <para>The content still travels with the layout, in its tree and its stored form, so a page that reads the
 /// layout later can draw it. Keep out of it what the reader may not have.</para>
+/// <para>A layout's text carries its tree, so a disclosure whose closed form is empty, at the root of a layout, lays
+/// out as nothing and is gone for a page too: give it an <see cref="Otherwise"/> with something in it there.</para>
 /// </remarks>
 public sealed record Disclosure(MarkupText Summary, Block Content) : Block
 {
@@ -33,7 +35,14 @@ public sealed record Disclosure(MarkupText Summary, Block Content) : Block
 	public override Block MapText(Func<MarkupText, MarkupText> map) =>
 		this with { Summary = map(Summary), Content = Content.MapText(map), Otherwise = Otherwise?.MapText(map) };
 
+	/// <summary>What <paramref name="context"/> is shown: the summary and content where it opens it itself, else <see cref="Closed"/>.</summary>
+	public Block Shown(LayoutContext context)
+	{
+		ArgumentNullException.ThrowIfNull(context);
+		return context.OpensDisclosures ? new Stack([new TextBlock(Summary), Content]) : Closed;
+	}
+
 	/// <inheritdoc/>
 	public override void Draw(LayoutContext context, int width, IList<MarkupText> lines) =>
-		context.Draw(Closed, width, lines);
+		context.Draw(Shown(context), width, lines);
 }

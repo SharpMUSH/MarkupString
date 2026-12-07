@@ -117,4 +117,25 @@ public class DisclosureTests
 		await Assert.That(Plain(mapped.Content, LayoutContext.Default)[0].TrimEnd()).IsEqualTo("THE KEEPER WAS THE GHOST.");
 		await Assert.That(Plain(mapped, LayoutContext.Default)[0].TrimEnd()).IsEqualTo("CLOSED");
 	}
+
+	[Test]
+	public async Task AReaderThatOpensDisclosuresDrawsTheSummaryAndContent()
+	{
+		var lines = Plain(Spoiler(MarkupText.Plain("closed")), new LayoutContext { OpensDisclosures = true });
+
+		await Assert.That(lines[0].TrimEnd()).IsEqualTo("Spoiler: Act 3");
+		await Assert.That(lines[1].TrimEnd()).IsEqualTo("The keeper was the ghost.");
+	}
+
+	[Test]
+	public async Task APagesPicturedSectionJudgesTheDisclosuresContent()
+	{
+		var hidden = new Disclosure(MarkupText.Plain("Spoiler"), new Figure(new ImageMarkup(string.Empty, "A cat"), MarkupText.Plain("cat art")));
+		var section = new Pictured(hidden) { Otherwise = MarkupText.Plain("No picture") };
+
+		var html = BlockLayout.Build(Card(section), 30).Render(MarkupFormat.Html, Registry);
+
+		await Assert.That(html).Contains("No picture");
+		await Assert.That(html).DoesNotContain("ms-disclosure");
+	}
 }

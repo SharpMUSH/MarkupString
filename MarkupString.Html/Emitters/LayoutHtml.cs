@@ -76,7 +76,7 @@ internal static class LayoutHtml
 	/// own right, wherever the layout puts it.
 	/// </summary>
 	private static LayoutContext PictureReader(HtmlLayoutWriter html) =>
-		html.Context with { Linear = false, Pictures = (image, columns) => html.AllowsImage(image.Source) ? new PictureCells(Math.Max(1, columns), 1) : null };
+		html.Context with { Linear = false, OpensDisclosures = true, Pictures = (image, columns) => html.AllowsImage(image.Source) ? new PictureCells(Math.Max(1, columns), 1) : null };
 
 	private static void Text(TextBlock text, HtmlLayoutWriter html)
 	{

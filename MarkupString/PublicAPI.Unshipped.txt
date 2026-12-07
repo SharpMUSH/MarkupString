@@ -924,3 +924,6 @@ override MarkupString.Layout.Disclosure.ToString() -> string!
 override sealed MarkupString.Layout.Disclosure.Equals(MarkupString.Layout.Block? other) -> bool
 static MarkupString.Layout.Disclosure.operator !=(MarkupString.Layout.Disclosure? left, MarkupString.Layout.Disclosure? right) -> bool
 static MarkupString.Layout.Disclosure.operator ==(MarkupString.Layout.Disclosure? left, MarkupString.Layout.Disclosure? right) -> bool
+MarkupString.Layout.Disclosure.Shown(MarkupString.Layout.LayoutContext! context) -> MarkupString.Layout.Block!
+MarkupString.Layout.LayoutContext.OpensDisclosures.get -> bool
+MarkupString.Layout.LayoutContext.OpensDisclosures.init -> void
