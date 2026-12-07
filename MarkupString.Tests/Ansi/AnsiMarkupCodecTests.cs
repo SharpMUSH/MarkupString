@@ -202,4 +202,45 @@ public class AnsiMarkupCodecTests
 		var style = new AnsiStyle { BlinkOff = true, BoldOff = true, InvertedOff = true, UnderlinedOff = true };
 		await Assert.That(RoundTrip(new AnsiMarkup(style))).IsEqualTo(style);
 	}
+
+	[Test]
+	public async Task Read_AKeyWrittenTwice_ReadsAsItsLastValue()
+	{
+		var style = Deserialize(Palette("\"k\":\"ansi\",\"f\":1,\"lu\":\"first\",\"f\":200,\"lu\":\"last\""));
+		await Assert.That(style.Foreground).IsEqualTo(new AnsiColor.Xterm(200));
+		await Assert.That(style.LinkUrl).IsEqualTo("last");
+	}
+
+	[Test]
+	public async Task Read_AKeyWrittenTwice_LastValueUnreadable_ReadsAsUnset()
+	{
+		var style = Deserialize(Palette("\"k\":\"ansi\",\"f\":1,\"f\":\"bad\""));
+		await Assert.That(style.Foreground).IsNull();
+	}
+
+	[Test]
+	public async Task Read_EscapedKeyNames_ReadAsTheKeys()
+	{
+		var style = Deserialize(Palette("\"k\":\"ansi\",\"\\u0066\":9,\"b\\u006f\":1"));
+		await Assert.That(style.Foreground).IsEqualTo(new AnsiColor.Standard(1, true));
+		await Assert.That(style.Bold).IsTrue();
+	}
+
+	[Test]
+	public async Task Read_FlagsAreSetByPresence_WhateverTheirValue()
+	{
+		var style = Deserialize(Palette("\"k\":\"ansi\",\"bo\":0,\"un\":null,\"nun\":false,\"zz\":1"));
+		await Assert.That(style.Bold).IsTrue();
+		await Assert.That(style.Underlined).IsTrue();
+		await Assert.That(style.UnderlinedOff).IsTrue();
+		await Assert.That(style.Italic).IsFalse();
+	}
+
+	[Test]
+	public async Task Read_AKeyWrittenTwice_EarlierValueUnreadable_ReadsTheLastOne()
+	{
+		var style = Deserialize(Palette("\"k\":\"ansi\",\"lu\":\"\\uD800\",\"lu\":\"last\",\"f\":\"\\uD800\",\"f\":9"));
+		await Assert.That(style.LinkUrl).IsEqualTo("last");
+		await Assert.That(style.Foreground).IsEqualTo(new AnsiColor.Standard(1, true));
+	}
 }
