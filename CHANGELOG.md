@@ -42,6 +42,9 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - In HTML, a divider in a box, and a rule in a joined pane, is drawn with the box's own line: double in a double box
   and heavy in a heavy one. They were drawn as single lines.
 
+- In HTML, a title that a line between joined panes meets cuts that line, across its whole width, spaces included, in
+  every border style: the title covers it with `--ms-canvas`. The line ran through the title's text.
+
 - In HTML, a box's bottom edge with titles on it ends at its line: the box's sides stop there instead of running half
   a line past it, and the half of each title below the line has room under the box.
 

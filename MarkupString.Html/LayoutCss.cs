@@ -64,6 +64,9 @@ public static class LayoutCss
 		".ms-box > .ms-flex.ms-joined:has(+ :is(.ms-divider, .ms-box-bottom)) { margin-bottom: -0.5lh; }\n" +
 		".ms-box > :is(.ms-box-title, .ms-divider) + .ms-flex.ms-joined > .ms-item { padding-top: 0.5lh; }\n" +
 		".ms-box > .ms-flex.ms-joined:has(+ :is(.ms-divider, .ms-box-bottom)) > .ms-item { padding-bottom: 0.5lh; }\n" +
+		".ms-box:has(> .ms-flex.ms-joined) > .ms-box-title:not(.ms-titles) { position: relative; z-index: 1; background: var(--ms-canvas, Canvas); }\n" +
+		".ms-box:has(> .ms-flex.ms-joined) > :is(.ms-box-title.ms-titles, .ms-divider, .ms-box-bottom) { gap: 0; }\n" +
+		".ms-box:has(> .ms-flex.ms-joined) > :is(.ms-box-title, .ms-divider, .ms-box-bottom) .ms-rule-title { position: relative; z-index: 1; padding: 0 1ch; background: var(--ms-canvas, Canvas); }\n" +
 		".ms-box > .ms-divider:empty:has(+ .ms-flex.ms-joined), .ms-box > .ms-flex.ms-joined + .ms-divider:empty, .ms-flex.ms-joined .ms-divider:empty { gap: 0; min-height: 1lh; }\n" +
 		".ms-figure { display: flow-root; }\n" +
 		".ms-figure-image { max-width: 100%; height: auto; vertical-align: top; }\n" +
