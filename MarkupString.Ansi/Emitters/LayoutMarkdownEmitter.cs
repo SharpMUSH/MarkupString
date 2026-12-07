@@ -158,6 +158,10 @@ internal sealed class MarkdownLayoutWriter(MarkupRegistry registry, int width, b
 				if (pictured.Shown(LayoutContext.Default with { Theme = _theme, Pictures = (image, _) => MarkdownSyntax.ImageSource(image.Source) is not null ? new PictureCells(1, 1) : null }, width) is { } shown)
 					Block(shown, chunks);
 				break;
+			// Markdown has no show/hide of its own: the closed form, so the content stays out of the text.
+			case Disclosure disclosure:
+				Block(disclosure.Closed, chunks);
+				break;
 			case Fields fields:
 				Fields(fields, chunks);
 				break;
