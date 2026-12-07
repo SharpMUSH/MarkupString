@@ -902,3 +902,28 @@ override sealed MarkupString.Layout.Pictured.Equals(MarkupString.Layout.Block? o
 static MarkupString.Layout.Pictured.Sections(System.Collections.Generic.IEnumerable<MarkupString.Layout.Block!>! parts, MarkupString.Layout.LayoutContext! context, int width) -> System.Collections.Generic.IEnumerable<MarkupString.Layout.Block!>!
 static MarkupString.Layout.Pictured.operator !=(MarkupString.Layout.Pictured? left, MarkupString.Layout.Pictured? right) -> bool
 static MarkupString.Layout.Pictured.operator ==(MarkupString.Layout.Pictured? left, MarkupString.Layout.Pictured? right) -> bool
+MarkupString.Layout.Disclosure
+MarkupString.Layout.Disclosure.Closed.get -> MarkupString.Layout.Block!
+MarkupString.Layout.Disclosure.Content.get -> MarkupString.Layout.Block!
+MarkupString.Layout.Disclosure.Content.init -> void
+MarkupString.Layout.Disclosure.Deconstruct(out MarkupString.MarkupText! Summary, out MarkupString.Layout.Block! Content) -> void
+MarkupString.Layout.Disclosure.Disclosure(MarkupString.MarkupText! Summary, MarkupString.Layout.Block! Content) -> void
+MarkupString.Layout.Disclosure.Equals(MarkupString.Layout.Disclosure? other) -> bool
+MarkupString.Layout.Disclosure.Open.get -> bool
+MarkupString.Layout.Disclosure.Open.init -> void
+MarkupString.Layout.Disclosure.Otherwise.get -> MarkupString.Layout.Block?
+MarkupString.Layout.Disclosure.Otherwise.init -> void
+MarkupString.Layout.Disclosure.Summary.get -> MarkupString.MarkupText!
+MarkupString.Layout.Disclosure.Summary.init -> void
+override MarkupString.Layout.Disclosure.<Clone>$() -> MarkupString.Layout.Disclosure!
+override MarkupString.Layout.Disclosure.Draw(MarkupString.Layout.LayoutContext! context, int width, System.Collections.Generic.IList<MarkupString.MarkupText!>! lines) -> void
+override MarkupString.Layout.Disclosure.Equals(object? obj) -> bool
+override MarkupString.Layout.Disclosure.GetHashCode() -> int
+override MarkupString.Layout.Disclosure.MapText(System.Func<MarkupString.MarkupText!, MarkupString.MarkupText!>! map) -> MarkupString.Layout.Block!
+override MarkupString.Layout.Disclosure.ToString() -> string!
+override sealed MarkupString.Layout.Disclosure.Equals(MarkupString.Layout.Block? other) -> bool
+static MarkupString.Layout.Disclosure.operator !=(MarkupString.Layout.Disclosure? left, MarkupString.Layout.Disclosure? right) -> bool
+static MarkupString.Layout.Disclosure.operator ==(MarkupString.Layout.Disclosure? left, MarkupString.Layout.Disclosure? right) -> bool
+MarkupString.Layout.Disclosure.Shown(MarkupString.Layout.LayoutContext! context) -> MarkupString.Layout.Block!
+MarkupString.Layout.LayoutContext.OpensDisclosures.get -> bool
+MarkupString.Layout.LayoutContext.OpensDisclosures.init -> void

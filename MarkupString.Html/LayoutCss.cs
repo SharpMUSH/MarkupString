@@ -1,7 +1,7 @@
 namespace MarkupString.Html;
 
 /// <summary>
-/// The stylesheet for the classes the layout emitter writes: boxes, rules, flex rows, figures, fields, trees, gauges, lists, grids and tables.
+/// The stylesheet for the classes the layout emitter writes: boxes, rules, flex rows, figures, fields, trees, gauges, show/hide sections, lists, grids and tables.
 /// A page that shows rendered layouts includes it, or carries its own copy of these rules.
 /// </summary>
 /// <remarks>
@@ -93,6 +93,7 @@ public static class LayoutCss
 		".ms-gauge > meter { flex: 1 1 8ch; min-width: 4ch; accent-color: var(--ms-gauge, var(--ms-gauge-default, auto)); }\n" +
 		".ms-gauge-bar { flex: 1 1 8ch; min-width: 4ch; height: 1em; display: flex; border: 1px solid var(--ms-border, var(--ms-border-default, currentColor)); box-sizing: border-box; }\n" +
 		".ms-gauge-fill { height: 100%; }\n" +
+		".ms-disclosure > .ms-summary { cursor: pointer; white-space: pre-wrap; overflow-wrap: anywhere; }\n" +
 		".ms-bullets { margin: 0; padding-left: 3ch; }\n" +
 		".ms-bullets > li::marker, .ms-bullets .ms-marker { color: var(--ms-bullet, var(--ms-bullet-default, inherit)); }\n" +
 		".ms-bullet-dash { list-style-type: \"- \"; }\n" +

@@ -291,6 +291,15 @@ internal static class LayoutJson
 				w.Block("o", b.Otherwise);
 			},
 			r => new Pictured(r.Block("c") ?? new Stack([])) { Otherwise = r.Block("o") }),
+		BlockCodec.Create<Disclosure>("disclosure",
+			(b, w) =>
+			{
+				w.Text("s", b.Summary);
+				w.Block("c", b.Content);
+				w.Block("o", b.Otherwise);
+				w.Bool("op", b.Open);
+			},
+			r => new Disclosure(r.Text("s") ?? MarkupText.Empty, r.Block("c") ?? new Stack([])) { Otherwise = r.Block("o"), Open = r.Bool("op") }),
 		BlockCodec.Create<Themed>("themed",
 			(b, w) =>
 			{

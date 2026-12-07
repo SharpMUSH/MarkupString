@@ -56,6 +56,15 @@ internal static class LayoutHtml
 		Of<Shaded>(Shaded),
 		Of<Colored>(Colored),
 		Of<Themed>(Themed),
+		Of<Disclosure>((disclosure, html) =>
+		{
+			html.Write(disclosure.Open ? "<details class=\"ms-disclosure\" open>" : "<details class=\"ms-disclosure\">");
+			html.Write("<summary class=\"ms-summary\">");
+			html.Text(disclosure.Summary);
+			html.Write("</summary>");
+			html.Block(disclosure.Content);
+			html.Write("</details>");
+		}),
 		Of<Pictured>((pictured, html) =>
 		{
 			if (pictured.Shown(PictureReader(html), html.Width) is { } shown) html.Block(shown);
@@ -67,7 +76,7 @@ internal static class LayoutHtml
 	/// own right, wherever the layout puts it.
 	/// </summary>
 	private static LayoutContext PictureReader(HtmlLayoutWriter html) =>
-		html.Context with { Linear = false, Pictures = (image, columns) => html.AllowsImage(image.Source) ? new PictureCells(Math.Max(1, columns), 1) : null };
+		html.Context with { Linear = false, OpensDisclosures = true, Pictures = (image, columns) => html.AllowsImage(image.Source) ? new PictureCells(Math.Max(1, columns), 1) : null };
 
 	private static void Text(TextBlock text, HtmlLayoutWriter html)
 	{
