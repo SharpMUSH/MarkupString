@@ -293,6 +293,9 @@ internal static class LayoutHtml
 	private static int ArtColumns(MarkupText art) =>
 		art.Length == 0 ? 0 : art.Split("\n").Max(line => line.DisplayWidth);
 
+	/// <summary>How many lines <paramref name="art"/> has.</summary>
+	private static int ArtRows(MarkupText art) => art.Split("\n").Length;
+
 	private static void Figure(Figure figure, HtmlLayoutWriter html)
 	{
 		html.Write("<div class=\"ms-figure ms-float-");
@@ -321,10 +324,15 @@ internal static class LayoutHtml
 			}
 			if (image is { Width: null, Height: null } && ArtColumns(figure.Art) is > 0 and var columns)
 			{
-				// As wide as its art, the cells a terminal draws it in, rather than the picture's own size.
+				// Kept to its art's cells, the area a terminal draws it in, rather than the picture's own size:
+				// as wide as the art, no taller than its lines, and shrunk to fit without stretching.
 				html.Write(" style=\"width:");
 				html.Write(Number(columns));
-				html.Write("ch\"");
+				html.Write("ch;max-height:");
+				html.Write(Number(ArtRows(figure.Art)));
+				html.Write("lh;object-fit:contain;object-position:");
+				html.Write(figure.Float switch { FigureFloat.Left => "left", FigureFloat.Right => "right", _ => "center" });
+				html.Write(" top\"");
 			}
 			html.Write(">");
 		}
