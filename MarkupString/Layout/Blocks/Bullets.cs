@@ -58,7 +58,12 @@ public sealed record Bullets(ImmutableArray<Block> Items) : Block
 		{
 			var lead = Ordered ? MarkupText.Concat([MarkerAt(i, context), MarkupText.Space]) : MarkupText.Empty;
 			var drawn = context.Lines(Items[i], Math.Max(1, width - lead.DisplayWidth));
-			if (drawn.Count == 0) continue;
+			if (drawn.Count == 0)
+			{
+				// An empty item keeps its number, so the count a reader hears does not skip one.
+				if (Ordered) lines.Add(MarkerAt(i, context));
+				continue;
+			}
 			lines.Add(MarkupText.Concat([lead, drawn[0]]));
 			for (var row = 1; row < drawn.Count; row++) lines.Add(drawn[row]);
 		}

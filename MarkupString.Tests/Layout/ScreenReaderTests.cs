@@ -1,4 +1,5 @@
 using MarkupString.Layout;
+using TUnit.Assertions.Enums;
 
 namespace MarkupString.Tests.Layout;
 
@@ -22,22 +23,27 @@ public class ScreenReaderTests
 	[Arguments(BulletStyle.None)]
 	public async Task Bullets_ReadEachItemWithoutItsMarker(BulletStyle style)
 		=> await Assert.That(Lines(new Bullets([P("Sword"), P("Shield")]) { Style = style }, 40, Reader))
-			.IsEquivalentTo(new[] { "Sword", "Shield" });
+			.IsEquivalentTo(new[] { "Sword", "Shield" }, CollectionOrdering.Matching);
 
 	[Test]
 	public async Task Bullets_ReadACustomMarkerListWithoutItsMarker()
 		=> await Assert.That(Lines(new Bullets([P("Sword")]) { Style = BulletStyle.Custom, Marker = P("→") }, 40, Reader))
-			.IsEquivalentTo(new[] { "Sword" });
+			.IsEquivalentTo(new[] { "Sword" }, CollectionOrdering.Matching);
 
 	[Test]
 	public async Task NumberedBullets_KeepTheirNumbers()
 		=> await Assert.That(Lines(new Bullets([P("Draw"), P("Roll")]) { Style = BulletStyle.Number }, 40, Reader))
-			.IsEquivalentTo(new[] { "1. Draw", "2. Roll" });
+			.IsEquivalentTo(new[] { "1. Draw", "2. Roll" }, CollectionOrdering.Matching);
+
+	[Test]
+	public async Task NumberedBullets_KeepTheNumberOfAnEmptyItem()
+		=> await Assert.That(Lines(new Bullets([P("Draw"), new TextBlock(MarkupText.Empty), P("Roll")]) { Style = BulletStyle.Number }, 40, Reader))
+			.IsEquivalentTo(new[] { "1. Draw", "2.", "3. Roll" }, CollectionOrdering.Matching);
 
 	[Test]
 	public async Task Bullets_WrapAnItemOntoLinesOfItsOwn()
 		=> await Assert.That(Lines(new Bullets([P("one two three")]), 8, Reader))
-			.IsEquivalentTo(new[] { "one two", "three" });
+			.IsEquivalentTo(new[] { "one two", "three" }, CollectionOrdering.Matching);
 
 	/// <summary>Every block a layout can hold, read by a screen reader: no line holds a drawn edge, rule or bullet.</summary>
 	[Test]
