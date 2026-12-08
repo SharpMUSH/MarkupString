@@ -105,9 +105,16 @@ public static class BlockLayout
 		var text = content.Text;
 		if (start > 0 && start < end && text[start] == '\r') start++;
 		if (start > 0 && start < end && text[start] == '\n') start++;
+		// What is left after a block is whole lines, each ending in a line ending; the one before the next block is
+		// the last line's, so an empty line between two blocks ("\n\n") is a line of its own, not nothing.
+		var between = start > 0 && start < end;
 		if (end < text.Length && end > start && text[end - 1] == '\n') end--;
 		if (end < text.Length && end > start && text[end - 1] == '\r') end--;
-		if (end <= start) return;
+		if (end <= start)
+		{
+			if (between) blocks.Add(new TextBlock(MarkupText.Empty) { Alignment = alignment });
+			return;
+		}
 		blocks.Add(new TextBlock(content.Substring(start, end - start)) { Alignment = alignment });
 	}
 

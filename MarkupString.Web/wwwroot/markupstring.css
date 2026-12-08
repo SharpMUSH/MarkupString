@@ -11,6 +11,7 @@
 @keyframes ms-blink { 50% { opacity: 0; } }
 .ms-layout { display: block; max-width: 100%; white-space: normal; }
 .ms-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.ms-text:empty { min-height: 1lh; }
 .ms-box { --ms-pad: 1ch; margin: 0; padding: 0 var(--ms-pad); min-width: 0; border: 1px solid var(--ms-border, var(--ms-border-default, currentColor)); }
 .ms-box.ms-border-none { border: none; padding: 0; }
 .ms-sided { display: flex; gap: 1ch; }
