@@ -95,6 +95,36 @@ internal static class LayoutHtml
 	private static void Frame(Frame frame, HtmlLayoutWriter html)
 	{
 		var border = BorderOf(frame.Border, html);
+		// A box with no border but a left side (a bar down a callout) draws that side as a bar in the side's own colour.
+		var side = border.Name == BorderStyle.None.Name && border.Left.ToPlainText().Trim().Length > 0;
+		if (side)
+		{
+			html.Write("<div class=\"ms-sided\"><span class=\"ms-side\">");
+			SideBar(border.Left, html);
+			html.Write("</span>");
+		}
+		FrameBox(frame, border, html);
+		if (side) html.Write("</div>");
+	}
+
+	/// <summary>
+	/// A bar in place of <paramref name="side"/>'s glyph, inside the markup the side carries, so it takes the side's colour.
+	/// </summary>
+	private static void SideBar(MarkupText side, HtmlLayoutWriter html)
+	{
+		const string bar = "<span class=\"ms-side-bar\"></span>";
+		var buffer = new System.Buffers.ArrayBufferWriter<char>();
+		MarkupTextRenderer.RenderFragment(side, MarkupFormat.Html, html.Registry, buffer);
+		var rendered = new string(buffer.WrittenSpan);
+		var encoded = new System.Buffers.ArrayBufferWriter<char>();
+		MarkupTextRenderer.EncodeText(side.ToPlainText(), TextEncoding.Html, encoded);
+		var glyph = new string(encoded.WrittenSpan);
+		var at = rendered.IndexOf(glyph, StringComparison.Ordinal);
+		html.Write(at < 0 ? bar : rendered[..at] + bar + rendered[(at + glyph.Length)..]);
+	}
+
+	private static void FrameBox(Frame frame, BorderStyle border, HtmlLayoutWriter html)
+	{
 		var children = Pictured.Sections(frame.Body is Stack { Children.IsDefault: false } body ? body.Children : [frame.Body], PictureReader(html), html.Width).ToList();
 		var sectioned = Sectioned(border, children, html);
 		html.Write("<fieldset class=\"ms-box ms-border-");

@@ -24,6 +24,11 @@ public static class LayoutCss
 		".ms-text { white-space: pre-wrap; overflow-wrap: anywhere; }\n" +
 		".ms-box { --ms-pad: 1ch; margin: 0; padding: 0 var(--ms-pad); min-width: 0; border: 1px solid var(--ms-border, var(--ms-border-default, currentColor)); }\n" +
 		".ms-box.ms-border-none { border: none; padding: 0; }\n" +
+		".ms-sided { display: flex; gap: 1ch; }\n" +
+		".ms-sided > .ms-box { flex: 1 1 auto; }\n" +
+		".ms-side { display: flex; flex: none; }\n" +
+		".ms-side > * { display: flex; }\n" +
+		".ms-side-bar { display: block; width: 0.25em; border-radius: 1px; background: currentColor; }\n" +
 		".ms-box.ms-border-double { border: 3px double var(--ms-border, var(--ms-border-default, currentColor)); }\n" +
 		".ms-box.ms-border-heavy { border-width: 2px; }\n" +
 		".ms-box.ms-border-rounded { border-radius: 0.5em; }\n" +

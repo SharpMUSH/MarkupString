@@ -23,6 +23,9 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- On a page, a box with no border but a left side (the coloured bar down a callout) draws that side as a bar in
+  its own colour beside the box, where it drew nothing before.
+
 - `Disclosure`, a block a page draws as a show/hide control: a `<details>` element with its `Summary` as the
   `<summary>`, closed unless `Open`. A terminal, a screen reader and Markdown get its `Otherwise`, or the summary line,
   and never its content, so a spoiler's text stays out of their output and out of a layout's plain text. Only a
