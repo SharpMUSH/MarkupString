@@ -47,6 +47,23 @@ public sealed record Bullets(ImmutableArray<Block> Items) : Block
 		}
 	}
 
+	/// <summary>
+	/// Each item on lines of its own, for a screen reader: a numbered list keeps its numbers, which are words a
+	/// reader says, and any other list drops its marker, which would be read as a symbol before every item.
+	/// </summary>
+	public override void DrawLinear(LayoutContext context, int width, IList<MarkupText> lines)
+	{
+		if (Items.IsDefaultOrEmpty) return;
+		for (var i = 0; i < Items.Length; i++)
+		{
+			var lead = Ordered ? MarkupText.Concat([MarkerAt(i, context), MarkupText.Space]) : MarkupText.Empty;
+			var drawn = context.Lines(Items[i], Math.Max(1, width - lead.DisplayWidth));
+			if (drawn.Count == 0) continue;
+			lines.Add(MarkupText.Concat([lead, drawn[0]]));
+			for (var row = 1; row < drawn.Count; row++) lines.Add(drawn[row]);
+		}
+	}
+
 	private MarkupText MarkerAt(int index, LayoutContext context)
 	{
 		var number = Start + index;

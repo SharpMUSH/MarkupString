@@ -8,6 +8,11 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+### Fixed
+
+- A screen reader hears a bulleted list as its items alone, one to a line, without a bullet, dash or star read out before
+  each. A numbered list keeps its numbers.
+
 ### Changed
 
 - Reading and writing the stored form is faster and allocates less, and reads and writes exactly what it did before.

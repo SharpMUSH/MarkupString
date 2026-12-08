@@ -927,3 +927,4 @@ static MarkupString.Layout.Disclosure.operator ==(MarkupString.Layout.Disclosure
 MarkupString.Layout.Disclosure.Shown(MarkupString.Layout.LayoutContext! context) -> MarkupString.Layout.Block!
 MarkupString.Layout.LayoutContext.OpensDisclosures.get -> bool
 MarkupString.Layout.LayoutContext.OpensDisclosures.init -> void
+override MarkupString.Layout.Bullets.DrawLinear(MarkupString.Layout.LayoutContext! context, int width, System.Collections.Generic.IList<MarkupString.MarkupText!>! lines) -> void
