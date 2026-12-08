@@ -524,6 +524,8 @@ public class BlockLayoutTests
 		await Assert.That(((TextBlock)apart[1]).Content.Length).IsEqualTo(0);
 		await Assert.That(BlockLayout.Lines(new Stack([.. apart]), 20).Count).IsEqualTo(3);
 		await Assert.That(touching.Count).IsEqualTo(2);
+		// A page draws the empty line too: an empty text is one line high, as it is in every other format.
+		await Assert.That(LayoutCss.Fixed).Contains(".ms-text:empty { min-height: 1lh; }");
 	}
 
 	private static Frame BoxOf(MarkupText body) =>
