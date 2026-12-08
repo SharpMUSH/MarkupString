@@ -49,6 +49,9 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- `BlockLayout.Blocks` keeps an empty line between two blocks as an empty `TextBlock`, so a box built from text that
+  holds two blocks a blank line apart draws that line. The two blocks were drawn touching.
+
 - In HTML, a divider in a box, and a rule in a joined pane, is drawn with the box's own line: double in a double box
   and heavy in a heavy one. They were drawn as single lines.
 
