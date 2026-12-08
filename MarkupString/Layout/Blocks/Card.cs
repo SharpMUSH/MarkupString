@@ -19,7 +19,7 @@ public sealed record Card(Block Body) : Block
 
 	/// <summary>
 	/// A layer that paints behind the whole card, sides and padding included: a background colour. A page lays it
-	/// round the panel. Left off for a screen reader and for a client that shows only ASCII.
+	/// round the panel. Left off for a screen reader.
 	/// </summary>
 	public IMarkup? Background { get; init; }
 
@@ -35,7 +35,7 @@ public sealed record Card(Block Body) : Block
 	{
 		ArgumentNullException.ThrowIfNull(context);
 		ArgumentNullException.ThrowIfNull(lines);
-		if (Background is null || context.AsciiOnly)
+		if (Background is null)
 		{
 			context.Draw(Boxed, width, lines);
 			return;

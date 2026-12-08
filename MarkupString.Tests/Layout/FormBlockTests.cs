@@ -58,12 +58,13 @@ public class FormBlockTests
 	}
 
 	[Test]
-	public async Task Card_HasNoBackgroundWithoutUtf8()
+	public async Task Card_KeepsItsBackgroundWithoutUtf8()
 	{
 		var tint = AnsiMarkup.Create(background: new AnsiColor.Rgb(20, 40, 20));
 		var lines = BlockLayout.Lines(new Card(P("Hi")) { Background = tint }, 20, Ascii);
 
-		await Assert.That(lines.Any(line => line.Runs.Any(run => run.Markups.Contains(tint)))).IsFalse();
+		await Assert.That(lines[0].ToPlainText()).StartsWith("+");
+		foreach (var line in lines) await Assert.That(line.Runs.All(run => run.Markups.Contains(tint)) && line.Runs.Sum(run => run.Length) == line.Length).IsTrue();
 	}
 
 	[Test]
