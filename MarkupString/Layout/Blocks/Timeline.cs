@@ -31,9 +31,9 @@ public sealed record Timeline(ImmutableArray<TimelineEntry> Entries) : Block
 	public override Block MapText(Func<MarkupText, MarkupText> map) =>
 		this with { Entries = [.. All.Select(entry => new TimelineEntry(map(entry.When), entry.Entry.MapText(map)))] };
 
-	private static MarkupText Dot(LayoutContext context) => context.Paint(theme => theme.GuideColor, MarkupText.Plain(context.AsciiOnly ? "o" : "●"));
+	private static MarkupText Dot(LayoutContext context) => context.PaintLine(theme => theme.GuideColor, MarkupText.Plain(context.AsciiOnly ? "o" : "●"));
 
-	private static MarkupText Line(LayoutContext context) => context.Paint(theme => theme.GuideColor, MarkupText.Plain(context.AsciiOnly ? "|" : "│"));
+	private static MarkupText Line(LayoutContext context) => context.PaintLine(theme => theme.GuideColor, MarkupText.Plain(context.AsciiOnly ? "|" : "│"));
 
 	/// <inheritdoc/>
 	public override void Draw(LayoutContext context, int width, IList<MarkupText> lines)
@@ -47,14 +47,20 @@ public sealed record Timeline(ImmutableArray<TimelineEntry> Entries) : Block
 		// A date is never broken: the column is as wide as the widest, unless that leaves the text no room at all.
 		var dateWidth = dated ? Math.Min(All.Max(entry => entry.When.DisplayWidth), Math.Max(0, width - 5)) : 0;
 		var lead = dated ? dateWidth + 1 : 0;
-		var textWidth = Math.Max(1, width - lead - 2);
+		// Too narrow for a dot and a cell of text beside it: the entries as a screen reader hears them, which fit.
+		if (width - lead - 2 < 1)
+		{
+			DrawLinear(context, width, lines);
+			return;
+		}
+		var textWidth = width - lead - 2;
 		var dot = Dot(context);
 		var bar = Line(context);
 		for (var i = 0; i < All.Length; i++)
 		{
 			var entry = All[i];
 			var last = i == All.Length - 1;
-			if (!dated) lines.Add(entry.When);
+			if (!dated) lines.AddRange(entry.When.WrapLines(width));
 			var drawn = context.Lines(entry.Entry, textWidth);
 			if (drawn.Count == 0) drawn.Add(MarkupText.Empty);
 			var date = dated ? MarkupText.Concat([BlockText.Fit(entry.When, dateWidth), MarkupText.Space]) : MarkupText.Empty;
@@ -78,7 +84,7 @@ public sealed record Timeline(ImmutableArray<TimelineEntry> Entries) : Block
 		var rows = columns.Max(drawn => drawn.Count);
 		var space = BlockText.Blank(gap);
 		lines.Add(MarkupText.Join(space, All.Select(entry => BlockText.Fit(entry.When, column))).Trim(TrimType.TrimEnd));
-		var run = context.Paint(theme => theme.GuideColor, BlockText.Run(MarkupText.Plain(context.AsciiOnly ? "-" : "─"), column + gap - 1));
+		var run = context.PaintLine(theme => theme.GuideColor, BlockText.Run(MarkupText.Plain(context.AsciiOnly ? "-" : "─"), column + gap - 1));
 		var track = new List<MarkupText>();
 		for (var i = 0; i < count; i++)
 		{

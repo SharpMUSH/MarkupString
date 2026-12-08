@@ -57,7 +57,7 @@ public sealed record Steps(ImmutableArray<MarkupText> Items, int Current) : Bloc
 			return;
 		}
 
-		var joint = context.Paint(theme => theme.SeparatorColor, MarkupText.Plain(context.AsciiOnly ? " - " : " ─ "));
+		var joint = context.PaintLine(theme => theme.SeparatorColor, MarkupText.Plain(context.AsciiOnly ? " - " : " ─ "));
 		var line = MarkupText.Join(joint, Enumerable.Range(0, All.Length).Select(i => Stage(i, context)));
 		if (line.DisplayWidth <= width && !line.ToPlainText().Contains('\n'))
 		{

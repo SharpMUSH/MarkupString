@@ -208,9 +208,9 @@ internal static class LayoutHtml
 	}
 
 	/// <summary>
-	/// Tabs that switch with no script: a radio button and label for each pane, then the panes, which the stylesheet
-	/// shows by the checked button's place. The group's name comes from what it holds, so the same layout drawn twice
-	/// keeps one name and two different ones never share it.
+	/// Tabs that switch with no script: for each pane a radio button, its label and the pane, which the stylesheet
+	/// shows after the checked button's label and moves below every label. The group's name comes from what it holds
+	/// and its place among the tabs in this render, so the same layout drawn twice in one document gets two groups.
 	/// </summary>
 	private static void Tabs(Tabs tabs, HtmlLayoutWriter html)
 	{
@@ -221,6 +221,8 @@ internal static class LayoutHtml
 			return;
 		}
 		var group = "ms-tabs-" + TabGroup(panes).ToString("x8", CultureInfo.InvariantCulture);
+		var drawn = html.TabsDrawn++;
+		if (drawn > 0) group += "-t" + Number(drawn);
 		var selected = Math.Clamp(tabs.Selected, 0, panes.Length - 1);
 		html.Write("<div class=\"ms-tabs\">");
 		for (var i = 0; i < panes.Length; i++)
@@ -235,12 +237,8 @@ internal static class LayoutHtml
 			html.Write(id);
 			html.Write("\">");
 			html.Text(panes[i].Label);
-			html.Write("</label>");
-		}
-		foreach (var pane in panes)
-		{
-			html.Write("<div class=\"ms-tab-panel\">");
-			html.Block(pane.Content);
+			html.Write("</label><div class=\"ms-tab-panel\">");
+			html.Block(panes[i].Content);
 			html.Write("</div>");
 		}
 		html.Write("</div>");

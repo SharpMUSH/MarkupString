@@ -31,6 +31,9 @@ public sealed class HtmlLayoutWriter
 	/// <summary>The look the block is drawn under: a <see cref="Themed"/> block changes it for what is inside.</summary>
 	public LayoutContext Context { get; private set; } = LayoutContext.Default;
 
+	/// <summary>How many tab groups this render has written, so a repeated one gets a name of its own.</summary>
+	internal int TabsDrawn { get; set; }
+
 	/// <summary>The registry the render runs against.</summary>
 	public MarkupRegistry Registry { get; }
 

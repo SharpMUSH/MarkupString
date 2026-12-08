@@ -186,6 +186,35 @@ public class FormBlockTests
 			.IsEquivalentTo(new[] { "Dec 1: Raya joins House Venn", "Dec 12: The duel", "at dawn", "Jan 3: Exile", "to the coast" }, CollectionOrdering.Matching);
 
 	[Test]
+	public async Task Timeline_WrapsADateAboveThatIsWiderThanTheWidth()
+		=> await Assert.That(Lines(new Timeline([new TimelineEntry(P("December 2026"), P("Exile"))]) { Dates = TimelineDates.Above }, 8))
+			.IsEquivalentTo(new[] { "December", "2026", "● Exile" }, CollectionOrdering.Matching);
+
+	[Test]
+	public async Task Timeline_TooNarrowForItsDotReadsAsItsWords()
+		=> await Assert.That(Lines(new Timeline([new TimelineEntry(P("X"), P("Y"))]), 3))
+			.IsEquivalentTo(Lines(new Timeline([new TimelineEntry(P("X"), P("Y"))]), 3, new LayoutContext { Linear = true }), CollectionOrdering.Matching);
+
+	[Test]
+	public async Task Timeline_InMarkdownWritesAnEntrysPicture()
+	{
+		var picture = new Figure(new ImageMarkup("https://example.com/cat.png", "A cat"), P("cat"));
+		var markdown = BlockLayout.Build(new Timeline([new TimelineEntry(P("Dec 1"), picture)]), 40).Render(MarkupFormat.Markdown, Registry);
+
+		await Assert.That(markdown).Contains("Dec 1");
+		await Assert.That(markdown).Contains("![A cat](https://example.com/cat.png)");
+	}
+
+	[Test]
+	public async Task Pager_InMarkdownIsTheSameAtAnyWidth()
+	{
+		var pager = new Pager(P("Page 3 of 7"));
+
+		await Assert.That(BlockLayout.Build(pager, 8).Render(MarkupFormat.Markdown, Registry))
+			.IsEqualTo(BlockLayout.Build(pager, 40).Render(MarkupFormat.Markdown, Registry));
+	}
+
+	[Test]
 	public async Task Crumbs_JoinTheTrail()
 		=> await Assert.That(Lines(new Crumbs([P("Wiki"), P("Rules"), P("Combat")]), 40))
 			.IsEquivalentTo(new[] { "Wiki › Rules › Combat" }, CollectionOrdering.Matching);
@@ -233,6 +262,26 @@ public class FormBlockTests
 		await Assert.That(html).Contains("<div class=\"ms-tab-panel\">");
 		await Assert.That(html).DoesNotContain("Type +sheet/gear");
 		await Assert.That(html.IndexOf(" checked>", StringComparison.Ordinal)).IsGreaterThan(html.IndexOf(">Stats</label>", StringComparison.Ordinal));
+	}
+
+	[Test]
+	public async Task Tabs_DrawnTwiceOnOnePageAreTwoGroups()
+	{
+		var html = Html(new Stack([Sheet(), Sheet()]));
+		var names = System.Text.RegularExpressions.Regex.Matches(html, "name=\"([^\"]+)\"").Select(match => match.Groups[1].Value).Distinct().ToList();
+
+		await Assert.That(names.Count).IsEqualTo(2);
+	}
+
+	[Test]
+	public async Task Tabs_ShowAnyPaneHoweverManyThereAre()
+	{
+		var tabs = new Tabs([.. Enumerable.Range(1, 20).Select(i => new TabPane(P($"T{i}"), P($"Pane {i}")))]) { Selected = 19 };
+		var html = Html(tabs);
+
+		await Assert.That(html).Contains(" checked><label class=\"ms-tab\" for=\"" + System.Text.RegularExpressions.Regex.Match(html, "id=\"([^\"]+-19)\"").Groups[1].Value + "\">T20</label><div class=\"ms-tab-panel\">");
+		await Assert.That(LayoutCss.Fixed).Contains(".ms-tab-input:checked + .ms-tab + .ms-tab-panel { display: block; }");
+		await Assert.That(LayoutCss.Fixed).DoesNotContain("nth-of-type");
 	}
 
 	public static IEnumerable<Func<Block>> Forms()
