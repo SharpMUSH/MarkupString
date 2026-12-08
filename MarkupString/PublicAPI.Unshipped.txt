@@ -1,5 +1,190 @@
 #nullable enable
+const MarkupString.Layout.Timeline.AcrossMinimum = 8 -> int
+MarkupString.Layout.Card
+MarkupString.Layout.Card.Background.get -> MarkupString.IMarkup?
+MarkupString.Layout.Card.Background.init -> void
+MarkupString.Layout.Card.Body.get -> MarkupString.Layout.Block!
+MarkupString.Layout.Card.Body.init -> void
+MarkupString.Layout.Card.Border.get -> MarkupString.Layout.BorderStyle?
+MarkupString.Layout.Card.Border.init -> void
+MarkupString.Layout.Card.Boxed.get -> MarkupString.Layout.Frame!
+MarkupString.Layout.Card.Card(MarkupString.Layout.Block! Body) -> void
+MarkupString.Layout.Card.Deconstruct(out MarkupString.Layout.Block! Body) -> void
+MarkupString.Layout.Card.Equals(MarkupString.Layout.Card? other) -> bool
+MarkupString.Layout.Card.Footer.get -> MarkupString.Layout.Block?
+MarkupString.Layout.Card.Footer.init -> void
+MarkupString.Layout.Card.Title.get -> MarkupString.MarkupText?
+MarkupString.Layout.Card.Title.init -> void
+MarkupString.Layout.Crumbs
+MarkupString.Layout.Crumbs.Crumbs(System.Collections.Immutable.ImmutableArray<MarkupString.MarkupText!> Items) -> void
+MarkupString.Layout.Crumbs.Deconstruct(out System.Collections.Immutable.ImmutableArray<MarkupString.MarkupText!> Items) -> void
+MarkupString.Layout.Crumbs.Equals(MarkupString.Layout.Crumbs? other) -> bool
+MarkupString.Layout.Crumbs.Items.get -> System.Collections.Immutable.ImmutableArray<MarkupString.MarkupText!>
+MarkupString.Layout.Crumbs.Items.init -> void
+MarkupString.Layout.Pager
+MarkupString.Layout.Pager.Count.get -> MarkupString.MarkupText!
+MarkupString.Layout.Pager.Count.init -> void
+MarkupString.Layout.Pager.Deconstruct(out MarkupString.MarkupText! Count) -> void
+MarkupString.Layout.Pager.Equals(MarkupString.Layout.Pager? other) -> bool
+MarkupString.Layout.Pager.Next.get -> MarkupString.MarkupText?
+MarkupString.Layout.Pager.Next.init -> void
+MarkupString.Layout.Pager.Pager(MarkupString.MarkupText! Count) -> void
+MarkupString.Layout.Pager.Previous.get -> MarkupString.MarkupText?
+MarkupString.Layout.Pager.Previous.init -> void
+MarkupString.Layout.Stat
+MarkupString.Layout.Stat.Deconstruct(out MarkupString.MarkupText! Value, out MarkupString.MarkupText! Label) -> void
+MarkupString.Layout.Stat.Equals(MarkupString.Layout.Stat? other) -> bool
+MarkupString.Layout.Stat.Label.get -> MarkupString.MarkupText!
+MarkupString.Layout.Stat.Label.init -> void
+MarkupString.Layout.Stat.Note.get -> MarkupString.MarkupText?
+MarkupString.Layout.Stat.Note.init -> void
+MarkupString.Layout.Stat.Stat(MarkupString.MarkupText! Value, MarkupString.MarkupText! Label) -> void
+MarkupString.Layout.Stat.Value.get -> MarkupString.MarkupText!
+MarkupString.Layout.Stat.Value.init -> void
+MarkupString.Layout.Steps
+MarkupString.Layout.Steps.Current.get -> int
+MarkupString.Layout.Steps.Current.init -> void
+MarkupString.Layout.Steps.Deconstruct(out System.Collections.Immutable.ImmutableArray<MarkupString.MarkupText!> Items, out int Current) -> void
+MarkupString.Layout.Steps.Equals(MarkupString.Layout.Steps? other) -> bool
+MarkupString.Layout.Steps.Items.get -> System.Collections.Immutable.ImmutableArray<MarkupString.MarkupText!>
+MarkupString.Layout.Steps.Items.init -> void
+MarkupString.Layout.Steps.State(int index) -> MarkupString.Layout.StepState
+MarkupString.Layout.Steps.Steps(System.Collections.Immutable.ImmutableArray<MarkupString.MarkupText!> Items, int Current) -> void
+MarkupString.Layout.Steps.Vertical.get -> bool
+MarkupString.Layout.Steps.Vertical.init -> void
+MarkupString.Layout.StepState
+MarkupString.Layout.StepState.Current = 1 -> MarkupString.Layout.StepState
+MarkupString.Layout.StepState.Done = 0 -> MarkupString.Layout.StepState
+MarkupString.Layout.StepState.Pending = 2 -> MarkupString.Layout.StepState
+MarkupString.Layout.TabPane
+MarkupString.Layout.TabPane.<Clone>$() -> MarkupString.Layout.TabPane!
+MarkupString.Layout.TabPane.Content.get -> MarkupString.Layout.Block!
+MarkupString.Layout.TabPane.Content.init -> void
+MarkupString.Layout.TabPane.Deconstruct(out MarkupString.MarkupText! Label, out MarkupString.Layout.Block! Content) -> void
+MarkupString.Layout.TabPane.Equals(MarkupString.Layout.TabPane? other) -> bool
+MarkupString.Layout.TabPane.Label.get -> MarkupString.MarkupText!
+MarkupString.Layout.TabPane.Label.init -> void
+MarkupString.Layout.TabPane.TabPane(MarkupString.MarkupText! Label, MarkupString.Layout.Block! Content) -> void
+MarkupString.Layout.Tabs
+MarkupString.Layout.Tabs.Closed.get -> MarkupString.Layout.Block!
+MarkupString.Layout.Tabs.Deconstruct(out System.Collections.Immutable.ImmutableArray<MarkupString.Layout.TabPane!> Panes) -> void
+MarkupString.Layout.Tabs.Equals(MarkupString.Layout.Tabs? other) -> bool
+MarkupString.Layout.Tabs.Otherwise.get -> MarkupString.Layout.Block?
+MarkupString.Layout.Tabs.Otherwise.init -> void
+MarkupString.Layout.Tabs.Panes.get -> System.Collections.Immutable.ImmutableArray<MarkupString.Layout.TabPane!>
+MarkupString.Layout.Tabs.Panes.init -> void
+MarkupString.Layout.Tabs.Selected.get -> int
+MarkupString.Layout.Tabs.Selected.init -> void
+MarkupString.Layout.Tabs.Stacked.get -> MarkupString.Layout.Block!
+MarkupString.Layout.Tabs.Tabs(System.Collections.Immutable.ImmutableArray<MarkupString.Layout.TabPane!> Panes) -> void
+MarkupString.Layout.Timeline
+MarkupString.Layout.Timeline.Dates.get -> MarkupString.Layout.TimelineDates
+MarkupString.Layout.Timeline.Dates.init -> void
+MarkupString.Layout.Timeline.Deconstruct(out System.Collections.Immutable.ImmutableArray<MarkupString.Layout.TimelineEntry!> Entries) -> void
+MarkupString.Layout.Timeline.Entries.get -> System.Collections.Immutable.ImmutableArray<MarkupString.Layout.TimelineEntry!>
+MarkupString.Layout.Timeline.Entries.init -> void
+MarkupString.Layout.Timeline.Equals(MarkupString.Layout.Timeline? other) -> bool
+MarkupString.Layout.Timeline.Layout.get -> MarkupString.Layout.TimelineLayout
+MarkupString.Layout.Timeline.Layout.init -> void
+MarkupString.Layout.Timeline.Timeline(System.Collections.Immutable.ImmutableArray<MarkupString.Layout.TimelineEntry!> Entries) -> void
+MarkupString.Layout.TimelineDates
+MarkupString.Layout.TimelineDates.Above = 1 -> MarkupString.Layout.TimelineDates
+MarkupString.Layout.TimelineDates.Beside = 0 -> MarkupString.Layout.TimelineDates
+MarkupString.Layout.TimelineEntry
+MarkupString.Layout.TimelineEntry.<Clone>$() -> MarkupString.Layout.TimelineEntry!
+MarkupString.Layout.TimelineEntry.Deconstruct(out MarkupString.MarkupText! When, out MarkupString.Layout.Block! Entry) -> void
+MarkupString.Layout.TimelineEntry.Entry.get -> MarkupString.Layout.Block!
+MarkupString.Layout.TimelineEntry.Entry.init -> void
+MarkupString.Layout.TimelineEntry.Equals(MarkupString.Layout.TimelineEntry? other) -> bool
+MarkupString.Layout.TimelineEntry.TimelineEntry(MarkupString.MarkupText! When, MarkupString.Layout.Block! Entry) -> void
+MarkupString.Layout.TimelineEntry.When.get -> MarkupString.MarkupText!
+MarkupString.Layout.TimelineEntry.When.init -> void
+MarkupString.Layout.TimelineLayout
+MarkupString.Layout.TimelineLayout.Across = 2 -> MarkupString.Layout.TimelineLayout
+MarkupString.Layout.TimelineLayout.Rows = 0 -> MarkupString.Layout.TimelineLayout
+MarkupString.Layout.TimelineLayout.Spaced = 1 -> MarkupString.Layout.TimelineLayout
 MarkupString.TextEncoding.Markdown = 4 -> MarkupString.TextEncoding
+override MarkupString.Layout.Card.<Clone>$() -> MarkupString.Layout.Card!
+override MarkupString.Layout.Card.Draw(MarkupString.Layout.LayoutContext! context, int width, System.Collections.Generic.IList<MarkupString.MarkupText!>! lines) -> void
+override MarkupString.Layout.Card.DrawLinear(MarkupString.Layout.LayoutContext! context, int width, System.Collections.Generic.IList<MarkupString.MarkupText!>! lines) -> void
+override MarkupString.Layout.Card.Equals(object? obj) -> bool
+override MarkupString.Layout.Card.GetHashCode() -> int
+override MarkupString.Layout.Card.MapText(System.Func<MarkupString.MarkupText!, MarkupString.MarkupText!>! map) -> MarkupString.Layout.Block!
+override MarkupString.Layout.Card.Measure(MarkupString.Layout.LayoutContext! context, int width) -> MarkupString.Layout.BlockMeasure
+override MarkupString.Layout.Card.ToString() -> string!
+override MarkupString.Layout.Crumbs.<Clone>$() -> MarkupString.Layout.Crumbs!
+override MarkupString.Layout.Crumbs.Draw(MarkupString.Layout.LayoutContext! context, int width, System.Collections.Generic.IList<MarkupString.MarkupText!>! lines) -> void
+override MarkupString.Layout.Crumbs.DrawLinear(MarkupString.Layout.LayoutContext! context, int width, System.Collections.Generic.IList<MarkupString.MarkupText!>! lines) -> void
+override MarkupString.Layout.Crumbs.Equals(object? obj) -> bool
+override MarkupString.Layout.Crumbs.GetHashCode() -> int
+override MarkupString.Layout.Crumbs.MapText(System.Func<MarkupString.MarkupText!, MarkupString.MarkupText!>! map) -> MarkupString.Layout.Block!
+override MarkupString.Layout.Crumbs.ToString() -> string!
+override MarkupString.Layout.Pager.<Clone>$() -> MarkupString.Layout.Pager!
+override MarkupString.Layout.Pager.Draw(MarkupString.Layout.LayoutContext! context, int width, System.Collections.Generic.IList<MarkupString.MarkupText!>! lines) -> void
+override MarkupString.Layout.Pager.DrawLinear(MarkupString.Layout.LayoutContext! context, int width, System.Collections.Generic.IList<MarkupString.MarkupText!>! lines) -> void
+override MarkupString.Layout.Pager.Equals(object? obj) -> bool
+override MarkupString.Layout.Pager.GetHashCode() -> int
+override MarkupString.Layout.Pager.MapText(System.Func<MarkupString.MarkupText!, MarkupString.MarkupText!>! map) -> MarkupString.Layout.Block!
+override MarkupString.Layout.Pager.ToString() -> string!
+override MarkupString.Layout.Stat.<Clone>$() -> MarkupString.Layout.Stat!
+override MarkupString.Layout.Stat.Draw(MarkupString.Layout.LayoutContext! context, int width, System.Collections.Generic.IList<MarkupString.MarkupText!>! lines) -> void
+override MarkupString.Layout.Stat.DrawLinear(MarkupString.Layout.LayoutContext! context, int width, System.Collections.Generic.IList<MarkupString.MarkupText!>! lines) -> void
+override MarkupString.Layout.Stat.Equals(object? obj) -> bool
+override MarkupString.Layout.Stat.GetHashCode() -> int
+override MarkupString.Layout.Stat.MapText(System.Func<MarkupString.MarkupText!, MarkupString.MarkupText!>! map) -> MarkupString.Layout.Block!
+override MarkupString.Layout.Stat.Measure(MarkupString.Layout.LayoutContext! context, int width) -> MarkupString.Layout.BlockMeasure
+override MarkupString.Layout.Stat.ToString() -> string!
+override MarkupString.Layout.Steps.<Clone>$() -> MarkupString.Layout.Steps!
+override MarkupString.Layout.Steps.Draw(MarkupString.Layout.LayoutContext! context, int width, System.Collections.Generic.IList<MarkupString.MarkupText!>! lines) -> void
+override MarkupString.Layout.Steps.DrawLinear(MarkupString.Layout.LayoutContext! context, int width, System.Collections.Generic.IList<MarkupString.MarkupText!>! lines) -> void
+override MarkupString.Layout.Steps.Equals(object? obj) -> bool
+override MarkupString.Layout.Steps.GetHashCode() -> int
+override MarkupString.Layout.Steps.MapText(System.Func<MarkupString.MarkupText!, MarkupString.MarkupText!>! map) -> MarkupString.Layout.Block!
+override MarkupString.Layout.Steps.ToString() -> string!
+override MarkupString.Layout.TabPane.Equals(object? obj) -> bool
+override MarkupString.Layout.TabPane.GetHashCode() -> int
+override MarkupString.Layout.TabPane.ToString() -> string!
+override MarkupString.Layout.Tabs.<Clone>$() -> MarkupString.Layout.Tabs!
+override MarkupString.Layout.Tabs.Draw(MarkupString.Layout.LayoutContext! context, int width, System.Collections.Generic.IList<MarkupString.MarkupText!>! lines) -> void
+override MarkupString.Layout.Tabs.Equals(object? obj) -> bool
+override MarkupString.Layout.Tabs.GetHashCode() -> int
+override MarkupString.Layout.Tabs.MapText(System.Func<MarkupString.MarkupText!, MarkupString.MarkupText!>! map) -> MarkupString.Layout.Block!
+override MarkupString.Layout.Tabs.ToString() -> string!
+override MarkupString.Layout.Timeline.<Clone>$() -> MarkupString.Layout.Timeline!
+override MarkupString.Layout.Timeline.Draw(MarkupString.Layout.LayoutContext! context, int width, System.Collections.Generic.IList<MarkupString.MarkupText!>! lines) -> void
+override MarkupString.Layout.Timeline.DrawLinear(MarkupString.Layout.LayoutContext! context, int width, System.Collections.Generic.IList<MarkupString.MarkupText!>! lines) -> void
+override MarkupString.Layout.Timeline.Equals(object? obj) -> bool
+override MarkupString.Layout.Timeline.GetHashCode() -> int
+override MarkupString.Layout.Timeline.MapText(System.Func<MarkupString.MarkupText!, MarkupString.MarkupText!>! map) -> MarkupString.Layout.Block!
+override MarkupString.Layout.Timeline.ToString() -> string!
+override MarkupString.Layout.TimelineEntry.Equals(object? obj) -> bool
+override MarkupString.Layout.TimelineEntry.GetHashCode() -> int
+override MarkupString.Layout.TimelineEntry.ToString() -> string!
+override sealed MarkupString.Layout.Card.Equals(MarkupString.Layout.Block? other) -> bool
+override sealed MarkupString.Layout.Crumbs.Equals(MarkupString.Layout.Block? other) -> bool
+override sealed MarkupString.Layout.Pager.Equals(MarkupString.Layout.Block? other) -> bool
+override sealed MarkupString.Layout.Stat.Equals(MarkupString.Layout.Block? other) -> bool
+override sealed MarkupString.Layout.Steps.Equals(MarkupString.Layout.Block? other) -> bool
+override sealed MarkupString.Layout.Tabs.Equals(MarkupString.Layout.Block? other) -> bool
+override sealed MarkupString.Layout.Timeline.Equals(MarkupString.Layout.Block? other) -> bool
+static MarkupString.Layout.Card.operator !=(MarkupString.Layout.Card? left, MarkupString.Layout.Card? right) -> bool
+static MarkupString.Layout.Card.operator ==(MarkupString.Layout.Card? left, MarkupString.Layout.Card? right) -> bool
+static MarkupString.Layout.Crumbs.operator !=(MarkupString.Layout.Crumbs? left, MarkupString.Layout.Crumbs? right) -> bool
+static MarkupString.Layout.Crumbs.operator ==(MarkupString.Layout.Crumbs? left, MarkupString.Layout.Crumbs? right) -> bool
+static MarkupString.Layout.Pager.operator !=(MarkupString.Layout.Pager? left, MarkupString.Layout.Pager? right) -> bool
+static MarkupString.Layout.Pager.operator ==(MarkupString.Layout.Pager? left, MarkupString.Layout.Pager? right) -> bool
+static MarkupString.Layout.Stat.operator !=(MarkupString.Layout.Stat? left, MarkupString.Layout.Stat? right) -> bool
+static MarkupString.Layout.Stat.operator ==(MarkupString.Layout.Stat? left, MarkupString.Layout.Stat? right) -> bool
+static MarkupString.Layout.Steps.operator !=(MarkupString.Layout.Steps? left, MarkupString.Layout.Steps? right) -> bool
+static MarkupString.Layout.Steps.operator ==(MarkupString.Layout.Steps? left, MarkupString.Layout.Steps? right) -> bool
+static MarkupString.Layout.TabPane.operator !=(MarkupString.Layout.TabPane? left, MarkupString.Layout.TabPane? right) -> bool
+static MarkupString.Layout.TabPane.operator ==(MarkupString.Layout.TabPane? left, MarkupString.Layout.TabPane? right) -> bool
+static MarkupString.Layout.Tabs.operator !=(MarkupString.Layout.Tabs? left, MarkupString.Layout.Tabs? right) -> bool
+static MarkupString.Layout.Tabs.operator ==(MarkupString.Layout.Tabs? left, MarkupString.Layout.Tabs? right) -> bool
+static MarkupString.Layout.Timeline.operator !=(MarkupString.Layout.Timeline? left, MarkupString.Layout.Timeline? right) -> bool
+static MarkupString.Layout.Timeline.operator ==(MarkupString.Layout.Timeline? left, MarkupString.Layout.Timeline? right) -> bool
+static MarkupString.Layout.TimelineEntry.operator !=(MarkupString.Layout.TimelineEntry? left, MarkupString.Layout.TimelineEntry? right) -> bool
+static MarkupString.Layout.TimelineEntry.operator ==(MarkupString.Layout.TimelineEntry? left, MarkupString.Layout.TimelineEntry? right) -> bool
 static readonly MarkupString.MarkupFormat.Markdown -> MarkupString.MarkupFormat!
 MarkupString.IDataMarkup
 MarkupString.MarkupText.WithoutVisualMarkup() -> MarkupString.MarkupText!
@@ -826,7 +1011,6 @@ MarkupString.Decoding.ISequenceObserver
 MarkupString.Decoding.ISequenceObserver.SequenceSeen(MarkupString.Decoding.DecodeContext! context) -> void
 MarkupString.Decoding.DecodeContext.PendingLine.get -> MarkupString.MarkupText!
 MarkupString.Decoding.DecodeContext.Insert(int column, MarkupString.MarkupText! text) -> void
-
 MarkupString.EmitContext.SourceDisplayWidth.get -> int?
 MarkupString.EmitContext.SourceDisplayWidth.init -> void
 static MarkupString.DisplayWidth.OfAnsi(System.ReadOnlySpan<char> text) -> int

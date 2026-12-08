@@ -162,6 +162,17 @@ internal sealed class MarkdownLayoutWriter(MarkupRegistry registry, int width, b
 			case Disclosure disclosure:
 				Block(disclosure.Closed, chunks);
 				break;
+			case Card card:
+				Block(card.Boxed, chunks);
+				break;
+			// Markdown has no tabs of its own: what a client that cannot switch them sees.
+			case Tabs tabs:
+				Block(tabs.Closed, chunks);
+				break;
+			// The rest read as their words: Markdown draws no dots, lines or tiles.
+			case Stat or Steps or Timeline or Crumbs or Pager:
+				Text(MarkupText.Join(MarkupText.NewLine, (LayoutContext.Default with { Linear = true, Theme = _theme }).Lines(block, width)), chunks);
+				break;
 			case Fields fields:
 				Fields(fields, chunks);
 				break;

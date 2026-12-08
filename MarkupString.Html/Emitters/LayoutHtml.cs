@@ -65,6 +65,13 @@ internal static class LayoutHtml
 			html.Block(disclosure.Content);
 			html.Write("</details>");
 		}),
+		Of<Card>(Card),
+		Of<Stat>(Stat),
+		Of<Steps>(Steps),
+		Of<Timeline>(Timeline),
+		Of<Crumbs>(Crumbs),
+		Of<Pager>(Pager),
+		Of<Tabs>(Tabs),
 		Of<Pictured>((pictured, html) =>
 		{
 			if (pictured.Shown(PictureReader(html), html.Width) is { } shown) html.Block(shown);
@@ -77,6 +84,182 @@ internal static class LayoutHtml
 	/// </summary>
 	private static LayoutContext PictureReader(HtmlLayoutWriter html) =>
 		html.Context with { Linear = false, OpensDisclosures = true, Pictures = (image, columns) => html.AllowsImage(image.Source) ? new PictureCells(Math.Max(1, columns), 1) : null };
+
+	/// <summary>
+	/// A card as a panel: title, body and footer in rows of their own. A background is the layer's own opening and closing
+	/// round the panel, so the panel takes its colour (<c>currentColor</c>) for its tint and resets its text inside.
+	/// </summary>
+	private static void Card(Card card, HtmlLayoutWriter html)
+	{
+		var (open, close) = card.Background is { } background ? Layer(background, html) : (string.Empty, string.Empty);
+		var tinted = open.Length > 0 || close.Length > 0;
+		html.Write(open);
+		html.Write(tinted ? "<section class=\"ms-card ms-card-tinted\"><div class=\"ms-card-inner\">" : "<section class=\"ms-card\"><div class=\"ms-card-inner\">");
+		if (card.Title is { } title && title.ToPlainText().Trim().Length > 0)
+		{
+			html.Write("<div class=\"ms-card-title\">");
+			html.Text(title);
+			html.Write("</div>");
+		}
+		html.Write("<div class=\"ms-card-body\">");
+		html.Block(card.Body);
+		html.Write("</div>");
+		if (card.Footer is { } footer)
+		{
+			html.Write("<div class=\"ms-card-footer\">");
+			html.Block(footer);
+			html.Write("</div>");
+		}
+		html.Write("</div></section>");
+		html.Write(close);
+	}
+
+	/// <summary><paramref name="markup"/>'s own opening and closing in HTML, taken from how it renders round a stand-in character.</summary>
+	private static (string Open, string Close) Layer(IMarkup markup, HtmlLayoutWriter html)
+	{
+		const string standIn = "\uE000";
+		var buffer = new System.Buffers.ArrayBufferWriter<char>();
+		MarkupTextRenderer.RenderFragment(MarkupText.Wrap(markup, standIn), MarkupFormat.Html, html.Registry, buffer);
+		var sample = new string(buffer.WrittenSpan);
+		var at = sample.IndexOf(standIn, StringComparison.Ordinal);
+		return at < 0 ? (string.Empty, string.Empty) : (sample[..at], sample[(at + standIn.Length)..]);
+	}
+
+	private static void Stat(Stat stat, HtmlLayoutWriter html)
+	{
+		html.Write("<div class=\"ms-stat\"><div class=\"ms-stat-value\">");
+		html.Text(stat.Value);
+		html.Write("</div><div class=\"ms-stat-label\">");
+		html.Text(stat.Label);
+		html.Write("</div>");
+		if (stat.Note is { } note && note.ToPlainText().Trim().Length > 0)
+		{
+			html.Write("<div class=\"ms-stat-note\">");
+			html.Text(note);
+			html.Write("</div>");
+		}
+		html.Write("</div>");
+	}
+
+	private static void Steps(Steps steps, HtmlLayoutWriter html)
+	{
+		html.Write(steps.Vertical ? "<ol class=\"ms-steps ms-steps-vertical\">" : "<ol class=\"ms-steps\">");
+		var items = steps.Items.IsDefault ? [] : steps.Items;
+		for (var i = 0; i < items.Length; i++)
+		{
+			var state = steps.State(i);
+			html.Write(state switch
+			{
+				StepState.Done => "<li class=\"ms-step ms-step-done\"><span class=\"ms-step-mark\" aria-hidden=\"true\"></span><span class=\"ms-step-name\"><span class=\"ms-unseen\">Done: </span>",
+				StepState.Current => "<li class=\"ms-step ms-step-current\" aria-current=\"step\"><span class=\"ms-step-mark\" aria-hidden=\"true\"></span><span class=\"ms-step-name\">",
+				_ => "<li class=\"ms-step\"><span class=\"ms-step-mark\" aria-hidden=\"true\"></span><span class=\"ms-step-name\">",
+			});
+			html.Text(items[i]);
+			html.Write("</span></li>");
+		}
+		html.Write("</ol>");
+	}
+
+	private static void Timeline(Timeline timeline, HtmlLayoutWriter html)
+	{
+		html.Write("<ol class=\"ms-timeline ms-timeline-");
+		html.Write(timeline.Layout.ToString().ToLowerInvariant());
+		html.Write(timeline.Dates == TimelineDates.Above ? " ms-dates-above\">" : "\">");
+		foreach (var entry in timeline.Entries.IsDefault ? [] : timeline.Entries)
+		{
+			html.Write("<li class=\"ms-moment\"><span class=\"ms-when\">");
+			html.Text(entry.When);
+			html.Write("</span><div class=\"ms-entry\">");
+			html.Block(entry.Entry);
+			html.Write("</div></li>");
+		}
+		html.Write("</ol>");
+	}
+
+	private static void Crumbs(Crumbs crumbs, HtmlLayoutWriter html)
+	{
+		html.Write("<nav class=\"ms-crumbs\" aria-label=\"Breadcrumb\"><ol>");
+		var items = crumbs.Items.IsDefault ? [] : crumbs.Items;
+		for (var i = 0; i < items.Length; i++)
+		{
+			html.Write(i == items.Length - 1 ? "<li aria-current=\"page\">" : "<li>");
+			html.Text(items[i]);
+			html.Write("</li>");
+		}
+		html.Write("</ol></nav>");
+	}
+
+	private static void Pager(Pager pager, HtmlLayoutWriter html)
+	{
+		html.Write("<nav class=\"ms-pager\" aria-label=\"Pages\">");
+		PagerPart("ms-pager-previous", pager.Previous, html);
+		PagerPart("ms-pager-count", pager.Count, html);
+		PagerPart("ms-pager-next", pager.Next, html);
+		html.Write("</nav>");
+	}
+
+	private static void PagerPart(string css, MarkupText? part, HtmlLayoutWriter html)
+	{
+		html.Write("<span class=\"");
+		html.Write(css);
+		html.Write("\">");
+		if (part is { } text) html.Text(text);
+		html.Write("</span>");
+	}
+
+	/// <summary>
+	/// Tabs that switch with no script: a radio button and label for each pane, then the panes, which the stylesheet
+	/// shows by the checked button's place. The group's name comes from what it holds, so the same layout drawn twice
+	/// keeps one name and two different ones never share it.
+	/// </summary>
+	private static void Tabs(Tabs tabs, HtmlLayoutWriter html)
+	{
+		var panes = tabs.Panes.IsDefault ? [] : tabs.Panes;
+		if (panes.IsEmpty)
+		{
+			if (tabs.Otherwise is { } otherwise) html.Block(otherwise);
+			return;
+		}
+		var group = "ms-tabs-" + TabGroup(panes).ToString("x8", CultureInfo.InvariantCulture);
+		var selected = Math.Clamp(tabs.Selected, 0, panes.Length - 1);
+		html.Write("<div class=\"ms-tabs\">");
+		for (var i = 0; i < panes.Length; i++)
+		{
+			var id = group + "-" + Number(i);
+			html.Write("<input type=\"radio\" class=\"ms-tab-input\" name=\"");
+			html.Write(group);
+			html.Write("\" id=\"");
+			html.Write(id);
+			html.Write(i == selected ? "\" checked>" : "\">");
+			html.Write("<label class=\"ms-tab\" for=\"");
+			html.Write(id);
+			html.Write("\">");
+			html.Text(panes[i].Label);
+			html.Write("</label>");
+		}
+		foreach (var pane in panes)
+		{
+			html.Write("<div class=\"ms-tab-panel\">");
+			html.Block(pane.Content);
+			html.Write("</div>");
+		}
+		html.Write("</div>");
+	}
+
+	/// <summary>A number for a tab group that depends only on its labels and panes' text (FNV-1a), the same in every process.</summary>
+	private static uint TabGroup(ImmutableArray<TabPane> panes)
+	{
+		var hash = 2166136261u;
+		foreach (var pane in panes)
+		{
+			foreach (var c in pane.Label.ToPlainText() + "\u0001" + BlockLayout.Build(pane.Content, 40).ToPlainText() + "\u0002")
+			{
+				hash ^= c;
+				hash *= 16777619u;
+			}
+		}
+		return hash;
+	}
 
 	private static void Text(TextBlock text, HtmlLayoutWriter html)
 	{
