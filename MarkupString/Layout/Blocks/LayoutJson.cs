@@ -300,6 +300,75 @@ internal static class LayoutJson
 				w.Bool("op", b.Open);
 			},
 			r => new Disclosure(r.Text("s") ?? MarkupText.Empty, r.Block("c") ?? new Stack([])) { Otherwise = r.Block("o"), Open = r.Bool("op") }),
+		BlockCodec.Create<Card>("card",
+			(b, w) =>
+			{
+				w.Block("b", b.Body);
+				w.Text("ti", b.Title);
+				w.Block("f", b.Footer);
+				w.Border("bs", b.Border);
+				if (b.Background is { } background) w.Markup("bg", background);
+			},
+			r => new Card(r.Block("b") ?? new Stack([])) { Title = r.Text("ti"), Footer = r.Block("f"), Border = r.Border("bs"), Background = r.Markup("bg") }),
+		BlockCodec.Create<Stat>("stat",
+			(b, w) =>
+			{
+				w.Text("v", b.Value);
+				w.Text("l", b.Label);
+				w.Text("n", b.Note);
+			},
+			r => new Stat(r.Text("v") ?? MarkupText.Empty, r.Text("l") ?? MarkupText.Empty) { Note = r.Text("n") }),
+		BlockCodec.Create<Steps>("steps",
+			(b, w) =>
+			{
+				w.Texts("it", b.Items.IsDefault ? [] : b.Items);
+				w.Int("c", b.Current);
+				w.Bool("v", b.Vertical);
+			},
+			r => new Steps(r.Texts("it"), r.Int("c", 0, 0, 100000)) { Vertical = r.Bool("v") }),
+		BlockCodec.Create<Timeline>("timeline",
+			(b, w) =>
+			{
+				w.Array("it", b.Entries.IsDefault ? [] : b.Entries, (entry, ew) =>
+				{
+					ew.Text("w", entry.When);
+					ew.Block("e", entry.Entry);
+				});
+				w.Enum("ly", b.Layout);
+				w.Enum("d", b.Dates);
+			},
+			r => new Timeline(r.Array("it", entry => new TimelineEntry(entry.Text("w") ?? MarkupText.Empty, entry.Block("e") ?? new Stack([]))))
+			{
+				Layout = r.Enum<TimelineLayout>("ly"),
+				Dates = r.Enum<TimelineDates>("d"),
+			}),
+		BlockCodec.Create<Crumbs>("crumbs",
+			(b, w) => w.Texts("it", b.Items.IsDefault ? [] : b.Items),
+			r => new Crumbs(r.Texts("it"))),
+		BlockCodec.Create<Pager>("pager",
+			(b, w) =>
+			{
+				w.Text("c", b.Count);
+				w.Text("p", b.Previous);
+				w.Text("n", b.Next);
+			},
+			r => new Pager(r.Text("c") ?? MarkupText.Empty) { Previous = r.Text("p"), Next = r.Text("n") }),
+		BlockCodec.Create<Tabs>("tabs",
+			(b, w) =>
+			{
+				w.Array("it", b.Panes.IsDefault ? [] : b.Panes, (pane, pw) =>
+				{
+					pw.Text("l", pane.Label);
+					pw.Block("c", pane.Content);
+				});
+				w.Int("s", b.Selected);
+				w.Block("o", b.Otherwise);
+			},
+			r => new Tabs(r.Array("it", pane => new TabPane(pane.Text("l") ?? MarkupText.Empty, pane.Block("c") ?? new Stack([]))))
+			{
+				Selected = r.Int("s", 0, 0, 100000),
+				Otherwise = r.Block("o"),
+			}),
 		BlockCodec.Create<Themed>("themed",
 			(b, w) =>
 			{

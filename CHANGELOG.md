@@ -8,6 +8,15 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+### Added
+
+- Seven layout blocks for the elements web pages use, each its web element in HTML and a text form everywhere else,
+  with words alone for a screen reader: `Card` (a panel with a title, a footer under a divider and an optional
+  background), `Stat` (a figure with its label and a note), `Steps` (stages done, under way and to come), `Timeline`
+  (dated entries along a line, as rows, spaced rows or across, dates beside or above), `Crumbs` (a breadcrumb trail
+  that keeps its ends when too wide), `Pager` (a page count between what leads either side) and `Tabs` (panes a page
+  switches in place; every pane stacked under its label, or what the caller gives, elsewhere).
+
 ### Fixed
 
 - A screen reader hears a bulleted list as its items alone, one to a line, without a bullet, dash or star read out before

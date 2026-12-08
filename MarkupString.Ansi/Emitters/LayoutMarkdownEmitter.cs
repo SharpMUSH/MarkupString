@@ -162,6 +162,21 @@ internal sealed class MarkdownLayoutWriter(MarkupRegistry registry, int width, b
 			case Disclosure disclosure:
 				Block(disclosure.Closed, chunks);
 				break;
+			case Card card:
+				Block(card.Boxed, chunks);
+				break;
+			// Markdown has no tabs of its own: what a client that cannot switch them sees.
+			case Tabs tabs:
+				Block(tabs.Closed, chunks);
+				break;
+			// A timeline reads as its dated entries, each entry written as the block it is.
+			case Timeline timeline:
+				Timeline(timeline, chunks);
+				break;
+			// The rest read as their words, unwrapped: Markdown draws no dots, lines or tiles.
+			case Stat or Steps or Crumbs or Pager:
+				Text(MarkupText.Join(MarkupText.NewLine, (LayoutContext.Default with { Linear = true, Theme = _theme }).Lines(block, Unwrapped)), chunks);
+				break;
 			case Fields fields:
 				Fields(fields, chunks);
 				break;
@@ -183,6 +198,26 @@ internal sealed class MarkdownLayoutWriter(MarkupRegistry registry, int width, b
 			default:
 				Fenced(string.Join('\n', (LayoutContext.Default with { Theme = _theme }).Lines(block, width).Select(line => line.ToPlainText())), chunks);
 				break;
+		}
+	}
+
+	/// <summary>A width no line of words reaches, so only the text's own line endings break it.</summary>
+	private const int Unwrapped = int.MaxValue / 2;
+
+	/// <summary><c>Dec 1: Raya joins House Venn</c> for an entry of text; the date alone, then the entry's blocks, otherwise.</summary>
+	private void Timeline(Timeline timeline, List<Chunk> chunks)
+	{
+		if (timeline.Entries.IsDefault) return;
+		foreach (var entry in timeline.Entries)
+		{
+			var dated = entry.When.ToPlainText().Trim().Length > 0;
+			if (entry.Entry is TextBlock text)
+				Text(dated ? MarkupText.Concat([entry.When, MarkupText.Plain(": "), text.Content]) : text.Content, chunks);
+			else
+			{
+				if (dated) Text(entry.When, chunks);
+				Block(entry.Entry, chunks);
+			}
 		}
 	}
 

@@ -126,6 +126,58 @@ public static class LayoutCss
 		".ms-gauge-bar { flex: 1 1 8ch; min-width: 4ch; height: 1em; display: flex; border: 1px solid var(--ms-border, var(--ms-border-default, currentColor)); box-sizing: border-box; }\n" +
 		".ms-gauge-fill { height: 100%; }\n" +
 		".ms-disclosure > .ms-summary { cursor: pointer; white-space: pre-wrap; overflow-wrap: anywhere; }\n" +
+		".ms-unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }\n" +
+		".ms-card { border: 1px solid var(--ms-border, var(--ms-border-default, currentColor)); border-radius: 0.75em; overflow: hidden; }\n" +
+		".ms-card-inner { display: flex; flex-direction: column; }\n" +
+		".ms-card-title { padding: 0.5em 1.5ch 0; font-weight: 600; color: var(--ms-title, var(--ms-title-default, inherit)); white-space: pre-wrap; overflow-wrap: anywhere; }\n" +
+		".ms-card-body { padding: 0.5em 1.5ch; }\n" +
+		".ms-card-body > .ms-stack > .ms-figure:first-child, .ms-card-body > .ms-figure:first-child { margin: -0.5em -1.5ch 0.5em; }\n" +
+		".ms-card-body > .ms-stack > .ms-figure:first-child .ms-figure-image, .ms-card-body > .ms-figure:first-child .ms-figure-image { display: block; width: 100%; max-width: none; max-height: none; object-fit: cover; }\n" +
+		".ms-card-footer { padding: 0.4em 1.5ch; border-top: 1px solid var(--ms-separator, var(--ms-separator-default, color-mix(in srgb, currentColor 30%, transparent))); }\n" +
+		":has(> .ms-card-tinted) { display: block; }\n" +
+		".ms-card-tinted { background: color-mix(in srgb, currentColor 14%, transparent); border-color: color-mix(in srgb, currentColor 45%, transparent); }\n" +
+		".ms-card-tinted > .ms-card-inner { color: var(--ms-card-text, var(--ms-text, CanvasText)); }\n" +
+		".ms-stat { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0.5em 1ch; }\n" +
+		".ms-stat-value { font-size: 1.75em; font-weight: 700; line-height: 1.2; }\n" +
+		".ms-stat-label { opacity: 0.8; }\n" +
+		".ms-stat-note { font-size: 0.9em; }\n" +
+		".ms-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5em 1ch; }\n" +
+		".ms-step { display: flex; align-items: center; gap: 0.75ch; }\n" +
+		".ms-steps:not(.ms-steps-vertical) > .ms-step + .ms-step::before { content: \"\"; width: 3ch; border-top: 2px solid var(--ms-separator, var(--ms-separator-default, color-mix(in srgb, currentColor 40%, transparent))); margin-right: 1ch; }\n" +
+		".ms-steps-vertical { flex-direction: column; align-items: flex-start; }\n" +
+		".ms-step-mark { flex: none; width: 1.1em; height: 1.1em; border-radius: 50%; border: 2px solid currentColor; box-sizing: border-box; opacity: 0.6; }\n" +
+		".ms-step-done > .ms-step-mark { opacity: 1; background: currentColor; mask: none; }\n" +
+		".ms-step-done > .ms-step-mark::after { content: \"\"; display: block; width: 0.3em; height: 0.55em; margin: 0.08em auto 0; border: solid Canvas; border-width: 0 2px 2px 0; transform: rotate(45deg); }\n" +
+		".ms-step-current > .ms-step-mark { opacity: 1; background: radial-gradient(currentColor 0 40%, transparent 45%); }\n" +
+		".ms-step-current > .ms-step-name { font-weight: 600; }\n" +
+		".ms-timeline { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 1.5ch; }\n" +
+		".ms-moment { display: contents; }\n" +
+		".ms-when { grid-column: 1; white-space: pre; color: var(--ms-label, var(--ms-label-default, inherit)); }\n" +
+		".ms-entry { grid-column: 2; position: relative; padding: 0 0 0.25em 2ch; min-width: 0; border-left: 2px solid var(--ms-guide, var(--ms-guide-default, color-mix(in srgb, currentColor 40%, transparent))); }\n" +
+		".ms-moment:last-child > .ms-entry { border-left-color: transparent; }\n" +
+		".ms-entry::before { content: \"\"; position: absolute; left: calc(-0.35em - 1px); top: 0.35em; width: 0.7em; height: 0.7em; border-radius: 50%; background: var(--ms-guide, var(--ms-guide-default, currentColor)); }\n" +
+		".ms-timeline-spaced .ms-entry { padding-bottom: 1em; }\n" +
+		".ms-timeline.ms-dates-above { grid-template-columns: minmax(0, 1fr); }\n" +
+		".ms-timeline.ms-dates-above .ms-when, .ms-timeline.ms-dates-above .ms-entry { grid-column: 1; }\n" +
+		".ms-timeline-across { display: flex; overflow-x: auto; gap: 0; }\n" +
+		".ms-timeline-across > .ms-moment { display: flex; flex-direction: column; flex: 1 0 14ch; min-width: 14ch; }\n" +
+		".ms-timeline-across .ms-when { order: 0; padding-right: 2ch; }\n" +
+		".ms-timeline-across .ms-entry { grid-column: auto; border-left: none; border-top: 2px solid var(--ms-guide, var(--ms-guide-default, color-mix(in srgb, currentColor 40%, transparent))); margin-top: 0.6em; padding: 0.75em 2ch 0 0; }\n" +
+		".ms-timeline-across .ms-moment:last-child > .ms-entry { border-top-color: transparent; }\n" +
+		".ms-timeline-across .ms-entry::before { left: 0; top: calc(-0.35em - 1px); }\n" +
+		".ms-crumbs > ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; }\n" +
+		".ms-crumbs li + li::before { content: \"›\"; padding: 0 1ch; color: var(--ms-separator, var(--ms-separator-default, inherit)); }\n" +
+		".ms-crumbs li[aria-current] { font-weight: 600; }\n" +
+		".ms-pager { display: flex; align-items: center; justify-content: center; gap: 2ch; flex-wrap: wrap; }\n" +
+		".ms-pager-previous:empty, .ms-pager-next:empty { visibility: hidden; }\n" +
+		".ms-pager-previous > .ms-cmd-link, .ms-pager-next > .ms-cmd-link, .ms-pager-previous > a, .ms-pager-next > a { display: inline-block; padding: 0.15em 1.5ch; border: 1px solid currentColor; border-radius: 0.4em; text-decoration: none; }\n" +
+		".ms-tabs { display: flex; flex-wrap: wrap; align-items: flex-end; }\n" +
+		".ms-tab-input { position: absolute; opacity: 0; pointer-events: none; }\n" +
+		".ms-tab { padding: 0.3em 1.5ch; cursor: pointer; border-bottom: 2px solid transparent; opacity: 0.75; }\n" +
+		".ms-tab-input:checked + .ms-tab { opacity: 1; font-weight: 600; border-bottom-color: currentColor; }\n" +
+		".ms-tab-input:focus-visible + .ms-tab { outline: 2px solid currentColor; outline-offset: 2px; }\n" +
+		".ms-tab-panel { display: none; order: 1; flex: 1 0 100%; padding-top: 0.5em; border-top: 1px solid var(--ms-separator, var(--ms-separator-default, color-mix(in srgb, currentColor 30%, transparent))); }\n" +
+		".ms-tab-input:checked + .ms-tab + .ms-tab-panel { display: block; }\n" +
 		".ms-bullets { margin: 0; padding-left: 3ch; }\n" +
 		".ms-bullets > li::marker, .ms-bullets .ms-marker { color: var(--ms-bullet, var(--ms-bullet-default, inherit)); }\n" +
 		".ms-bullet-dash { list-style-type: \"- \"; }\n" +

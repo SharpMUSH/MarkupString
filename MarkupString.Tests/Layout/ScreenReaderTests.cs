@@ -61,13 +61,27 @@ public class ScreenReaderTests
 			new Grid([P("a"), P("b"), P("c")]),
 			new Flex([P("Left").ToBlock(), P("Right").ToBlock()]),
 			new Gauge(3, 6),
+			new Card(P("Raya of House Venn")) { Title = P("Raya"), Footer = P("Seen today") },
+			new Stat(P("42"), P("Players online")) { Note = P("up 3") },
+			new Steps([P("Name"), P("Concept"), P("Stats")], 2),
+			new Steps([P("Name"), P("Concept"), P("Stats")], 2) { Vertical = true },
+			new Timeline([new TimelineEntry(P("Dec 1"), P("Raya joins\nHouse Venn")), new TimelineEntry(P("Dec 4"), P("The duel"))]),
+			new Timeline([new TimelineEntry(P("Dec 1"), P("Raya joins")), new TimelineEntry(P("Dec 4"), P("The duel"))]) { Layout = TimelineLayout.Across },
+			new Crumbs([P("Wiki"), P("Rules"), P("Combat")]),
+			new Pager(P("Page 3 of 7")) { Previous = P("Previous"), Next = P("Next") },
+			new Tabs([new TabPane(P("Stats"), P("Str 3")), new TabPane(P("Gear"), P("Sword"))]),
 		]).Bordered(P("Sheet"));
 		var lines = Lines(sheet, 40, Reader with { AsciiOnly = ascii, Fold = ascii ? AsciiFold.Default : null });
 
 		await Assert.That(lines).IsNotEmpty();
+		await Assert.That(lines).Contains("Step 2 of 3: Concept. Done: Name.");
+		await Assert.That(lines).Contains("Dec 1: Raya joins");
+		await Assert.That(lines).Contains("Players online: 42, up 3");
+		await Assert.That(lines).Contains("Wiki, Rules, Combat, current page");
 		foreach (var line in lines)
 		{
-			await Assert.That(line.Any(c => c is >= '─' and <= '▟' or '•')).IsFalse().Because(line);
+			await Assert.That(line.Any(c => c is >= '─' and <= '▟' or '•' or '●' or '○' or '✓' or '›' or '…')).IsFalse().Because(line);
+			await Assert.That(line.Contains("[x]") || line.Contains("[>]") || line.Contains("[ ]") || line.Contains(" > ") || line.Contains("...")).IsFalse().Because(line);
 			await Assert.That(line.Contains("---") || line.Contains("===") || line.Contains("***") || line.Contains("+-")).IsFalse().Because(line);
 			await Assert.That(line.TrimStart().StartsWith("* ") || line.TrimStart().StartsWith("- ") || line.TrimStart().StartsWith('|')).IsFalse().Because(line);
 		}
