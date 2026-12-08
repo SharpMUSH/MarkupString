@@ -13,6 +13,11 @@
 .ms-text { white-space: pre-wrap; overflow-wrap: anywhere; }
 .ms-box { --ms-pad: 1ch; margin: 0; padding: 0 var(--ms-pad); min-width: 0; border: 1px solid var(--ms-border, var(--ms-border-default, currentColor)); }
 .ms-box.ms-border-none { border: none; padding: 0; }
+.ms-sided { display: flex; gap: 1ch; }
+.ms-sided > .ms-box { flex: 1 1 auto; }
+.ms-side { display: flex; flex: none; }
+.ms-side > * { display: flex; }
+.ms-side-bar { display: block; width: 0.25em; border-radius: 1px; background: currentColor; }
 .ms-box.ms-border-double { border: 3px double var(--ms-border, var(--ms-border-default, currentColor)); }
 .ms-box.ms-border-heavy { border-width: 2px; }
 .ms-box.ms-border-rounded { border-radius: 0.5em; }
