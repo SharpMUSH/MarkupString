@@ -108,6 +108,15 @@ public class LinkedTests
 	}
 
 	[Test]
+	public async Task AnEmptySectionBuiltForAReaderWithLinksStillCarriesOtherwise()
+	{
+		var section = BlockLayout.Build(new Linked(new Stack([])) { Otherwise = MarkupText.Plain("No links") }, 20, fluid: true, Clicker);
+
+		await Assert.That(section.ToPlainText().TrimEnd()).IsEqualTo("No links");
+		await Assert.That(BlockLayout.Relayout(section, 20, LayoutContext.Default).ToPlainText().TrimEnd()).IsEqualTo("No links");
+	}
+
+	[Test]
 	public async Task HtmlDrawsTheContent()
 	{
 		var html = BlockLayout.Build(Message(ActionSection(MarkupText.Plain("No links"))), 20).Render(MarkupFormat.Html, Registry);
