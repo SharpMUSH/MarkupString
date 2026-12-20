@@ -67,7 +67,7 @@ public sealed record Pictured(Block Content) : Block
 	/// </summary>
 	internal static bool Root(Block root) => root switch
 	{
-		Pictured => true,
+		Pictured or Linked => true,
 		Themed themed => Root(themed.Content),
 		Bounded bounded => Root(bounded.Content),
 		Aligned aligned => Root(aligned.Content),
@@ -105,7 +105,7 @@ public sealed record Pictured(Block Content) : Block
 	}
 
 	/// <summary>
-	/// <paramref name="parts"/> with each <see cref="Pictured"/> replaced by what <paramref name="context"/> sees at
+	/// <paramref name="parts"/> with each <see cref="Pictured"/> and <see cref="Linked"/> replaced by what <paramref name="context"/> sees at
 	/// <paramref name="width"/>: its branch's own parts when that is a <see cref="Stack"/>, else the branch, and nothing
 	/// for an empty one. How a frame takes a section's rules as its dividers.
 	/// </summary>
@@ -116,12 +116,15 @@ public sealed record Pictured(Block Content) : Block
 		using var scope = ProbeScope.Enter();
 		foreach (var part in parts)
 		{
-			if (part is not Pictured pictured)
+			Block? shown;
+			if (part is Pictured pictured) shown = pictured.Shown(context, width);
+			else if (part is Linked linked) shown = linked.Shown(context);
+			else
 			{
 				yield return part;
 				continue;
 			}
-			if (pictured.Shown(context, width) is not { } shown) continue;
+			if (shown is null) continue;
 			var inner = shown is Stack { Children.IsDefault: false } stack ? stack.Children.AsEnumerable() : [shown];
 			foreach (var section in Sections(inner, context, width)) yield return section;
 		}

@@ -99,6 +99,11 @@ public sealed record LayoutContext
 	/// </summary>
 	public bool OpensDisclosures { get; init; }
 
+	/// <summary>
+	/// Whether the reader's client follows command links, so a <see cref="Linked"/> block shows them its content.
+	/// </summary>
+	public bool Links { get; init; }
+
 	/// <summary>The look a block takes where it sets none of its own.</summary>
 	public LayoutTheme Theme { get; init; } = LayoutTheme.Default;
 
