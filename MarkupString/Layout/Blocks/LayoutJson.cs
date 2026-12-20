@@ -291,6 +291,13 @@ internal static class LayoutJson
 				w.Block("o", b.Otherwise);
 			},
 			r => new Pictured(r.Block("c") ?? new Stack([])) { Otherwise = r.Block("o") }),
+		BlockCodec.Create<Linked>("linked",
+			(b, w) =>
+			{
+				w.Block("c", b.Content);
+				w.Block("o", b.Otherwise);
+			},
+			r => new Linked(r.Block("c") ?? new Stack([])) { Otherwise = r.Block("o") }),
 		BlockCodec.Create<Disclosure>("disclosure",
 			(b, w) =>
 			{

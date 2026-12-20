@@ -72,6 +72,8 @@ internal static class LayoutHtml
 		Of<Crumbs>(Crumbs),
 		Of<Pager>(Pager),
 		Of<Tabs>(Tabs),
+		// A page follows every link.
+		Of<Linked>((linked, html) => html.Block(linked.Content)),
 		Of<Pictured>((pictured, html) =>
 		{
 			if (pictured.Shown(PictureReader(html), html.Width) is { } shown) html.Block(shown);
@@ -83,7 +85,7 @@ internal static class LayoutHtml
 	/// own right, wherever the layout puts it.
 	/// </summary>
 	private static LayoutContext PictureReader(HtmlLayoutWriter html) =>
-		html.Context with { Linear = false, OpensDisclosures = true, Pictures = (image, columns) => html.AllowsImage(image.Source) ? new PictureCells(Math.Max(1, columns), 1) : null };
+		html.Context with { Linear = false, OpensDisclosures = true, Links = true, Pictures = (image, columns) => html.AllowsImage(image.Source) ? new PictureCells(Math.Max(1, columns), 1) : null };
 
 	/// <summary>
 	/// A card as a panel: title, body and footer in rows of their own. A background is the layer's own opening and closing

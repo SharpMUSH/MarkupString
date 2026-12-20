@@ -1112,3 +1112,24 @@ MarkupString.Layout.Disclosure.Shown(MarkupString.Layout.LayoutContext! context)
 MarkupString.Layout.LayoutContext.OpensDisclosures.get -> bool
 MarkupString.Layout.LayoutContext.OpensDisclosures.init -> void
 override MarkupString.Layout.Bullets.DrawLinear(MarkupString.Layout.LayoutContext! context, int width, System.Collections.Generic.IList<MarkupString.MarkupText!>! lines) -> void
+MarkupString.Layout.Linked
+MarkupString.Layout.Linked.Content.get -> MarkupString.Layout.Block!
+MarkupString.Layout.Linked.Content.init -> void
+MarkupString.Layout.Linked.Deconstruct(out MarkupString.Layout.Block! Content) -> void
+MarkupString.Layout.Linked.Equals(MarkupString.Layout.Linked? other) -> bool
+MarkupString.Layout.Linked.Otherwise.get -> MarkupString.Layout.Block?
+MarkupString.Layout.Linked.Otherwise.init -> void
+MarkupString.Layout.Linked.Linked(MarkupString.Layout.Block! Content) -> void
+override MarkupString.Layout.Linked.<Clone>$() -> MarkupString.Layout.Linked!
+override MarkupString.Layout.Linked.Draw(MarkupString.Layout.LayoutContext! context, int width, System.Collections.Generic.IList<MarkupString.MarkupText!>! lines) -> void
+override MarkupString.Layout.Linked.DrawLinear(MarkupString.Layout.LayoutContext! context, int width, System.Collections.Generic.IList<MarkupString.MarkupText!>! lines) -> void
+override MarkupString.Layout.Linked.Equals(object? obj) -> bool
+override MarkupString.Layout.Linked.GetHashCode() -> int
+override MarkupString.Layout.Linked.MapText(System.Func<MarkupString.MarkupText!, MarkupString.MarkupText!>! map) -> MarkupString.Layout.Block!
+override MarkupString.Layout.Linked.ToString() -> string!
+override sealed MarkupString.Layout.Linked.Equals(MarkupString.Layout.Block? other) -> bool
+static MarkupString.Layout.Linked.operator !=(MarkupString.Layout.Linked? left, MarkupString.Layout.Linked? right) -> bool
+static MarkupString.Layout.Linked.operator ==(MarkupString.Layout.Linked? left, MarkupString.Layout.Linked? right) -> bool
+MarkupString.Layout.Linked.Shown(MarkupString.Layout.LayoutContext! context) -> MarkupString.Layout.Block?
+MarkupString.Layout.LayoutContext.Links.get -> bool
+MarkupString.Layout.LayoutContext.Links.init -> void

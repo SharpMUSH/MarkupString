@@ -17,6 +17,11 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   that keeps its ends when too wide), `Pager` (a page count between what leads either side) and `Tabs` (panes a page
   switches in place; every pane stacked under its label, or what the caller gives, elsewhere).
 
+- `Linked`, a block shown only to a reader whose client follows command links (`LayoutContext.Links`), and its
+  `Otherwise` (or nothing) to everyone else: a line of actions that are only links, which a client without links would
+  show as words that do nothing. In a frame it is a section, as `Pictured` is; HTML always shows its content and
+  Markdown its `Otherwise`.
+
 ### Fixed
 
 - A screen reader hears a bulleted list as its items alone, one to a line, without a bullet, dash or star read out before
