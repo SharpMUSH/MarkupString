@@ -22,6 +22,23 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   show as words that do nothing. In a frame it is a section, as `Pictured` is; HTML always shows its content and
   Markdown its `Otherwise`.
 
+- Forms: `FormMarkup` (an id, a button, and fields of five kinds: text, number, choice, tick box and several lines,
+  each with its label, choices, required, min, max, placeholder and starting value) and the `Fillable` block that puts
+  one in a layout. A page draws it as an HTML form and Pueblo as `<form method="xch_cmd">`; both send it back as
+  Pueblo's `PUEBLOFORM ?id=…&f1=…` line (the web runtime's new `form` effect). Every other reader, and a screen reader,
+  gets the block's `Otherwise`. `LayoutContext.Forms` says the reader's client draws forms itself.
+
+- `Frame.Background`, a layer painted behind the whole box as `Card.Background` is behind a card, left off for a screen
+  reader; a page tints the box with it.
+
+- `Card.Backdrop` and `Frame.Backdrop`, the address of a picture a page lays behind a card or a box under a veil
+  (`--ms-backdrop-veil` at `--ms-backdrop-scrim`) that keeps its text readable. It is decoration: only a page that may
+  load the picture draws it, and every other reader, a screen reader included, gets the card or box as before.
+
+- `Gallery`, pictures with a caption under each (`GalleryItem`). A page draws a grid of equal tiles, each picture a link
+  to itself; a terminal that draws pictures puts as many tiles of `Tile` cells on a row as fit; every other reader gets
+  each picture, or its description, with its caption under it; a screen reader hears each caption and description.
+
 ### Fixed
 
 - A table that fills its width keeps, in HTML, the width each column that does not grow needs for its text, so a name or

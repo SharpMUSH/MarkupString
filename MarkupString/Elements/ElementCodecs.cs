@@ -137,6 +137,17 @@ internal static class ElementCodecs
 				Choices(e),
 				String(e, "hi"),
 				e.TryGetProperty("p", out var p) && p.ValueKind == JsonValueKind.True)),
+		new Codec<FormMarkup>("form",
+			static (w, m) =>
+			{
+				w.WriteString("id", m.Id);
+				w.WriteString("b", m.Button);
+				if (m.Hint is not null) w.WriteString("hi", m.Hint);
+				w.WriteStartArray("f");
+				foreach (var field in m.Fields) WriteField(w, field);
+				w.WriteEndArray();
+			},
+			static e => new FormMarkup(String(e, "id") ?? string.Empty, String(e, "b") ?? string.Empty, Fields(e)) { Hint = String(e, "hi") }),
 		new Codec<HighlightMarkup>("highlight",
 			static (w, m) => w.WriteString("c", $"#{m.Color.R:x2}{m.Color.G:x2}{m.Color.B:x2}"),
 			static e => new HighlightMarkup(Hex(String(e, "c")))),
@@ -182,6 +193,50 @@ internal static class ElementCodecs
 		}
 
 		return [.. choices];
+	}
+
+	private static readonly string[] FieldKinds = ["text", "number", "choice", "check", "long"];
+
+	private static void WriteField(Utf8JsonWriter w, FormField field)
+	{
+		w.WriteStartObject();
+		w.WriteString("k", FieldKinds[(int)field.Kind]);
+		w.WriteString("l", field.Label);
+		if (!field.Choices.IsDefaultOrEmpty)
+		{
+			w.WriteStartArray("ch");
+			foreach (var choice in field.Choices) w.WriteStringValue(choice);
+			w.WriteEndArray();
+		}
+		if (field.Required) w.WriteBoolean("r", true);
+		if (field.Min is { } min) w.WriteNumber("mn", min);
+		if (field.Max is { } max) w.WriteNumber("mx", max);
+		if (field.Placeholder is not null) w.WriteString("p", field.Placeholder);
+		if (field.Value is not null) w.WriteString("v", field.Value);
+		w.WriteEndObject();
+	}
+
+	private static System.Collections.Immutable.ImmutableArray<FormField> Fields(JsonElement element)
+	{
+		if (!element.TryGetProperty("f", out var array) || array.ValueKind != JsonValueKind.Array) return [];
+		var fields = System.Collections.Immutable.ImmutableArray.CreateBuilder<FormField>(array.GetArrayLength());
+		foreach (var item in array.EnumerateArray())
+		{
+			if (item.ValueKind != JsonValueKind.Object) continue;
+			var kind = Array.IndexOf(FieldKinds, String(item, "k"));
+			fields.Add(new FormField(kind < 0 ? FormFieldKind.Text : (FormFieldKind)kind, String(item, "l") ?? string.Empty)
+			{
+				Choices = item.TryGetProperty("ch", out var choices) && choices.ValueKind == JsonValueKind.Array
+					? [.. choices.EnumerateArray().Where(c => c.ValueKind == JsonValueKind.String).Select(c => c.GetString()!)]
+					: [],
+				Required = item.TryGetProperty("r", out var required) && required.ValueKind == JsonValueKind.True,
+				Min = Int(item, "mn"),
+				Max = Int(item, "mx"),
+				Placeholder = String(item, "p"),
+				Value = String(item, "v"),
+			});
+		}
+		return fields.ToImmutable();
 	}
 
 	private static RgbColor Hex(string? text) =>

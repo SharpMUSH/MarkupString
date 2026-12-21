@@ -1,3 +1,5 @@
 #nullable enable
 MarkupString.Html.HtmlTagPolicy.Links.get -> MarkupString.IUrlPolicy!
 MarkupString.Html.HtmlTagPolicy.Links.init -> void
+MarkupString.Html.FormHtml
+static MarkupString.Html.FormHtml.Write(MarkupString.FormMarkup! form, System.Buffers.IBufferWriter<char>! output, bool pueblo) -> void

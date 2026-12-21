@@ -28,7 +28,7 @@ public static class BlockLayout
 		var text = MarkupText.Join(MarkupText.NewLine, Lines(root, width, context));
 		// Where the content is empty, the other branch carries the tree.
 		if (section && text.Length == 0)
-			text = MarkupText.Join(MarkupText.NewLine, Lines(root, width, reader with { Linear = false, Pictures = null, Links = false }));
+			text = MarkupText.Join(MarkupText.NewLine, Lines(root, width, reader with { Linear = false, Pictures = null, Links = false, Forms = false }));
 		return text.Length == 0 ? text : MarkupText.Wrap(new LayoutMarkup(root, width, fluid, text.Text), text);
 	}
 

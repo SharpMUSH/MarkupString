@@ -123,9 +123,32 @@
 .ms-card-body > .ms-stack > .ms-figure:first-child, .ms-card-body > .ms-figure:first-child { margin: -0.5em -1.5ch 0.5em; }
 .ms-card-body > .ms-stack > .ms-figure:first-child .ms-figure-image, .ms-card-body > .ms-figure:first-child .ms-figure-image { display: block; width: 100%; max-width: none; max-height: none; object-fit: cover; }
 .ms-card-footer { padding: 0.4em 1.5ch; border-top: 1px solid var(--ms-separator, var(--ms-separator-default, color-mix(in srgb, currentColor 30%, transparent))); }
-:has(> .ms-card-tinted) { display: block; }
+:has(> .ms-card-tinted), :has(> .ms-box-tinted) { display: block; }
 .ms-card-tinted { background: color-mix(in srgb, currentColor 14%, transparent); border-color: color-mix(in srgb, currentColor 45%, transparent); }
 .ms-card-tinted > .ms-card-inner { color: var(--ms-card-text, var(--ms-text, CanvasText)); }
+.ms-box-tinted { background: color-mix(in srgb, currentColor 14%, transparent); border-color: color-mix(in srgb, currentColor 45%, transparent); }
+.ms-box-tinted > :not(legend) { color: var(--ms-card-text, var(--ms-text, CanvasText)); }
+.ms-box-tinted > legend { color: var(--ms-title, var(--ms-title-default, var(--ms-card-text, var(--ms-text, CanvasText)))); }
+.ms-box-tinted.ms-backdropped::before { background: color-mix(in srgb, color-mix(in srgb, currentColor 22%, var(--ms-backdrop-veil, Canvas)) var(--ms-backdrop-scrim, 72%), transparent); }
+.ms-backdropped { position: relative; isolation: isolate; }
+.ms-backdropped > .ms-backdrop { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; object-fit: cover; z-index: -2; pointer-events: none; }
+.ms-backdropped::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: color-mix(in srgb, var(--ms-backdrop-veil, Canvas) var(--ms-backdrop-scrim, 72%), transparent); }
+.ms-card-tinted.ms-backdropped::before { background: color-mix(in srgb, color-mix(in srgb, currentColor 22%, var(--ms-backdrop-veil, Canvas)) var(--ms-backdrop-scrim, 72%), transparent); }
+.ms-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(var(--ms-tile, 20ch), 100%), 1fr)); row-gap: 1em; }
+.ms-gallery-item { margin: 0; min-width: 0; display: flex; flex-direction: column; gap: 0.25em; }
+.ms-gallery-link { display: block; }
+.ms-gallery-image { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 0.4em; }
+.ms-gallery-caption { text-align: center; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ms-form { display: grid; gap: 0.6em; margin: 0; white-space: normal; }
+.ms-form-field { display: grid; gap: 0.2em; }
+.ms-form-check { display: flex; align-items: center; gap: 1ch; }
+.ms-form-label { font-weight: 600; }
+.ms-form input:not([type=checkbox]), .ms-form select, .ms-form textarea { box-sizing: border-box; width: 100%; margin: 0; padding: 0.3em 0.8ch; font: inherit; color: inherit; background: color-mix(in srgb, currentColor 6%, Canvas); border: 1px solid color-mix(in srgb, currentColor 35%, transparent); border-radius: 0.3em; }
+.ms-form textarea { resize: vertical; }
+.ms-form input[type=checkbox] { margin: 0; accent-color: var(--ms-form-accent, currentColor); }
+.ms-form-send { justify-self: start; margin: 0; padding: 0.35em 2ch; font: inherit; font-weight: 600; color: inherit; cursor: pointer; background: color-mix(in srgb, var(--ms-form-accent, currentColor) 14%, transparent); border: 1px solid color-mix(in srgb, var(--ms-form-accent, currentColor) 55%, transparent); border-radius: 0.3em; }
+.ms-form-send:hover { background: color-mix(in srgb, var(--ms-form-accent, currentColor) 24%, transparent); }
+.ms-form :focus-visible { outline: 2px solid var(--ms-form-accent, Highlight); outline-offset: 1px; }
 .ms-stat { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0.5em 1ch; }
 .ms-stat-value { font-size: 1.75em; font-weight: 700; line-height: 1.2; }
 .ms-stat-label { opacity: 0.8; }

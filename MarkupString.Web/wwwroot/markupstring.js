@@ -33,7 +33,7 @@ const TRANSIENT = new Set(['sound', 'sound-stop', 'bell', 'relocate', 'login']);
  * - sounds: false to play nothing. soundBase: the address relative sound names resolve against.
  * - replay: true to also play sounds and ring bells in output already on the page.
  * - panes: { name: element } or a function (name, title) => element, for pane text.
- * - bell, clear, expire, relocate, login, variable, pane, sound, 'sound-stop', command, menu:
+ * - bell, clear, expire, relocate, login, variable, pane, sound, 'sound-stop', command, menu, form:
  *   a function (detail, element) that replaces that effect's default behaviour.
  */
 export function attach(root, options = {}) {
@@ -74,9 +74,11 @@ export class MarkupRuntime {
 
     this._onClick = event => this._click(event);
     this._onKey = event => this._key(event);
+    this._onSubmit = event => this._submit(event);
     this._onOutside = event => { if (this._menu && !this._menu.contains(event.target)) this.closeMenu(); };
     root.addEventListener('click', this._onClick);
     root.addEventListener('keydown', this._onKey);
+    root.addEventListener('submit', this._onSubmit);
     root.ownerDocument.addEventListener('mousedown', this._onOutside, true);
 
     this._observer = new MutationObserver(records => {
@@ -147,6 +149,7 @@ export class MarkupRuntime {
     this._observer.disconnect();
     this.root.removeEventListener('click', this._onClick);
     this.root.removeEventListener('keydown', this._onKey);
+    this.root.removeEventListener('submit', this._onSubmit);
     this.root.ownerDocument.removeEventListener('mousedown', this._onOutside, true);
     this.closeMenu();
     this.stopSounds();
@@ -206,6 +209,19 @@ export class MarkupRuntime {
     }
   }
 
+  // A form is sent back as a Pueblo client sends one: the line PUEBLOFORM ?id=…&f1=…, which the game reads as a
+  // form and never as a command.
+  _submit(event) {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement) || !form.matches('form.ms-form') || !this.root.contains(form)) return;
+    event.preventDefault();
+    const values = new URLSearchParams();
+    for (const [name, value] of new FormData(form)) {
+      if (typeof value === 'string') values.append(name, value);
+    }
+    this._effect('form', form, { id: form.getAttribute('data-form'), line: formLine(values), values: Object.fromEntries(values) });
+  }
+
   _openMenu(element, x, y) {
     const detail = {
       choices: parseChoices(element.getAttribute('data-commands')),
@@ -225,6 +241,10 @@ export class MarkupRuntime {
 
 // What each effect does when nothing took it over. `this` is the runtime.
 const DEFAULTS = {
+  form({ line }) {
+    if (line) this.options.send?.(line);
+  },
+
   command({ command, prompt }) {
     if (!command) return;
     const run = prompt ? this.options.prompt ?? this.options.send : this.options.send;
@@ -430,4 +450,11 @@ function parseChoices(raw) {
 function* matching(node, selector) {
   if (node.matches?.(selector)) yield node;
   if (node.querySelectorAll) yield* node.querySelectorAll(selector);
+}
+
+/** The line a form is sent back as: Pueblo's `PUEBLOFORM ?id=…&f1=…`, each value percent-encoded. */
+export function formLine(values) {
+  const parts = [];
+  for (const [name, value] of values) parts.push(`${encodeURIComponent(name)}=${encodeURIComponent(value)}`);
+  return `PUEBLOFORM ?${parts.join('&')}`;
 }

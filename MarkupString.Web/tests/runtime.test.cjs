@@ -99,6 +99,19 @@ const check = (ok, name, extra = '') => { console.log((ok ? 'PASS ' : 'FAIL ') +
   check(await ev(() => getComputedStyle(document.querySelector('.ms-cmd-link')).cursor) === 'pointer', 'stylesheet applies');
   check(await ev(() => getComputedStyle(document.querySelector('.ms-menu')).cursor) === 'pointer', 'menu style applies');
 
+  await add('form');
+  await page.fill('form.ms-form [name=f1]', 'Wren Hale & co');
+  await page.selectOption('form.ms-form [name=f2]', 'Guild');
+  await page.check('form.ms-form [name=f3]');
+  await page.fill('form.ms-form [name=f4]', 'Line one\nline two');
+  await page.click('form.ms-form .ms-form-send');
+  check(JSON.stringify(await ev(() => sent.slice(-1))) === JSON.stringify(['PUEBLOFORM ?id=7f3a&f1=Wren%20Hale%20%26%20co&f2=Guild&f3=1&f4=Line%20one%0Aline%20two']),
+    'form sends PUEBLOFORM line', JSON.stringify(await ev(() => sent.slice(-1))));
+  const formSent = await ev(() => sent.length);
+  await page.fill('form.ms-form [name=f1]', '');
+  await page.click('form.ms-form .ms-form-send');
+  check((await ev(() => sent.length)) === formSent, 'a required field left empty sends nothing');
+
   await add('clear');
   check(await ev(() => document.getElementById('out').children.length === 1 && document.getElementById('out').textContent.includes('fresh')), 'clear removes earlier lines');
 

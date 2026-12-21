@@ -104,6 +104,12 @@ public sealed record LayoutContext
 	/// </summary>
 	public bool Links { get; init; }
 
+	/// <summary>
+	/// Whether the reader's client draws a form and sends it back itself, as Pueblo does, so a <see cref="Fillable"/>
+	/// block shows them its form.
+	/// </summary>
+	public bool Forms { get; init; }
+
 	/// <summary>The look a block takes where it sets none of its own.</summary>
 	public LayoutTheme Theme { get; init; } = LayoutTheme.Default;
 

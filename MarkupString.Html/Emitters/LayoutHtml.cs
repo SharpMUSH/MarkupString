@@ -68,10 +68,18 @@ internal static class LayoutHtml
 		Of<Card>(Card),
 		Of<Stat>(Stat),
 		Of<Steps>(Steps),
+		Of<Gallery>(Gallery),
 		Of<Timeline>(Timeline),
 		Of<Crumbs>(Crumbs),
 		Of<Pager>(Pager),
 		Of<Tabs>(Tabs),
+		// A page fills in every form.
+		Of<Fillable>((fillable, html) =>
+		{
+			var buffer = new System.Buffers.ArrayBufferWriter<char>();
+			FormHtml.Write(fillable.Form, buffer, pueblo: false);
+			html.Write(new string(buffer.WrittenSpan));
+		}),
 		// A page follows every link.
 		Of<Linked>((linked, html) => html.Block(linked.Content)),
 		Of<Pictured>((pictured, html) =>
@@ -95,8 +103,13 @@ internal static class LayoutHtml
 	{
 		var (open, close) = card.Background is { } background ? Layer(background, html) : (string.Empty, string.Empty);
 		var tinted = open.Length > 0 || close.Length > 0;
+		var backdrop = card.Backdrop is { Length: > 0 } source && html.AllowsImage(source) ? source : null;
 		html.Write(open);
-		html.Write(tinted ? "<section class=\"ms-card ms-card-tinted\"><div class=\"ms-card-inner\">" : "<section class=\"ms-card\"><div class=\"ms-card-inner\">");
+		html.Write(tinted ? "<section class=\"ms-card ms-card-tinted" : "<section class=\"ms-card");
+		if (backdrop is not null) html.Write(" ms-backdropped");
+		html.Write("\">");
+		Backdrop(backdrop, html);
+		html.Write("<div class=\"ms-card-inner\">");
 		if (card.Title is { } title && title.ToPlainText().Trim().Length > 0)
 		{
 			html.Write("<div class=\"ms-card-title\">");
@@ -114,6 +127,63 @@ internal static class LayoutHtml
 		}
 		html.Write("</div></section>");
 		html.Write(close);
+	}
+
+	/// <summary>
+	/// The picture behind a card or a box: decoration, so it has no description and a screen reader skips it. The
+	/// stylesheet covers the block with it and lays a veil over it, under the text.
+	/// </summary>
+	private static void Backdrop(string? source, HtmlLayoutWriter html)
+	{
+		if (source is null) return;
+		html.Write("<img class=\"ms-backdrop\" src=\"");
+		html.Attribute(source);
+		html.Write("\" alt=\"\" aria-hidden=\"true\">");
+	}
+
+	/// <summary>
+	/// A gallery as a grid of equal tiles, each picture a link to itself at full size and its caption under it. A picture
+	/// the page may not load is its description.
+	/// </summary>
+	private static void Gallery(Gallery gallery, HtmlLayoutWriter html)
+	{
+		html.Write("<div class=\"ms-gallery\" style=\"--ms-tile:");
+		html.Write(Number(Math.Max(1, gallery.Tile)));
+		html.Write("ch;column-gap:");
+		html.Write(Number(Math.Max(0, gallery.Gap)));
+		html.Write("ch\">");
+		foreach (var item in gallery.Items.IsDefault ? [] : gallery.Items)
+		{
+			html.Write("<figure class=\"ms-gallery-item\">");
+			var image = item.Image;
+			if (html.AllowsImage(image.Source))
+			{
+				html.Write("<a class=\"ms-gallery-link\" href=\"");
+				html.Attribute(image.Source);
+				html.Write("\" target=\"_blank\" rel=\"noopener noreferrer\"><img class=\"ms-gallery-image\" src=\"");
+				html.Attribute(image.Source);
+				html.Write("\" alt=\"");
+				// The picture is the link's only content, so it names the link: its description, else the caption, else its address.
+				html.Attribute(image.Description?.Trim() is { Length: > 0 } description ? description
+					: item.Caption.ToPlainText().Trim() is { Length: > 0 } caption ? caption
+					: image.Source);
+				html.Write("\" loading=\"lazy\"></a>");
+			}
+			else
+			{
+				html.Write("<div class=\"ms-text\">[");
+				html.Encode(image.Description?.Trim() is { Length: > 0 } description ? description : image.Source);
+				html.Write("]</div>");
+			}
+			if (item.Caption.ToPlainText().Trim().Length > 0)
+			{
+				html.Write("<figcaption class=\"ms-gallery-caption\">");
+				html.Text(item.Caption);
+				html.Write("</figcaption>");
+			}
+			html.Write("</figure>");
+		}
+		html.Write("</div>");
 	}
 
 	/// <summary><paramref name="markup"/>'s own opening and closing in HTML, taken from how it renders round a stand-in character.</summary>
@@ -286,7 +356,11 @@ internal static class LayoutHtml
 			SideBar(border.Left, html);
 			html.Write("</span>");
 		}
-		FrameBox(frame, border, html);
+		// A background is the layer's own opening and closing round the box, as round a card.
+		var (open, close) = frame.Background is { } background ? Layer(background, html) : (string.Empty, string.Empty);
+		html.Write(open);
+		FrameBox(frame, border, html, tinted: open.Length > 0 || close.Length > 0);
+		html.Write(close);
 		if (side) html.Write("</div>");
 	}
 
@@ -306,16 +380,19 @@ internal static class LayoutHtml
 		html.Write(at < 0 ? bar : rendered[..at] + bar + rendered[(at + glyph.Length)..]);
 	}
 
-	private static void FrameBox(Frame frame, BorderStyle border, HtmlLayoutWriter html)
+	private static void FrameBox(Frame frame, BorderStyle border, HtmlLayoutWriter html, bool tinted = false)
 	{
 		var children = Pictured.Sections(frame.Body is Stack { Children.IsDefault: false } body ? body.Children : [frame.Body], PictureReader(html), html.Width).ToList();
 		var sectioned = Sectioned(border, children, html);
 		html.Write("<fieldset class=\"ms-box ms-border-");
 		html.Write(Css(border.Name));
 		if (sectioned) html.Write(" ms-sectioned");
+		if (tinted) html.Write(" ms-box-tinted");
 		// A box round nothing but a picture fits it: no padding, and no wider than the picture.
 		if (frame.Body is Figure { Float: FigureFloat.None, Beside: null } figure && html.AllowsImage(figure.Image.Source))
 			html.Write(" ms-box-picture");
+		var backdrop = frame.Backdrop is { Length: > 0 } source && html.AllowsImage(source) ? source : null;
+		if (backdrop is not null) html.Write(" ms-backdropped");
 		html.Write("\"");
 		if (frame.Padding != 1)
 		{
@@ -362,6 +439,8 @@ internal static class LayoutHtml
 			EdgeTitles(bottom, html);
 			html.Write("</div>");
 		}
+		// After the legend, which a box's first child must be; the stylesheet lays it behind everything else.
+		Backdrop(backdrop, html);
 		html.Write("</fieldset>");
 	}
 

@@ -77,9 +77,13 @@ internal static class LayoutJson
 				w.Int("p", b.Padding, 1);
 				WriteTitles(w, "tt", b.Titles);
 				WriteTitles(w, "bt", b.BottomTitles);
+				w.String("bk", b.Backdrop);
+				if (b.Background is { } background) w.Markup("bg", background);
 			},
 			r => new Frame(r.Block("b") ?? new Stack([]))
 			{
+				Backdrop = r.String("bk"),
+				Background = r.Markup("bg"),
 				Border = r.Border("bs"),
 				Title = r.Text("ti"),
 				TitleAlignment = r.Enum("ta", Alignment.Center),
@@ -298,6 +302,14 @@ internal static class LayoutJson
 				w.Block("o", b.Otherwise);
 			},
 			r => new Linked(r.Block("c") ?? new Stack([])) { Otherwise = r.Block("o") }),
+		BlockCodec.Create<Fillable>("fillable",
+			(b, w) =>
+			{
+				w.Text("f", MarkupText.Point(b.Form));
+				w.Block("o", b.Otherwise);
+			},
+			r => new Fillable(r.Text("f")?.Runs.SelectMany(run => run.Markups).OfType<FormMarkup>().FirstOrDefault()
+				?? new FormMarkup(string.Empty, string.Empty, [])) { Otherwise = r.Block("o") }),
 		BlockCodec.Create<Disclosure>("disclosure",
 			(b, w) =>
 			{
@@ -315,8 +327,16 @@ internal static class LayoutJson
 				w.Block("f", b.Footer);
 				w.Border("bs", b.Border);
 				if (b.Background is { } background) w.Markup("bg", background);
+				w.String("bk", b.Backdrop);
 			},
-			r => new Card(r.Block("b") ?? new Stack([])) { Title = r.Text("ti"), Footer = r.Block("f"), Border = r.Border("bs"), Background = r.Markup("bg") }),
+			r => new Card(r.Block("b") ?? new Stack([]))
+			{
+				Title = r.Text("ti"),
+				Footer = r.Block("f"),
+				Border = r.Border("bs"),
+				Background = r.Markup("bg"),
+				Backdrop = r.String("bk"),
+			}),
 		BlockCodec.Create<Stat>("stat",
 			(b, w) =>
 			{
@@ -333,6 +353,27 @@ internal static class LayoutJson
 				w.Bool("v", b.Vertical);
 			},
 			r => new Steps(r.Texts("it"), r.Int("c", 0, 0, 100000)) { Vertical = r.Bool("v") }),
+		BlockCodec.Create<Gallery>("gallery",
+			(b, w) =>
+			{
+				w.Array("it", b.Items.IsDefault ? [] : b.Items, (item, iw) =>
+				{
+					iw.String("s", item.Image.Source);
+					iw.String("d", item.Image.Description);
+					if (item.Image.Width is { } width) iw.Int("w", width);
+					if (item.Image.Height is { } height) iw.Int("h", height);
+					if (item.Caption.Length > 0) iw.Text("c", item.Caption);
+				});
+				w.Int("tl", b.Tile, 20);
+				w.Int("g", b.Gap, 2);
+			},
+			r => new Gallery(r.Array("it", ir => new GalleryItem(
+				new ImageMarkup(ir.String("s") ?? string.Empty, ir.String("d"), ir.Int("w"), ir.Int("h")),
+				ir.Text("c") ?? MarkupText.Empty)))
+			{
+				Tile = r.Int("tl", 20, 1, 4096),
+				Gap = r.Int("g", 2, 0, 64),
+			}),
 		BlockCodec.Create<Timeline>("timeline",
 			(b, w) =>
 			{

@@ -78,6 +78,12 @@ public class MarkupWebTests
 			["vars"] = Html(MarkupText.Concat([MarkupText.Variable(MarkupText.Plain("50"), "maxhp"), MarkupText.Variable(MarkupText.Plain("25"), "hp")])),
 			["pane"] = Html(MarkupText.Pane(MarkupText.Plain("chat line"), "chat", "Chat")),
 			["relocate"] = Html(Point(new RelocateMarkup("h", 23))),
+			["form"] = Html(BlockLayout.Build(new Fillable(new FormMarkup("7f3a", "Apply", [
+				new FormField(FormFieldKind.Text, "Name") { Required = true },
+				new FormField(FormFieldKind.Choice, "Faction") { Choices = ["Crown", "Guild"] },
+				new FormField(FormFieldKind.Check, "Agree"),
+				new FormField(FormFieldKind.Long, "Story")]))
+			{ Otherwise = new TextBlock(MarkupText.Plain("Type @form 7f3a to fill it in.")) }, 40)),
 			["rules"] = Html(BlockLayout.Build(new Stack([
 				new Rule(MarkupText.Plain("Single")) { Border = BorderStyle.Single },
 				new Rule(MarkupText.Plain("Heavy")) { Border = BorderStyle.Heavy },
