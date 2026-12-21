@@ -24,6 +24,11 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- A table that fills its width keeps, in HTML, the width each column that does not grow needs for its text, so a name or
+  subject that fits on one line in a terminal no longer wraps on the page. A column's share used to leave out its cell
+  padding and came out two cells short. The growing columns take the rest, and a page narrower than the layout squeezes
+  them first.
+
 - A screen reader hears a bulleted list as its items alone, one to a line, without a bullet, dash or star read out before
   each. A numbered list keeps its numbers.
 
