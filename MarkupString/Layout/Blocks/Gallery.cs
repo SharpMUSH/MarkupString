@@ -40,30 +40,46 @@ public sealed record Gallery(ImmutableArray<GalleryItem> Items) : Block
 		ArgumentNullException.ThrowIfNull(lines);
 		var tile = Math.Clamp(Tile, 1, Math.Max(1, width));
 		var gap = Math.Max(0, Gap);
-		var across = context.Pictures is null ? 1 : Math.Max(1, (width + gap) / (tile + gap));
-		if (across == 1)
+		if (context.Pictures is null)
 		{
-			foreach (var item in All) context.Draw(Piece(item), width, lines);
+			OneAfterAnother(context, width, lines);
 			return;
 		}
 
+		// Tiles only when every picture is drawn: a reader that turns one down gets each item one after another,
+		// at the full width, as a reader without pictures does.
+		var missed = false;
+		var probe = context with { Unpictured = () => missed = true };
+		var tiles = All.Select(item => probe.Lines(Piece(item), tile)).ToArray();
+		if (missed)
+		{
+			OneAfterAnother(context, width, lines);
+			return;
+		}
+
+		var across = Math.Max(1, (width + gap) / (tile + gap));
 		var space = BlockText.Blank(gap);
 		var blank = BlockText.Blank(tile);
-		foreach (var row in All.Chunk(across))
+		foreach (var row in tiles.Chunk(across))
 		{
-			var tiles = row.Select(item => context.Lines(Piece(item), tile)).ToArray();
-			var height = tiles.Max(lines => lines.Count);
+			var height = row.Max(lines => lines.Count);
 			for (var at = 0; at < height; at++)
 			{
-				var cells = new List<MarkupText>(tiles.Length * 2);
-				for (var column = 0; column < tiles.Length; column++)
+				var cells = new List<MarkupText>(row.Length * 2);
+				for (var column = 0; column < row.Length; column++)
 				{
 					if (column > 0) cells.Add(space);
-					cells.Add(at < tiles[column].Count ? BlockText.Fit(tiles[column][at], tile) : blank);
+					cells.Add(at < row[column].Count ? BlockText.Fit(row[column][at], tile) : blank);
 				}
 				lines.Add(MarkupText.Concat(cells));
 			}
 		}
+	}
+
+	/// <summary>Each item, its picture or description and its caption, under the one before, at the full width.</summary>
+	private void OneAfterAnother(LayoutContext context, int width, IList<MarkupText> lines)
+	{
+		foreach (var item in All) context.Draw(Piece(item), width, lines);
 	}
 
 	/// <inheritdoc/>

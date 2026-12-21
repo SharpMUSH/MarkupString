@@ -163,7 +163,10 @@ internal static class LayoutHtml
 				html.Write("\" target=\"_blank\" rel=\"noopener noreferrer\"><img class=\"ms-gallery-image\" src=\"");
 				html.Attribute(image.Source);
 				html.Write("\" alt=\"");
-				html.Attribute(image.Description ?? string.Empty);
+				// The picture is the link's only content, so it names the link: its description, else the caption, else its address.
+				html.Attribute(image.Description is { Length: > 0 } description ? description
+					: item.Caption.ToPlainText().Trim() is { Length: > 0 } caption ? caption
+					: image.Source);
 				html.Write("\" loading=\"lazy\"></a>");
 			}
 			else

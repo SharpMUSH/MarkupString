@@ -133,6 +133,21 @@ public class GalleryAndBackdropTests
 	}
 
 	[Test]
+	public async Task Gallery_KeepsItsTileWidthWhenOneTileFillsARow()
+	{
+		var lines = BlockLayout.Lines(Portraits, 15, Drawn);
+
+		// One tile of 10 fits in 15: each picture and caption keeps the tile's width, one under the other.
+		await Assert.That(lines.Max(line => line.DisplayWidth)).IsEqualTo(10);
+		await Assert.That(lines[2].ToPlainText().TrimEnd()).IsEqualTo("Wren");
+	}
+
+	[Test]
+	public async Task Gallery_IsEachItemInTurnWhereTheReaderTurnsAPictureDown()
+		=> await Assert.That(Lines(Portraits, 30, new LayoutContext { Pictures = (_, _) => null }))
+			.IsEquivalentTo(new[] { "[Wren at the lamp]", "Wren", "[Tam on the pier]", "Tam", "[Ivo with a camera]" }, CollectionOrdering.Matching);
+
+	[Test]
 	public async Task Gallery_ReadsAloudAsCaptionsAndDescriptions()
 		=> await Assert.That(Lines(Portraits, 30, new LayoutContext { Linear = true }))
 			.IsEquivalentTo(new[] { "Wren", "Image: Wren at the lamp", "Tam", "Image: Tam on the pier", "Image: Ivo with a camera" }, CollectionOrdering.Matching);
@@ -146,6 +161,11 @@ public class GalleryAndBackdropTests
 		await Assert.That(html).Contains("<figure class=\"ms-gallery-item\"><a class=\"ms-gallery-link\" href=\"https://example.test/img/wren.png\" target=\"_blank\" rel=\"noopener noreferrer\"><img class=\"ms-gallery-image\" src=\"https://example.test/img/wren.png\" alt=\"Wren at the lamp\" loading=\"lazy\"></a><figcaption class=\"ms-gallery-caption\">");
 		await Assert.That(html.Split("<figcaption").Length - 1).IsEqualTo(2);
 	}
+
+	[Test]
+	public async Task Gallery_NamesALinkByItsCaptionWhenThePictureHasNoDescription()
+		=> await Assert.That(Html(new Gallery([new GalleryItem(new ImageMarkup("https://example.test/img/gull.png"), P("Gull"))])))
+			.Contains("<img class=\"ms-gallery-image\" src=\"https://example.test/img/gull.png\" alt=\"Gull\" loading=\"lazy\">");
 
 	[Test]
 	public async Task Gallery_ShowsTheDescriptionOfAPictureThePageMayNotLoad()
