@@ -145,6 +145,7 @@
 .ms-form-label { font-weight: 600; }
 .ms-form-hint { font-size: 0.9em; opacity: 0.75; }
 .ms-form-check { flex-wrap: wrap; }
+.ms-form-check .ms-form-label { flex: 1 1 0; min-width: 0; }
 .ms-form-check .ms-form-hint { flex-basis: 100%; }
 .ms-form-beside .ms-form-field:not(.ms-form-check) { grid-template-columns: minmax(8ch, max-content) 1fr; align-items: baseline; column-gap: 1.5ch; }
 .ms-form-beside .ms-form-field:not(.ms-form-check) .ms-form-hint { grid-column: 2; }
