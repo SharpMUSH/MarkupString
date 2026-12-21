@@ -169,6 +169,14 @@ internal sealed class MarkdownLayoutWriter(MarkupRegistry registry, int width, b
 			case Card card:
 				Block(card.Boxed, chunks);
 				break;
+			// Each picture with its caption under it.
+			case Gallery gallery:
+				foreach (var item in gallery.Items.IsDefault ? [] : gallery.Items)
+				{
+					Figure(new Figure(item.Image, MarkupText.Empty), chunks);
+					if (item.Caption.Length > 0) Block(new TextBlock(item.Caption), chunks);
+				}
+				break;
 			// Markdown has no tabs of its own: what a client that cannot switch them sees.
 			case Tabs tabs:
 				Block(tabs.Closed, chunks);

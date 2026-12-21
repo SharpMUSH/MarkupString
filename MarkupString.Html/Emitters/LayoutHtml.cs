@@ -68,6 +68,7 @@ internal static class LayoutHtml
 		Of<Card>(Card),
 		Of<Stat>(Stat),
 		Of<Steps>(Steps),
+		Of<Gallery>(Gallery),
 		Of<Timeline>(Timeline),
 		Of<Crumbs>(Crumbs),
 		Of<Pager>(Pager),
@@ -95,8 +96,13 @@ internal static class LayoutHtml
 	{
 		var (open, close) = card.Background is { } background ? Layer(background, html) : (string.Empty, string.Empty);
 		var tinted = open.Length > 0 || close.Length > 0;
+		var backdrop = card.Backdrop is { Length: > 0 } source && html.AllowsImage(source) ? source : null;
 		html.Write(open);
-		html.Write(tinted ? "<section class=\"ms-card ms-card-tinted\"><div class=\"ms-card-inner\">" : "<section class=\"ms-card\"><div class=\"ms-card-inner\">");
+		html.Write(tinted ? "<section class=\"ms-card ms-card-tinted" : "<section class=\"ms-card");
+		if (backdrop is not null) html.Write(" ms-backdropped");
+		html.Write("\">");
+		Backdrop(backdrop, html);
+		html.Write("<div class=\"ms-card-inner\">");
 		if (card.Title is { } title && title.ToPlainText().Trim().Length > 0)
 		{
 			html.Write("<div class=\"ms-card-title\">");
@@ -114,6 +120,60 @@ internal static class LayoutHtml
 		}
 		html.Write("</div></section>");
 		html.Write(close);
+	}
+
+	/// <summary>
+	/// The picture behind a card or a box: decoration, so it has no description and a screen reader skips it. The
+	/// stylesheet covers the block with it and lays a veil over it, under the text.
+	/// </summary>
+	private static void Backdrop(string? source, HtmlLayoutWriter html)
+	{
+		if (source is null) return;
+		html.Write("<img class=\"ms-backdrop\" src=\"");
+		html.Attribute(source);
+		html.Write("\" alt=\"\" aria-hidden=\"true\">");
+	}
+
+	/// <summary>
+	/// A gallery as a grid of equal tiles, each picture a link to itself at full size and its caption under it. A picture
+	/// the page may not load is its description.
+	/// </summary>
+	private static void Gallery(Gallery gallery, HtmlLayoutWriter html)
+	{
+		html.Write("<div class=\"ms-gallery\" style=\"--ms-tile:");
+		html.Write(Number(Math.Max(1, gallery.Tile)));
+		html.Write("ch;column-gap:");
+		html.Write(Number(Math.Max(0, gallery.Gap)));
+		html.Write("ch\">");
+		foreach (var item in gallery.Items.IsDefault ? [] : gallery.Items)
+		{
+			html.Write("<figure class=\"ms-gallery-item\">");
+			var image = item.Image;
+			if (html.AllowsImage(image.Source))
+			{
+				html.Write("<a class=\"ms-gallery-link\" href=\"");
+				html.Attribute(image.Source);
+				html.Write("\" target=\"_blank\" rel=\"noopener noreferrer\"><img class=\"ms-gallery-image\" src=\"");
+				html.Attribute(image.Source);
+				html.Write("\" alt=\"");
+				html.Attribute(image.Description ?? string.Empty);
+				html.Write("\" loading=\"lazy\"></a>");
+			}
+			else
+			{
+				html.Write("<div class=\"ms-text\">[");
+				html.Encode(image.Description is { Length: > 0 } description ? description : image.Source);
+				html.Write("]</div>");
+			}
+			if (item.Caption.ToPlainText().Trim().Length > 0)
+			{
+				html.Write("<figcaption class=\"ms-gallery-caption\">");
+				html.Text(item.Caption);
+				html.Write("</figcaption>");
+			}
+			html.Write("</figure>");
+		}
+		html.Write("</div>");
 	}
 
 	/// <summary><paramref name="markup"/>'s own opening and closing in HTML, taken from how it renders round a stand-in character.</summary>
@@ -316,6 +376,8 @@ internal static class LayoutHtml
 		// A box round nothing but a picture fits it: no padding, and no wider than the picture.
 		if (frame.Body is Figure { Float: FigureFloat.None, Beside: null } figure && html.AllowsImage(figure.Image.Source))
 			html.Write(" ms-box-picture");
+		var backdrop = frame.Backdrop is { Length: > 0 } source && html.AllowsImage(source) ? source : null;
+		if (backdrop is not null) html.Write(" ms-backdropped");
 		html.Write("\"");
 		if (frame.Padding != 1)
 		{
@@ -362,6 +424,8 @@ internal static class LayoutHtml
 			EdgeTitles(bottom, html);
 			html.Write("</div>");
 		}
+		// After the legend, which a box's first child must be; the stylesheet lays it behind everything else.
+		Backdrop(backdrop, html);
 		html.Write("</fieldset>");
 	}
 

@@ -346,10 +346,11 @@ a flex row with the line drawn between them.
 
 | Block | Terminal | HTML | Markdown |
 |---|---|---|---|
-| `Frame` (`.Bordered(title, border)`) | the frame, its titles set into the top and bottom edges | `<fieldset>` and `<legend>` | its titles in bold, then what it holds, then its bottom titles |
+| `Frame` (`.Bordered(title, border)`, `Backdrop`) | the frame, its titles set into the top and bottom edges | `<fieldset>` and `<legend>`, with the `Backdrop` picture behind it under a veil | its titles in bold, then what it holds, then its bottom titles |
 | `Rule` | a line of the border's top edge with its titles in it; inside a frame, a divider meeting the sides | a line drawn in CSS | `---`, or its titles in bold |
 | `Flex` | items side by side at widths shared from their `Sized` bases, stacked when one would fall under its `Min` | a wrapping flex row | the items one after the other |
 | `Figure` | the text art, with `Beside` flowing round it; MXP and Pueblo write the picture on its first row and keep its cells blank | an `<img>` floated beside it | `![description](address)`, then `Beside` |
+| `Gallery` (`Tile`, `Gap`) | as many tiles of `Tile` cells on a row as fit when the client draws pictures, each picture with its caption under it; otherwise each picture (MXP and Pueblo) or its description, caption under it, one after another; a screen reader hears each caption and description | a grid of equal tiles, each picture a link to itself | each picture, then its caption |
 | `Fields` | labels in one column, values lined up in the next, a long value wrapping under itself | a `<dl>` laid out as a two-column grid | a list of `**Label:** value` |
 | `Tree` | items under their parents, joined by guide lines | nested `<ul>` with the guides drawn in CSS | a nested list |
 | `Gauge` | a bar filled to its share of the width, with its figures | a `<meter>` | its figures, as a screen reader hears them |

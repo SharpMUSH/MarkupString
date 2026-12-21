@@ -1133,3 +1133,42 @@ static MarkupString.Layout.Linked.operator ==(MarkupString.Layout.Linked? left, 
 MarkupString.Layout.Linked.Shown(MarkupString.Layout.LayoutContext! context) -> MarkupString.Layout.Block?
 MarkupString.Layout.LayoutContext.Links.get -> bool
 MarkupString.Layout.LayoutContext.Links.init -> void
+MarkupString.Layout.Card.Backdrop.get -> string?
+MarkupString.Layout.Card.Backdrop.init -> void
+MarkupString.Layout.Frame.Backdrop.get -> string?
+MarkupString.Layout.Frame.Backdrop.init -> void
+MarkupString.Layout.Gallery
+MarkupString.Layout.Gallery.Deconstruct(out System.Collections.Immutable.ImmutableArray<MarkupString.Layout.GalleryItem!> Items) -> void
+MarkupString.Layout.Gallery.Equals(MarkupString.Layout.Gallery? other) -> bool
+MarkupString.Layout.Gallery.Gallery(System.Collections.Immutable.ImmutableArray<MarkupString.Layout.GalleryItem!> Items) -> void
+MarkupString.Layout.Gallery.Gap.get -> int
+MarkupString.Layout.Gallery.Gap.init -> void
+MarkupString.Layout.Gallery.Items.get -> System.Collections.Immutable.ImmutableArray<MarkupString.Layout.GalleryItem!>
+MarkupString.Layout.Gallery.Items.init -> void
+MarkupString.Layout.Gallery.Tile.get -> int
+MarkupString.Layout.Gallery.Tile.init -> void
+MarkupString.Layout.GalleryItem
+MarkupString.Layout.GalleryItem.<Clone>$() -> MarkupString.Layout.GalleryItem!
+MarkupString.Layout.GalleryItem.Caption.get -> MarkupString.MarkupText!
+MarkupString.Layout.GalleryItem.Caption.init -> void
+MarkupString.Layout.GalleryItem.Deconstruct(out MarkupString.ImageMarkup! Image, out MarkupString.MarkupText! Caption) -> void
+MarkupString.Layout.GalleryItem.Equals(MarkupString.Layout.GalleryItem? other) -> bool
+MarkupString.Layout.GalleryItem.GalleryItem(MarkupString.ImageMarkup! Image, MarkupString.MarkupText! Caption) -> void
+MarkupString.Layout.GalleryItem.Image.get -> MarkupString.ImageMarkup!
+MarkupString.Layout.GalleryItem.Image.init -> void
+override MarkupString.Layout.Gallery.<Clone>$() -> MarkupString.Layout.Gallery!
+override MarkupString.Layout.Gallery.Draw(MarkupString.Layout.LayoutContext! context, int width, System.Collections.Generic.IList<MarkupString.MarkupText!>! lines) -> void
+override MarkupString.Layout.Gallery.DrawLinear(MarkupString.Layout.LayoutContext! context, int width, System.Collections.Generic.IList<MarkupString.MarkupText!>! lines) -> void
+override MarkupString.Layout.Gallery.Equals(object? obj) -> bool
+override MarkupString.Layout.Gallery.GetHashCode() -> int
+override MarkupString.Layout.Gallery.MapText(System.Func<MarkupString.MarkupText!, MarkupString.MarkupText!>! map) -> MarkupString.Layout.Block!
+override MarkupString.Layout.Gallery.Measure(MarkupString.Layout.LayoutContext! context, int width) -> MarkupString.Layout.BlockMeasure
+override MarkupString.Layout.Gallery.ToString() -> string!
+override MarkupString.Layout.GalleryItem.Equals(object? obj) -> bool
+override MarkupString.Layout.GalleryItem.GetHashCode() -> int
+override MarkupString.Layout.GalleryItem.ToString() -> string!
+override sealed MarkupString.Layout.Gallery.Equals(MarkupString.Layout.Block? other) -> bool
+static MarkupString.Layout.Gallery.operator !=(MarkupString.Layout.Gallery? left, MarkupString.Layout.Gallery? right) -> bool
+static MarkupString.Layout.Gallery.operator ==(MarkupString.Layout.Gallery? left, MarkupString.Layout.Gallery? right) -> bool
+static MarkupString.Layout.GalleryItem.operator !=(MarkupString.Layout.GalleryItem? left, MarkupString.Layout.GalleryItem? right) -> bool
+static MarkupString.Layout.GalleryItem.operator ==(MarkupString.Layout.GalleryItem? left, MarkupString.Layout.GalleryItem? right) -> bool

@@ -23,6 +23,13 @@ public sealed record Card(Block Body) : Block
 	/// </summary>
 	public IMarkup? Background { get; init; }
 
+	/// <summary>
+	/// The address of a picture a page lays behind the whole card, under a veil that keeps the text readable. Only a page
+	/// draws it, and only when it may load the picture: it is decoration, with no description, so every other reader gets
+	/// the card without it. None when null.
+	/// </summary>
+	public string? Backdrop { get; init; }
+
 	/// <summary>The box every reader but a page is drawn: a frame, the footer under a divider in it.</summary>
 	public Frame Boxed => new(Footer is null ? Body : new Stack([Body, new Rule(), Footer])) { Title = Title, Border = Border };
 

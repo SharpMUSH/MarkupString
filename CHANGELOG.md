@@ -22,6 +22,14 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   show as words that do nothing. In a frame it is a section, as `Pictured` is; HTML always shows its content and
   Markdown its `Otherwise`.
 
+- `Card.Backdrop` and `Frame.Backdrop`, the address of a picture a page lays behind a card or a box under a veil
+  (`--ms-backdrop-veil` at `--ms-backdrop-scrim`) that keeps its text readable. It is decoration: only a page that may
+  load the picture draws it, and every other reader, a screen reader included, gets the card or box as before.
+
+- `Gallery`, pictures with a caption under each (`GalleryItem`). A page draws a grid of equal tiles, each picture a link
+  to itself; a terminal that draws pictures puts as many tiles of `Tile` cells on a row as fit; every other reader gets
+  each picture, or its description, with its caption under it; a screen reader hears each caption and description.
+
 ### Fixed
 
 - A screen reader hears a bulleted list as its items alone, one to a line, without a bullet, dash or star read out before

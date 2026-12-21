@@ -11,6 +11,8 @@ namespace MarkupString.Html;
 /// second row of a striped table or list (a faint grey when unset). A page
 /// sets these to theme every layout on it; a layout's own theme sets them on its block, and a game's
 /// default theme sets the <c>-default</c> form of each, under what the page sets.
+/// A card's or box's backdrop picture lies under a veil of <c>--ms-backdrop-veil</c> (the page's background colour,
+/// <c>Canvas</c>, unless set) at <c>--ms-backdrop-scrim</c> strength (<c>72%</c> unless set), so its text stays readable.
 /// A box's padding is <c>--ms-pad</c>, <c>1ch</c> unless the box sets its own; a divider in the box reaches
 /// across that padding to the box's sides.
 /// Everything is sized in <c>ch</c>, the width of a cell in the terminal font the layout was laid out
@@ -137,6 +139,15 @@ public static class LayoutCss
 		":has(> .ms-card-tinted) { display: block; }\n" +
 		".ms-card-tinted { background: color-mix(in srgb, currentColor 14%, transparent); border-color: color-mix(in srgb, currentColor 45%, transparent); }\n" +
 		".ms-card-tinted > .ms-card-inner { color: var(--ms-card-text, var(--ms-text, CanvasText)); }\n" +
+		".ms-backdropped { position: relative; isolation: isolate; }\n" +
+		".ms-backdrop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; pointer-events: none; }\n" +
+		".ms-backdropped::before { content: \"\"; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: color-mix(in srgb, var(--ms-backdrop-veil, Canvas) var(--ms-backdrop-scrim, 72%), transparent); }\n" +
+		".ms-card-tinted.ms-backdropped::before { background: color-mix(in srgb, color-mix(in srgb, currentColor 22%, var(--ms-backdrop-veil, Canvas)) var(--ms-backdrop-scrim, 72%), transparent); }\n" +
+		".ms-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(var(--ms-tile, 20ch), 100%), 1fr)); row-gap: 1em; }\n" +
+		".ms-gallery-item { margin: 0; min-width: 0; display: flex; flex-direction: column; gap: 0.25em; }\n" +
+		".ms-gallery-link { display: block; }\n" +
+		".ms-gallery-image { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 0.4em; }\n" +
+		".ms-gallery-caption { text-align: center; white-space: pre-wrap; overflow-wrap: anywhere; }\n" +
 		".ms-stat { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0.5em 1ch; }\n" +
 		".ms-stat-value { font-size: 1.75em; font-weight: 700; line-height: 1.2; }\n" +
 		".ms-stat-label { opacity: 0.8; }\n" +

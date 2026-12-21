@@ -86,6 +86,12 @@ public sealed record Frame(Block Body) : Block
 	/// <summary>Spaces between each side and the body.</summary>
 	public int Padding { get; init; } = 1;
 
+	/// <summary>
+	/// The address of a picture a page lays behind the box, as a <see cref="Card.Backdrop"/>. Every reader but a page
+	/// gets the box without it. None when null.
+	/// </summary>
+	public string? Backdrop { get; init; }
+
 	private Block[] Parts => Body is Stack { Children.IsDefault: false } stack ? [.. stack.Children] : [Body];
 
 	/// <inheritdoc/>
