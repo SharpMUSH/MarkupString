@@ -132,6 +132,47 @@ public sealed record Bounded(Block Content, int Width) : Block
 	}
 }
 
+/// <summary>
+/// Names <paramref name="Content"/> for a page's stylesheet: a page gives the element it draws the content as each of
+/// <see cref="Classes"/> as a class <c>ms-c-&lt;name&gt;</c> and <see cref="Id"/> as the id <c>ms-id-&lt;name&gt;</c>, so a game
+/// or a theme can style that one block. The prefixes keep game text from taking the page's own names. Every other
+/// reader gets the content as it is.
+/// </summary>
+/// <param name="Content">What is named.</param>
+public sealed record Styled(Block Content) : Block
+{
+	/// <summary>The class names, each a letter then letters, digits, <c>-</c> or <c>_</c>, at most 64 long.</summary>
+	public System.Collections.Immutable.ImmutableArray<string> Classes { get; init; } = [];
+
+	/// <summary>The id, under the same rule; none when null.</summary>
+	public string? Id { get; init; }
+
+	/// <summary>Whether <paramref name="name"/> may be a class or an id: a letter then letters, digits, <c>-</c> or <c>_</c>, at most 64 long.</summary>
+	public static bool IsName(string? name)
+	{
+		if (string.IsNullOrEmpty(name) || name.Length > 64 || !char.IsAsciiLetter(name[0])) return false;
+		foreach (var c in name)
+			if (!(char.IsAsciiLetterOrDigit(c) || c is '-' or '_')) return false;
+		return true;
+	}
+
+	/// <inheritdoc/>
+	public override Block MapText(Func<MarkupText, MarkupText> map) => this with { Content = Content.MapText(map) };
+
+	/// <inheritdoc/>
+	public override void Draw(LayoutContext context, int width, IList<MarkupText> lines) => context.Draw(Content, width, lines);
+
+	/// <inheritdoc/>
+	public override void DrawLinear(LayoutContext context, int width, IList<MarkupText> lines) => context.Draw(Content, width, lines);
+
+	/// <inheritdoc/>
+	public override BlockMeasure Measure(LayoutContext context, int width)
+	{
+		ArgumentNullException.ThrowIfNull(context);
+		return Content.Measure(context, width);
+	}
+}
+
 /// <summary>Builds blocks up: a frame round one, a size in a row, a colour, a look.</summary>
 public static class BlockExtensions
 {

@@ -101,9 +101,11 @@ internal static class LayoutJson
 				w.Enum("a", b.Align);
 				w.Bool("v", b.Vertical);
 				w.Bool("jn", b.Join);
+				w.Bool("wr", b.Wrap);
 			},
 			r => new Flex(r.Blocks("it"))
 			{
+				Wrap = r.Bool("wr"),
 				Gap = r.Int("g", 2, 0, 64),
 				Separator = r.Text("s"),
 				Justify = r.Enum<FlexJustify>("j"),
@@ -172,8 +174,9 @@ internal static class LayoutJson
 			{
 				WriteTreeItems(w, b.Items);
 				w.Guide("gd", b.Guide);
+				w.Enum("ly", b.Layout);
 			},
-			r => new Tree(ReadTreeItems(r)) { Guide = r.Guide("gd") }),
+			r => new Tree(ReadTreeItems(r)) { Guide = r.Guide("gd"), Layout = r.Enum<TreeLayout>("ly") }),
 		BlockCodec.Create<Gauge>("gauge",
 			(b, w) =>
 			{
@@ -236,6 +239,10 @@ internal static class LayoutJson
 				w.Text("s", b.Separator);
 				w.Text("hr", b.HeaderRule);
 				w.Bool("sp", b.Striped);
+				w.Bool("so", b.Sortable);
+				w.Int("sb", b.SortedBy);
+				w.Bool("de", b.Descending);
+				w.Bool("fi", b.Filterable);
 			},
 			r => new Table(
 				r.Array("cols", cr => new TableColumn(cr.Text("h") ?? MarkupText.Empty)
@@ -253,6 +260,10 @@ internal static class LayoutJson
 				Separator = r.Text("s"),
 				HeaderRule = r.Text("hr"),
 				Striped = r.Bool("sp"),
+				Sortable = r.Bool("so"),
+				SortedBy = r.Int("sb", 0, 0, 4096),
+				Descending = r.Bool("de"),
+				Filterable = r.Bool("fi"),
 			}),
 		BlockCodec.Create<Aligned>("aligned",
 			(b, w) =>
@@ -417,6 +428,95 @@ internal static class LayoutJson
 			{
 				Selected = r.Int("s", 0, 0, 100000),
 				Otherwise = r.Block("o"),
+			}),
+		BlockCodec.Create<Chart>("chart",
+			(b, w) =>
+			{
+				w.Enum("k", b.Kind);
+				w.Array("v", b.Values.IsDefault ? [] : b.Values, (value, vw) => vw.Number("n", value));
+				w.Texts("lb", b.Labels.IsDefault ? [] : b.Labels);
+				w.Text("ca", b.Caption);
+				if (b.Max is { } max) w.Number("mx", max);
+				if (b.Min is { } min) w.Number("mn", min);
+			},
+			r => new Chart(r.Enum<ChartKind>("k"), r.Array("v", vr => vr.Number("n") ?? 0))
+			{
+				Labels = r.Texts("lb"),
+				Caption = r.Text("ca"),
+				Max = r.Number("mx"),
+				Min = r.Number("mn"),
+			}),
+		BlockCodec.Create<Graph>("graph",
+			(b, w) =>
+			{
+				w.Array("n", b.Nodes.IsDefault ? [] : b.Nodes, (node, nw) =>
+				{
+					nw.String("i", node.Id);
+					nw.Text("l", node.Label);
+					nw.Enum("s", node.Shape);
+					nw.Bool("h", node.Highlight);
+				});
+				w.Array("e", b.Edges.IsDefault ? [] : b.Edges, (edge, ew) =>
+				{
+					ew.String("f", edge.From);
+					ew.String("t", edge.To);
+					ew.Text("l", edge.Label);
+					ew.Enum("ln", edge.Line);
+				});
+				w.Enum("d", b.Direction);
+				w.Array("st", b.Start.IsDefault ? [] : b.Start, (id, sw) => sw.String("i", id));
+			},
+			r => new Graph(
+				r.Array("n", nr => new GraphNode(nr.String("i") ?? string.Empty, nr.Text("l") ?? MarkupText.Empty)
+				{
+					Shape = nr.Enum<GraphShape>("s"),
+					Highlight = nr.Bool("h"),
+				}),
+				r.Array("e", er => new GraphEdge(er.String("f") ?? string.Empty, er.String("t") ?? string.Empty)
+				{
+					Label = er.Text("l"),
+					Line = er.Enum<GraphLine>("ln"),
+				}))
+			{
+				Direction = r.Enum<GraphDirection>("d"),
+				Start = r.Array("st", sr => sr.String("i") ?? string.Empty),
+			}),
+		BlockCodec.Create<Areas>("areas",
+			(b, w) =>
+			{
+				w.Array("tp", b.Template.IsDefault ? [] : b.Template, (row, rw) => rw.Array("c", row.IsDefault ? [] : row, (name, nw) => nw.String("n", name)));
+				w.Array("rg", b.Regions.IsDefault ? [] : b.Regions, (region, gw) =>
+				{
+					gw.String("n", region.Name);
+					gw.Block("c", region.Content);
+				});
+				w.Int("g", b.Gap, 2);
+			},
+			r => new Areas(
+				r.Array("tp", rr => rr.Array("c", nr => nr.String("n") ?? ".")),
+				r.Array("rg", gr => new AreaItem(gr.String("n") ?? string.Empty, gr.Block("c") ?? new Stack([]))))
+			{
+				Gap = r.Int("g", 2, 0, 64),
+			}),
+		BlockCodec.Create<Video>("video",
+			(b, w) =>
+			{
+				w.String("s", b.Source);
+				w.Text("ca", b.Caption);
+				w.String("po", b.Poster);
+			},
+			r => new Video(r.String("s") ?? string.Empty) { Caption = r.Text("ca"), Poster = r.String("po") }),
+		BlockCodec.Create<Styled>("styled",
+			(b, w) =>
+			{
+				w.Block("c", b.Content);
+				w.Array("cl", (b.Classes.IsDefault ? [] : b.Classes).Where(Styled.IsName), (name, nw) => nw.String("n", name));
+				if (Styled.IsName(b.Id)) w.String("id", b.Id);
+			},
+			r => new Styled(r.Block("c") ?? new Stack([]))
+			{
+				Classes = [.. r.Array("cl", nr => nr.String("n") ?? string.Empty).Where(Styled.IsName)],
+				Id = r.String("id") is { } id && Styled.IsName(id) ? id : null,
 			}),
 		BlockCodec.Create<Themed>("themed",
 			(b, w) =>

@@ -161,6 +161,37 @@ internal static class ElementCodecs
 		new Codec<ElementMarkup>("element",
 			static (w, m) => w.WriteNumber("n", m.Number),
 			static e => new ElementMarkup(Int(e, "n") ?? 0)),
+		new Codec<TimeMarkup>("time",
+			static (w, m) =>
+			{
+				w.WriteNumber("ms", m.Milliseconds);
+				w.WriteString("z", m.Zone);
+				w.WriteString("st", TimeMarkup.StyleName(m.Style));
+				if (m.Pattern is not null) w.WriteString("p", m.Pattern);
+				if (m.Ahead is not null) w.WriteString("ah", m.Ahead);
+				if (m.Past is not null) w.WriteString("pa", m.Past);
+			},
+			static e => new TimeMarkup(
+				e.TryGetProperty("ms", out var ms) && ms.ValueKind == JsonValueKind.Number && ms.TryGetInt64(out var value)
+					? Math.Clamp(value, TimeMarkup.MinMilliseconds, TimeMarkup.MaxMilliseconds)
+					: 0,
+				String(e, "z") ?? "UTC",
+				Enum.TryParse<TimeStyle>(String(e, "st"), ignoreCase: true, out var style) ? style : TimeStyle.Both)
+			{
+				Pattern = String(e, "p"),
+				Ahead = String(e, "ah"),
+				Past = String(e, "pa"),
+			}),
+		new Codec<TipMarkup>("tip",
+			static (w, m) => w.WriteString("n", m.Note),
+			static e => new TipMarkup(String(e, "n") ?? string.Empty)),
+		new Codec<TipNoteMarkup>("tip-note",
+			static (w, m) => w.WriteString("n", m.Note),
+			static e => new TipNoteMarkup(String(e, "n") ?? string.Empty)),
+		new Codec<TipBracketMarkup>("tip-bracket", static (_, _) => { }, static _ => TipBracketMarkup.Instance),
+		new Codec<CopyMarkup>("copy",
+			static (w, m) => w.WriteString("t", m.Text),
+			static e => new CopyMarkup(String(e, "t") ?? string.Empty)),
 		new Codec<StandInMarkup>("standin",
 			static (w, m) => w.WriteString("t", m.Text),
 			static e => new StandInMarkup(String(e, "t") ?? string.Empty)),

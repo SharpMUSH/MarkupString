@@ -38,6 +38,18 @@ public sealed record Table(ImmutableArray<TableColumn> Columns, ImmutableArray<I
 	/// </summary>
 	public bool Striped { get; init; }
 
+	/// <summary>Whether a page lets its reader sort by any column, with a button on each heading. Every other reader gets the rows as given.</summary>
+	public bool Sortable { get; init; }
+
+	/// <summary>The column a page sorts by when it first shows the table, counted from 1; 0 for the rows as given.</summary>
+	public int SortedBy { get; init; }
+
+	/// <summary>Whether that first sort runs from the largest down.</summary>
+	public bool Descending { get; init; }
+
+	/// <summary>Whether a page gives its reader a box that hides the rows without the words typed in it.</summary>
+	public bool Filterable { get; init; }
+
 	private ImmutableArray<ImmutableArray<Block>> AllRows => Rows.IsDefault ? [] : Rows;
 
 	private static readonly Block Blank = new TextBlock(MarkupText.Empty);

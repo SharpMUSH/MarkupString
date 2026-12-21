@@ -5,7 +5,7 @@ using MarkupString.Layout;
 namespace MarkupString.Html;
 
 /// <summary>The HTML of each built-in block.</summary>
-internal static class LayoutHtml
+internal static partial class LayoutHtml
 {
 	private static KeyValuePair<Type, Action<Block, HtmlLayoutWriter>> Of<T>(BlockHtmlRenderer<T> renderer) where T : Block =>
 		new(typeof(T), (block, html) => renderer((T)block, html));
@@ -27,6 +27,11 @@ internal static class LayoutHtml
 		Of<Fields>(Fields),
 		Of<Tree>((tree, html) =>
 		{
+			if (tree.Layout != TreeLayout.Outline)
+			{
+				OrgChart(tree, html);
+				return;
+			}
 			html.Write("<ul class=\"ms-tree ms-guide-");
 			html.Write(Css((tree.Guide ?? html.Context.Theme.Guide ?? TreeGuide.Line).Name));
 			html.Write("\">");
@@ -73,6 +78,11 @@ internal static class LayoutHtml
 		Of<Crumbs>(Crumbs),
 		Of<Pager>(Pager),
 		Of<Tabs>(Tabs),
+		Of<Chart>(Chart),
+		Of<Graph>(Graph),
+		Of<Areas>(Areas),
+		Of<Video>(Video),
+		Of<Styled>(Styled),
 		// A page fills in every form.
 		Of<Fillable>((fillable, html) =>
 		{
@@ -562,6 +572,7 @@ internal static class LayoutHtml
 		html.Write("<div class=\"ms-flex");
 		if (flex.Separator is not null) html.Write(" ms-divided");
 		if (flex.Vertical) html.Write(" ms-vertical");
+		if (flex.Wrap) html.Write(" ms-wrap");
 		if (frame is not null) html.Write(" ms-joined");
 		html.Write("\" style=\"column-gap:");
 		html.Write(Number(spacing));
@@ -914,22 +925,37 @@ internal static class LayoutHtml
 	{
 		var columns = table.Columns.IsDefault ? [] : table.Columns;
 		var fills = columns.Any(column => column.Grow > 0);
-		html.Write("<div class=\"ms-table-wrap\"><table class=\"ms-table");
+		html.Write("<div class=\"ms-table-wrap\">");
+		if (table.Filterable) html.Write("<input type=\"search\" class=\"ms-filter\" placeholder=\"Filter\" aria-label=\"Filter rows\">");
+		html.Write("<table class=\"ms-table");
 		if (table.Striped) html.Write(" ms-striped");
 		if (fills) html.Write(" ms-fill");
+		if (table.Sortable) html.Write(" ms-sortable");
+		if (table.Filterable) html.Write(" ms-filterable");
 		html.Write("\">");
 		if (fills) Proportions(columns, table.ColumnWidths(html.Context, html.Width), html);
 		html.Write("<thead><tr>");
-		foreach (var column in columns)
+		var sorted = table.SortedBy is > 0 and var by && by <= columns.Length ? by - 1 : -1;
+		for (var c = 0; c < columns.Length; c++)
 		{
+			var column = columns[c];
 			html.Write("<th scope=\"col\"");
 			Cell(column, html);
+			if (table.Sortable)
+			{
+				html.Write(" aria-sort=\"");
+				html.Write(c != sorted ? "none" : table.Descending ? "descending" : "ascending");
+				html.Write("\"><button type=\"button\" class=\"ms-sort\">");
+				html.Text(column.Header);
+				html.Write("</button></th>");
+				continue;
+			}
 			html.Write(">");
 			html.Text(column.Header);
 			html.Write("</th>");
 		}
 		html.Write("</tr></thead><tbody>");
-		foreach (var row in table.Rows.IsDefault ? [] : table.Rows)
+		foreach (var row in sorted >= 0 ? SortRows(table, sorted) : table.Rows.IsDefault ? [] : table.Rows)
 		{
 			html.Write("<tr>");
 			for (var c = 0; c < columns.Length; c++)

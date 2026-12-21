@@ -24,6 +24,7 @@ internal sealed class ElementHtmlEmitter(Type markupType, HtmlTagPolicy? policy 
 		typeof(PrefetchMarkup), typeof(ImageMarkup), typeof(PaneMarkup), typeof(VariableMarkup),
 		typeof(GaugeMarkup), typeof(StatusMarkup), typeof(PreformattedMarkup), typeof(CommandMenuMarkup),
 		typeof(HighlightMarkup), typeof(LinkGroupMarkup), typeof(RelocateMarkup), typeof(LoginPromptMarkup),
+		typeof(TimeMarkup), typeof(TipMarkup), typeof(TipNoteMarkup), typeof(TipBracketMarkup), typeof(CopyMarkup),
 	];
 
 	/// <summary>How an element is closed.</summary>
@@ -166,6 +167,48 @@ internal sealed class ElementHtmlEmitter(Type markupType, HtmlTagPolicy? policy 
 					("class", "ms-login"), ("data-field", login.Field == LoginField.Password ? "password" : "user"));
 				return;
 
+			case TimeMarkup time:
+				Write(markup, output, "time", Shape.Wrapping, body, context,
+					("class", "ms-time"), ("datetime", time.IsoInstant()),
+					("data-style", TimeMarkup.StyleName(time.Style)), ("data-zone", time.Zone),
+					("data-format", time.Pattern is { } pattern && TimeMarkup.Forms.TryGetValue(pattern, out var named) ? named : time.Pattern),
+					("data-ahead", time.Ahead), ("data-past", time.Past));
+				return;
+
+			// The text and its explanation share one host, so the card opens from either and stays while the pointer crosses.
+			case TipMarkup tip:
+				Write(markup, output, "span", Shape.Wrapping, body, context,
+					("class", "ms-tip"), ("tabindex", "0"), ("data-hover-host", string.Empty), ("data-tip", tip.Note));
+				return;
+
+			case TipNoteMarkup:
+				Write(markup, output, "span", Shape.Wrapping, body, context,
+					("class", "ms-tip-note"), ("role", "tooltip"), ("popover", "manual"), ("data-hover-card", "below"));
+				return;
+
+			// A page shows the explanation in its card, where brackets would only be in the way.
+			case TipBracketMarkup:
+				if (Held("span", [("class", "ms-tip-bracket")]) is null) output.Write(body);
+				return;
+
+			case CopyMarkup copy:
+				{
+					if (Held("span", [("class", "ms-copy")]) is not { } span || Held("button", CopyButton(copy)) is not { } button)
+					{
+						output.Write(body);
+						return;
+					}
+
+					if (context.StartsRegion(markup)) Open(span, output);
+					output.Write(body);
+					if (!context.EndsRegion(markup)) return;
+
+					// The button comes last, after the whole stretch it copies, so the text copied by hand is the text alone.
+					Open(button, output);
+					output.Write("</button></span>");
+					return;
+				}
+
 			default:
 				output.Write(body);
 				return;
@@ -249,6 +292,21 @@ internal sealed class ElementHtmlEmitter(Type markupType, HtmlTagPolicy? policy 
 
 		output.Write("</");
 		output.Write(tag.TagName);
+		output.Write(">");
+	}
+
+	private static (string Name, string? Value)[] CopyButton(CopyMarkup copy) =>
+		[("type", "button"), ("class", "ms-copy-button"), ("data-copy", copy.Text), ("aria-label", "Copy"), ("title", "Copy")];
+
+	private static void Open(HtmlMarkup tag, IBufferWriter<char> output)
+	{
+		output.Write("<");
+		output.Write(tag.TagName);
+		if (tag.Attributes is { Length: > 0 } rendered)
+		{
+			output.Write(" ");
+			output.Write(rendered);
+		}
 		output.Write(">");
 	}
 

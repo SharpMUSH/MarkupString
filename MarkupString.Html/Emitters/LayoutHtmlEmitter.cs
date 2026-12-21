@@ -18,7 +18,7 @@ public delegate void BlockHtmlRenderer<in T>(T block, HtmlLayoutWriter html) whe
 public sealed class HtmlLayoutWriter
 {
 	private readonly LayoutHtmlEmitter _emitter;
-	private readonly IBufferWriter<char> _output;
+	private IBufferWriter<char> _output;
 
 	internal HtmlLayoutWriter(LayoutHtmlEmitter emitter, MarkupRegistry registry, IBufferWriter<char> output, int width)
 	{
@@ -91,6 +91,23 @@ public sealed class HtmlLayoutWriter
 		{
 			Context = before;
 		}
+	}
+
+	/// <summary>The HTML <paramref name="block"/> writes, written somewhere of its own rather than to the page.</summary>
+	internal string Capture(Block block)
+	{
+		var before = _output;
+		var buffer = new ArrayBufferWriter<char>();
+		_output = buffer;
+		try
+		{
+			Block(block);
+		}
+		finally
+		{
+			_output = before;
+		}
+		return new string(buffer.WrittenSpan);
 	}
 
 	/// <summary>Writes a block as the lines it draws at the layout's width, in a <c>&lt;pre&gt;</c>.</summary>

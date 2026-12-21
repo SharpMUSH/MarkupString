@@ -1255,3 +1255,359 @@ MarkupString.FormMarkup.LabelsBeside.get -> bool
 MarkupString.FormMarkup.LabelsBeside.init -> void
 MarkupString.Layout.Fillable.Accent.get -> MarkupString.IMarkup?
 MarkupString.Layout.Fillable.Accent.init -> void
+MarkupString.CopyMarkup
+MarkupString.CopyMarkup.<Clone>$() -> MarkupString.CopyMarkup!
+MarkupString.CopyMarkup.CopyMarkup(string! Text) -> void
+MarkupString.CopyMarkup.Deconstruct(out string! Text) -> void
+MarkupString.CopyMarkup.Equals(MarkupString.CopyMarkup? other) -> bool
+MarkupString.CopyMarkup.Text.get -> string!
+MarkupString.CopyMarkup.Text.init -> void
+MarkupString.Layout.LayoutContext.Clock.get -> MarkupString.Layout.ReaderClock?
+MarkupString.Layout.LayoutContext.Clock.init -> void
+MarkupString.Layout.ReaderClock
+MarkupString.Layout.ReaderClock.<Clone>$() -> MarkupString.Layout.ReaderClock!
+MarkupString.Layout.ReaderClock.Deconstruct(out System.TimeZoneInfo! Zone, out System.DateTimeOffset Now) -> void
+MarkupString.Layout.ReaderClock.Equals(MarkupString.Layout.ReaderClock? other) -> bool
+MarkupString.Layout.ReaderClock.Now.get -> System.DateTimeOffset
+MarkupString.Layout.ReaderClock.Now.init -> void
+MarkupString.Layout.ReaderClock.ReaderClock(System.TimeZoneInfo! Zone, System.DateTimeOffset Now) -> void
+MarkupString.Layout.ReaderClock.Zone.get -> System.TimeZoneInfo!
+MarkupString.Layout.ReaderClock.Zone.init -> void
+MarkupString.MarkupText.WithTimesIn(System.TimeZoneInfo! zone, System.DateTimeOffset now) -> MarkupString.MarkupText!
+MarkupString.TimeMarkup
+MarkupString.TimeMarkup.<Clone>$() -> MarkupString.TimeMarkup!
+MarkupString.TimeMarkup.Deconstruct(out long Milliseconds, out string! Zone, out MarkupString.TimeStyle Style) -> void
+MarkupString.TimeMarkup.Describe(System.TimeZoneInfo! zone, System.DateTimeOffset now) -> string!
+MarkupString.TimeMarkup.Equals(MarkupString.TimeMarkup? other) -> bool
+MarkupString.TimeMarkup.Instant.get -> System.DateTimeOffset
+MarkupString.TimeMarkup.IsoInstant() -> string!
+MarkupString.TimeMarkup.Milliseconds.get -> long
+MarkupString.TimeMarkup.Milliseconds.init -> void
+MarkupString.TimeMarkup.Style.get -> MarkupString.TimeStyle
+MarkupString.TimeMarkup.Style.init -> void
+MarkupString.TimeMarkup.TimeMarkup(long Milliseconds, string! Zone, MarkupString.TimeStyle Style) -> void
+MarkupString.TimeMarkup.Zone.get -> string!
+MarkupString.TimeMarkup.Zone.init -> void
+MarkupString.TimeStyle
+MarkupString.TimeStyle.Both = 2 -> MarkupString.TimeStyle
+MarkupString.TimeStyle.Countdown = 4 -> MarkupString.TimeStyle
+MarkupString.TimeStyle.Date = 0 -> MarkupString.TimeStyle
+MarkupString.TimeStyle.Relative = 3 -> MarkupString.TimeStyle
+MarkupString.TimeStyle.Time = 1 -> MarkupString.TimeStyle
+MarkupString.TipBracketMarkup
+MarkupString.TipBracketMarkup.<Clone>$() -> MarkupString.TipBracketMarkup!
+MarkupString.TipBracketMarkup.Equals(MarkupString.TipBracketMarkup? other) -> bool
+MarkupString.TipMarkup
+MarkupString.TipMarkup.<Clone>$() -> MarkupString.TipMarkup!
+MarkupString.TipMarkup.Deconstruct(out string! Note) -> void
+MarkupString.TipMarkup.Equals(MarkupString.TipMarkup? other) -> bool
+MarkupString.TipMarkup.Note.get -> string!
+MarkupString.TipMarkup.Note.init -> void
+MarkupString.TipMarkup.TipMarkup(string! Note) -> void
+MarkupString.TipNoteMarkup
+MarkupString.TipNoteMarkup.<Clone>$() -> MarkupString.TipNoteMarkup!
+MarkupString.TipNoteMarkup.Deconstruct(out string! Note) -> void
+MarkupString.TipNoteMarkup.Equals(MarkupString.TipNoteMarkup? other) -> bool
+MarkupString.TipNoteMarkup.Note.get -> string!
+MarkupString.TipNoteMarkup.Note.init -> void
+MarkupString.TipNoteMarkup.TipNoteMarkup(string! Note) -> void
+override MarkupString.CopyMarkup.Equals(object? obj) -> bool
+override MarkupString.CopyMarkup.GetHashCode() -> int
+override MarkupString.CopyMarkup.ToString() -> string!
+override MarkupString.Layout.ReaderClock.Equals(object? obj) -> bool
+override MarkupString.Layout.ReaderClock.GetHashCode() -> int
+override MarkupString.Layout.ReaderClock.ToString() -> string!
+override MarkupString.TimeMarkup.Equals(object? obj) -> bool
+override MarkupString.TimeMarkup.GetHashCode() -> int
+override MarkupString.TimeMarkup.ToString() -> string!
+override MarkupString.TipBracketMarkup.Equals(object? obj) -> bool
+override MarkupString.TipBracketMarkup.GetHashCode() -> int
+override MarkupString.TipBracketMarkup.ToString() -> string!
+override MarkupString.TipMarkup.Equals(object? obj) -> bool
+override MarkupString.TipMarkup.GetHashCode() -> int
+override MarkupString.TipMarkup.ToString() -> string!
+override MarkupString.TipNoteMarkup.Equals(object? obj) -> bool
+override MarkupString.TipNoteMarkup.GetHashCode() -> int
+override MarkupString.TipNoteMarkup.ToString() -> string!
+static MarkupString.CopyMarkup.operator !=(MarkupString.CopyMarkup? left, MarkupString.CopyMarkup? right) -> bool
+static MarkupString.CopyMarkup.operator ==(MarkupString.CopyMarkup? left, MarkupString.CopyMarkup? right) -> bool
+static MarkupString.Layout.ReaderClock.operator !=(MarkupString.Layout.ReaderClock? left, MarkupString.Layout.ReaderClock? right) -> bool
+static MarkupString.Layout.ReaderClock.operator ==(MarkupString.Layout.ReaderClock? left, MarkupString.Layout.ReaderClock? right) -> bool
+static MarkupString.MarkupText.Copyable(MarkupString.MarkupText! text) -> MarkupString.MarkupText!
+static MarkupString.MarkupText.Tip(MarkupString.MarkupText! text, MarkupString.MarkupText! explanation) -> MarkupString.MarkupText!
+static MarkupString.MarkupText.When(long milliseconds, string! zone, MarkupString.TimeStyle style, System.DateTimeOffset now) -> MarkupString.MarkupText!
+static MarkupString.TimeMarkup.MaxMilliseconds.get -> long
+static MarkupString.TimeMarkup.MinMilliseconds.get -> long
+static MarkupString.TimeMarkup.OffsetName(System.TimeSpan offset) -> string!
+static MarkupString.TimeMarkup.StyleName(MarkupString.TimeStyle style) -> string!
+static MarkupString.TimeMarkup.TryParseZone(string? text, out System.TimeZoneInfo! zone) -> bool
+static MarkupString.TimeMarkup.operator !=(MarkupString.TimeMarkup? left, MarkupString.TimeMarkup? right) -> bool
+static MarkupString.TimeMarkup.operator ==(MarkupString.TimeMarkup? left, MarkupString.TimeMarkup? right) -> bool
+static MarkupString.TipBracketMarkup.Instance.get -> MarkupString.TipBracketMarkup!
+static MarkupString.TipBracketMarkup.operator !=(MarkupString.TipBracketMarkup? left, MarkupString.TipBracketMarkup? right) -> bool
+static MarkupString.TipBracketMarkup.operator ==(MarkupString.TipBracketMarkup? left, MarkupString.TipBracketMarkup? right) -> bool
+static MarkupString.TipMarkup.operator !=(MarkupString.TipMarkup? left, MarkupString.TipMarkup? right) -> bool
+static MarkupString.TipMarkup.operator ==(MarkupString.TipMarkup? left, MarkupString.TipMarkup? right) -> bool
+static MarkupString.TipNoteMarkup.operator !=(MarkupString.TipNoteMarkup? left, MarkupString.TipNoteMarkup? right) -> bool
+static MarkupString.TipNoteMarkup.operator ==(MarkupString.TipNoteMarkup? left, MarkupString.TipNoteMarkup? right) -> bool
+MarkupString.Layout.AreaItem
+MarkupString.Layout.AreaItem.<Clone>$() -> MarkupString.Layout.AreaItem!
+MarkupString.Layout.AreaItem.AreaItem(string! Name, MarkupString.Layout.Block! Content) -> void
+MarkupString.Layout.AreaItem.Content.get -> MarkupString.Layout.Block!
+MarkupString.Layout.AreaItem.Content.init -> void
+MarkupString.Layout.AreaItem.Deconstruct(out string! Name, out MarkupString.Layout.Block! Content) -> void
+MarkupString.Layout.AreaItem.Equals(MarkupString.Layout.AreaItem? other) -> bool
+MarkupString.Layout.AreaItem.Name.get -> string!
+MarkupString.Layout.AreaItem.Name.init -> void
+MarkupString.Layout.Areas
+MarkupString.Layout.Areas.Areas(System.Collections.Immutable.ImmutableArray<System.Collections.Immutable.ImmutableArray<string!>> Template, System.Collections.Immutable.ImmutableArray<MarkupString.Layout.AreaItem!> Regions) -> void
+MarkupString.Layout.Areas.ColumnCount.get -> int
+MarkupString.Layout.Areas.Deconstruct(out System.Collections.Immutable.ImmutableArray<System.Collections.Immutable.ImmutableArray<string!>> Template, out System.Collections.Immutable.ImmutableArray<MarkupString.Layout.AreaItem!> Regions) -> void
+MarkupString.Layout.Areas.Equals(MarkupString.Layout.Areas? other) -> bool
+MarkupString.Layout.Areas.Gap.get -> int
+MarkupString.Layout.Areas.Gap.init -> void
+MarkupString.Layout.Areas.Order() -> System.Collections.Generic.IReadOnlyList<string!>!
+MarkupString.Layout.Areas.Regions.get -> System.Collections.Immutable.ImmutableArray<MarkupString.Layout.AreaItem!>
+MarkupString.Layout.Areas.Regions.init -> void
+MarkupString.Layout.Areas.Template.get -> System.Collections.Immutable.ImmutableArray<System.Collections.Immutable.ImmutableArray<string!>>
+MarkupString.Layout.Areas.Template.init -> void
+MarkupString.Layout.Chart
+MarkupString.Layout.Chart.Caption.get -> MarkupString.MarkupText?
+MarkupString.Layout.Chart.Caption.init -> void
+MarkupString.Layout.Chart.Chart(MarkupString.Layout.ChartKind Kind, System.Collections.Immutable.ImmutableArray<double> Values) -> void
+MarkupString.Layout.Chart.Deconstruct(out MarkupString.Layout.ChartKind Kind, out System.Collections.Immutable.ImmutableArray<double> Values) -> void
+MarkupString.Layout.Chart.Equals(MarkupString.Layout.Chart? other) -> bool
+MarkupString.Layout.Chart.Kind.get -> MarkupString.Layout.ChartKind
+MarkupString.Layout.Chart.Kind.init -> void
+MarkupString.Layout.Chart.LabelAt(int index) -> MarkupString.MarkupText!
+MarkupString.Layout.Chart.Labels.get -> System.Collections.Immutable.ImmutableArray<MarkupString.MarkupText!>
+MarkupString.Layout.Chart.Labels.init -> void
+MarkupString.Layout.Chart.Max.get -> double?
+MarkupString.Layout.Chart.Max.init -> void
+MarkupString.Layout.Chart.Min.get -> double?
+MarkupString.Layout.Chart.Min.init -> void
+MarkupString.Layout.Chart.Scale() -> (double Floor, double Ceiling)
+MarkupString.Layout.Chart.Share(double value) -> double
+MarkupString.Layout.Chart.Values.get -> System.Collections.Immutable.ImmutableArray<double>
+MarkupString.Layout.Chart.Values.init -> void
+MarkupString.Layout.ChartKind
+MarkupString.Layout.ChartKind.Bar = 1 -> MarkupString.Layout.ChartKind
+MarkupString.Layout.ChartKind.Line = 2 -> MarkupString.Layout.ChartKind
+MarkupString.Layout.ChartKind.Spark = 0 -> MarkupString.Layout.ChartKind
+MarkupString.Layout.Flex.Wrap.get -> bool
+MarkupString.Layout.Flex.Wrap.init -> void
+MarkupString.Layout.Graph
+MarkupString.Layout.Graph.Deconstruct(out System.Collections.Immutable.ImmutableArray<MarkupString.Layout.GraphNode!> Nodes, out System.Collections.Immutable.ImmutableArray<MarkupString.Layout.GraphEdge!> Edges) -> void
+MarkupString.Layout.Graph.Direction.get -> MarkupString.Layout.GraphDirection
+MarkupString.Layout.Graph.Direction.init -> void
+MarkupString.Layout.Graph.Edges.get -> System.Collections.Immutable.ImmutableArray<MarkupString.Layout.GraphEdge!>
+MarkupString.Layout.Graph.Edges.init -> void
+MarkupString.Layout.Graph.Equals(MarkupString.Layout.Graph? other) -> bool
+MarkupString.Layout.Graph.Graph(System.Collections.Immutable.ImmutableArray<MarkupString.Layout.GraphNode!> Nodes, System.Collections.Immutable.ImmutableArray<MarkupString.Layout.GraphEdge!> Edges) -> void
+MarkupString.Layout.Graph.Nodes.get -> System.Collections.Immutable.ImmutableArray<MarkupString.Layout.GraphNode!>
+MarkupString.Layout.Graph.Nodes.init -> void
+MarkupString.Layout.Graph.Start.get -> System.Collections.Immutable.ImmutableArray<string!>
+MarkupString.Layout.Graph.Start.init -> void
+MarkupString.Layout.GraphDirection
+MarkupString.Layout.GraphDirection.Down = 0 -> MarkupString.Layout.GraphDirection
+MarkupString.Layout.GraphDirection.Left = 3 -> MarkupString.Layout.GraphDirection
+MarkupString.Layout.GraphDirection.Right = 1 -> MarkupString.Layout.GraphDirection
+MarkupString.Layout.GraphDirection.Up = 2 -> MarkupString.Layout.GraphDirection
+MarkupString.Layout.GraphEdge
+MarkupString.Layout.GraphEdge.<Clone>$() -> MarkupString.Layout.GraphEdge!
+MarkupString.Layout.GraphEdge.Deconstruct(out string! From, out string! To) -> void
+MarkupString.Layout.GraphEdge.Equals(MarkupString.Layout.GraphEdge? other) -> bool
+MarkupString.Layout.GraphEdge.From.get -> string!
+MarkupString.Layout.GraphEdge.From.init -> void
+MarkupString.Layout.GraphEdge.GraphEdge(string! From, string! To) -> void
+MarkupString.Layout.GraphEdge.Label.get -> MarkupString.MarkupText?
+MarkupString.Layout.GraphEdge.Label.init -> void
+MarkupString.Layout.GraphEdge.Line.get -> MarkupString.Layout.GraphLine
+MarkupString.Layout.GraphEdge.Line.init -> void
+MarkupString.Layout.GraphEdge.To.get -> string!
+MarkupString.Layout.GraphEdge.To.init -> void
+MarkupString.Layout.GraphLine
+MarkupString.Layout.GraphLine.Arrow = 0 -> MarkupString.Layout.GraphLine
+MarkupString.Layout.GraphLine.Dotted = 2 -> MarkupString.Layout.GraphLine
+MarkupString.Layout.GraphLine.Plain = 1 -> MarkupString.Layout.GraphLine
+MarkupString.Layout.GraphLine.Thick = 3 -> MarkupString.Layout.GraphLine
+MarkupString.Layout.GraphNode
+MarkupString.Layout.GraphNode.<Clone>$() -> MarkupString.Layout.GraphNode!
+MarkupString.Layout.GraphNode.Deconstruct(out string! Id, out MarkupString.MarkupText! Label) -> void
+MarkupString.Layout.GraphNode.Equals(MarkupString.Layout.GraphNode? other) -> bool
+MarkupString.Layout.GraphNode.GraphNode(string! Id, MarkupString.MarkupText! Label) -> void
+MarkupString.Layout.GraphNode.Highlight.get -> bool
+MarkupString.Layout.GraphNode.Highlight.init -> void
+MarkupString.Layout.GraphNode.Id.get -> string!
+MarkupString.Layout.GraphNode.Id.init -> void
+MarkupString.Layout.GraphNode.Label.get -> MarkupString.MarkupText!
+MarkupString.Layout.GraphNode.Label.init -> void
+MarkupString.Layout.GraphNode.Shape.get -> MarkupString.Layout.GraphShape
+MarkupString.Layout.GraphNode.Shape.init -> void
+MarkupString.Layout.GraphShape
+MarkupString.Layout.GraphShape.Box = 0 -> MarkupString.Layout.GraphShape
+MarkupString.Layout.GraphShape.Diamond = 2 -> MarkupString.Layout.GraphShape
+MarkupString.Layout.GraphShape.Round = 1 -> MarkupString.Layout.GraphShape
+MarkupString.Layout.Table.Descending.get -> bool
+MarkupString.Layout.Table.Descending.init -> void
+MarkupString.Layout.Table.Filterable.get -> bool
+MarkupString.Layout.Table.Filterable.init -> void
+MarkupString.Layout.Table.Sortable.get -> bool
+MarkupString.Layout.Table.Sortable.init -> void
+MarkupString.Layout.Table.SortedBy.get -> int
+MarkupString.Layout.Table.SortedBy.init -> void
+MarkupString.Layout.Tree.Layout.get -> MarkupString.Layout.TreeLayout
+MarkupString.Layout.Tree.Layout.init -> void
+MarkupString.Layout.TreeLayout
+MarkupString.Layout.TreeLayout.Down = 1 -> MarkupString.Layout.TreeLayout
+MarkupString.Layout.TreeLayout.Outline = 0 -> MarkupString.Layout.TreeLayout
+MarkupString.Layout.TreeLayout.Right = 2 -> MarkupString.Layout.TreeLayout
+MarkupString.Layout.Video
+MarkupString.Layout.Video.Caption.get -> MarkupString.MarkupText?
+MarkupString.Layout.Video.Caption.init -> void
+MarkupString.Layout.Video.Deconstruct(out string! Source) -> void
+MarkupString.Layout.Video.Equals(MarkupString.Layout.Video? other) -> bool
+MarkupString.Layout.Video.Poster.get -> string?
+MarkupString.Layout.Video.Poster.init -> void
+MarkupString.Layout.Video.Source.get -> string!
+MarkupString.Layout.Video.Source.init -> void
+MarkupString.Layout.Video.Video(string! Source) -> void
+const MarkupString.Layout.Areas.MinRegion = 12 -> int
+const MarkupString.Layout.Chart.LineRows = 5 -> int
+const MarkupString.Layout.Chart.SparkBelow = 20 -> int
+const MarkupString.Layout.Graph.MaxDrawnNodes = 12 -> int
+const MarkupString.Layout.Graph.MaxLabelCells = 24 -> int
+override MarkupString.Layout.AreaItem.Equals(object? obj) -> bool
+override MarkupString.Layout.AreaItem.GetHashCode() -> int
+override MarkupString.Layout.AreaItem.ToString() -> string!
+override MarkupString.Layout.Areas.<Clone>$() -> MarkupString.Layout.Areas!
+override MarkupString.Layout.Areas.Draw(MarkupString.Layout.LayoutContext! context, int width, System.Collections.Generic.IList<MarkupString.MarkupText!>! lines) -> void
+override MarkupString.Layout.Areas.DrawLinear(MarkupString.Layout.LayoutContext! context, int width, System.Collections.Generic.IList<MarkupString.MarkupText!>! lines) -> void
+override MarkupString.Layout.Areas.Equals(object? obj) -> bool
+override MarkupString.Layout.Areas.GetHashCode() -> int
+override MarkupString.Layout.Areas.MapText(System.Func<MarkupString.MarkupText!, MarkupString.MarkupText!>! map) -> MarkupString.Layout.Block!
+override MarkupString.Layout.Areas.ToString() -> string!
+override MarkupString.Layout.Chart.<Clone>$() -> MarkupString.Layout.Chart!
+override MarkupString.Layout.Chart.Draw(MarkupString.Layout.LayoutContext! context, int width, System.Collections.Generic.IList<MarkupString.MarkupText!>! lines) -> void
+override MarkupString.Layout.Chart.DrawLinear(MarkupString.Layout.LayoutContext! context, int width, System.Collections.Generic.IList<MarkupString.MarkupText!>! lines) -> void
+override MarkupString.Layout.Chart.Equals(object? obj) -> bool
+override MarkupString.Layout.Chart.GetHashCode() -> int
+override MarkupString.Layout.Chart.MapText(System.Func<MarkupString.MarkupText!, MarkupString.MarkupText!>! map) -> MarkupString.Layout.Block!
+override MarkupString.Layout.Chart.Measure(MarkupString.Layout.LayoutContext! context, int width) -> MarkupString.Layout.BlockMeasure
+override MarkupString.Layout.Chart.ToString() -> string!
+override MarkupString.Layout.Graph.<Clone>$() -> MarkupString.Layout.Graph!
+override MarkupString.Layout.Graph.Draw(MarkupString.Layout.LayoutContext! context, int width, System.Collections.Generic.IList<MarkupString.MarkupText!>! lines) -> void
+override MarkupString.Layout.Graph.DrawLinear(MarkupString.Layout.LayoutContext! context, int width, System.Collections.Generic.IList<MarkupString.MarkupText!>! lines) -> void
+override MarkupString.Layout.Graph.Equals(object? obj) -> bool
+override MarkupString.Layout.Graph.GetHashCode() -> int
+override MarkupString.Layout.Graph.MapText(System.Func<MarkupString.MarkupText!, MarkupString.MarkupText!>! map) -> MarkupString.Layout.Block!
+override MarkupString.Layout.Graph.Measure(MarkupString.Layout.LayoutContext! context, int width) -> MarkupString.Layout.BlockMeasure
+override MarkupString.Layout.Graph.ToString() -> string!
+override MarkupString.Layout.GraphEdge.Equals(object? obj) -> bool
+override MarkupString.Layout.GraphEdge.GetHashCode() -> int
+override MarkupString.Layout.GraphEdge.ToString() -> string!
+override MarkupString.Layout.GraphNode.Equals(object? obj) -> bool
+override MarkupString.Layout.GraphNode.GetHashCode() -> int
+override MarkupString.Layout.GraphNode.ToString() -> string!
+override MarkupString.Layout.Video.<Clone>$() -> MarkupString.Layout.Video!
+override MarkupString.Layout.Video.Draw(MarkupString.Layout.LayoutContext! context, int width, System.Collections.Generic.IList<MarkupString.MarkupText!>! lines) -> void
+override MarkupString.Layout.Video.DrawLinear(MarkupString.Layout.LayoutContext! context, int width, System.Collections.Generic.IList<MarkupString.MarkupText!>! lines) -> void
+override MarkupString.Layout.Video.Equals(object? obj) -> bool
+override MarkupString.Layout.Video.GetHashCode() -> int
+override MarkupString.Layout.Video.MapText(System.Func<MarkupString.MarkupText!, MarkupString.MarkupText!>! map) -> MarkupString.Layout.Block!
+override MarkupString.Layout.Video.ToString() -> string!
+override sealed MarkupString.Layout.Areas.Equals(MarkupString.Layout.Block? other) -> bool
+override sealed MarkupString.Layout.Chart.Equals(MarkupString.Layout.Block? other) -> bool
+override sealed MarkupString.Layout.Graph.Equals(MarkupString.Layout.Block? other) -> bool
+override sealed MarkupString.Layout.Video.Equals(MarkupString.Layout.Block? other) -> bool
+static MarkupString.Layout.AreaItem.operator !=(MarkupString.Layout.AreaItem? left, MarkupString.Layout.AreaItem? right) -> bool
+static MarkupString.Layout.AreaItem.operator ==(MarkupString.Layout.AreaItem? left, MarkupString.Layout.AreaItem? right) -> bool
+static MarkupString.Layout.Areas.operator !=(MarkupString.Layout.Areas? left, MarkupString.Layout.Areas? right) -> bool
+static MarkupString.Layout.Areas.operator ==(MarkupString.Layout.Areas? left, MarkupString.Layout.Areas? right) -> bool
+static MarkupString.Layout.Chart.Number(double value) -> string!
+static MarkupString.Layout.Chart.operator !=(MarkupString.Layout.Chart? left, MarkupString.Layout.Chart? right) -> bool
+static MarkupString.Layout.Chart.operator ==(MarkupString.Layout.Chart? left, MarkupString.Layout.Chart? right) -> bool
+static MarkupString.Layout.Graph.operator !=(MarkupString.Layout.Graph? left, MarkupString.Layout.Graph? right) -> bool
+static MarkupString.Layout.Graph.operator ==(MarkupString.Layout.Graph? left, MarkupString.Layout.Graph? right) -> bool
+static MarkupString.Layout.GraphEdge.operator !=(MarkupString.Layout.GraphEdge? left, MarkupString.Layout.GraphEdge? right) -> bool
+static MarkupString.Layout.GraphEdge.operator ==(MarkupString.Layout.GraphEdge? left, MarkupString.Layout.GraphEdge? right) -> bool
+static MarkupString.Layout.GraphNode.operator !=(MarkupString.Layout.GraphNode? left, MarkupString.Layout.GraphNode? right) -> bool
+static MarkupString.Layout.GraphNode.operator ==(MarkupString.Layout.GraphNode? left, MarkupString.Layout.GraphNode? right) -> bool
+static MarkupString.Layout.Video.operator !=(MarkupString.Layout.Video? left, MarkupString.Layout.Video? right) -> bool
+static MarkupString.Layout.Video.operator ==(MarkupString.Layout.Video? left, MarkupString.Layout.Video? right) -> bool
+MarkupString.Layout.Graph.Known() -> (System.Collections.Generic.List<(int From, int To)>! Pairs, System.Collections.Generic.List<MarkupString.Layout.GraphEdge!>! Edges)
+MarkupString.Layout.Graph.Listed(MarkupString.Layout.LayoutContext! context, bool spoken) -> System.Collections.Generic.IEnumerable<MarkupString.MarkupText!>!
+MarkupString.Layout.Graph.Plan() -> MarkupString.Layout.GraphPlan!
+MarkupString.Layout.GraphPlan
+MarkupString.Layout.GraphPlan.Back.get -> System.Collections.Generic.List<int>!
+MarkupString.Layout.GraphPlan.Centres(System.Func<MarkupString.Layout.GraphPlan.Slot, double>! breadth, double gap) -> double[]![]!
+MarkupString.Layout.GraphPlan.LayerOf.get -> int[]!
+MarkupString.Layout.GraphPlan.Layers.get -> System.Collections.Generic.List<System.Collections.Generic.List<MarkupString.Layout.GraphPlan.Slot>!>!
+MarkupString.Layout.GraphPlan.Order.get -> int[]!
+MarkupString.Layout.GraphPlan.Route
+MarkupString.Layout.GraphPlan.Route.<Clone>$() -> MarkupString.Layout.GraphPlan.Route!
+MarkupString.Layout.GraphPlan.Route.Deconstruct(out int Edge, out System.Collections.Generic.IReadOnlyList<(int Layer, int Position)>! Points) -> void
+MarkupString.Layout.GraphPlan.Route.Edge.get -> int
+MarkupString.Layout.GraphPlan.Route.Edge.init -> void
+MarkupString.Layout.GraphPlan.Route.Equals(MarkupString.Layout.GraphPlan.Route? other) -> bool
+MarkupString.Layout.GraphPlan.Route.Points.get -> System.Collections.Generic.IReadOnlyList<(int Layer, int Position)>!
+MarkupString.Layout.GraphPlan.Route.Points.init -> void
+MarkupString.Layout.GraphPlan.Route.Route(int Edge, System.Collections.Generic.IReadOnlyList<(int Layer, int Position)>! Points) -> void
+MarkupString.Layout.GraphPlan.Routes.get -> System.Collections.Generic.List<MarkupString.Layout.GraphPlan.Route!>!
+MarkupString.Layout.GraphPlan.Slot
+MarkupString.Layout.GraphPlan.Slot.Deconstruct(out int Node, out int Edge, out int Layer) -> void
+MarkupString.Layout.GraphPlan.Slot.Edge.get -> int
+MarkupString.Layout.GraphPlan.Slot.Edge.init -> void
+MarkupString.Layout.GraphPlan.Slot.Equals(MarkupString.Layout.GraphPlan.Slot other) -> bool
+MarkupString.Layout.GraphPlan.Slot.IsNode.get -> bool
+MarkupString.Layout.GraphPlan.Slot.Layer.get -> int
+MarkupString.Layout.GraphPlan.Slot.Layer.init -> void
+MarkupString.Layout.GraphPlan.Slot.Node.get -> int
+MarkupString.Layout.GraphPlan.Slot.Node.init -> void
+MarkupString.Layout.GraphPlan.Slot.Slot() -> void
+MarkupString.Layout.GraphPlan.Slot.Slot(int Node, int Edge, int Layer) -> void
+MarkupString.Layout.Tree.AsGraph(MarkupString.Layout.LayoutContext! context, int limit) -> MarkupString.Layout.Graph?
+override MarkupString.Layout.GraphPlan.Route.Equals(object? obj) -> bool
+override MarkupString.Layout.GraphPlan.Route.GetHashCode() -> int
+override MarkupString.Layout.GraphPlan.Route.ToString() -> string!
+override MarkupString.Layout.GraphPlan.Slot.GetHashCode() -> int
+static MarkupString.Layout.GraphPlan.Of(int count, System.Collections.Generic.IReadOnlyList<(int From, int To)>! edges, System.Collections.Generic.IReadOnlyList<int>! start) -> MarkupString.Layout.GraphPlan!
+static MarkupString.Layout.GraphPlan.Route.operator !=(MarkupString.Layout.GraphPlan.Route? left, MarkupString.Layout.GraphPlan.Route? right) -> bool
+static MarkupString.Layout.GraphPlan.Route.operator ==(MarkupString.Layout.GraphPlan.Route? left, MarkupString.Layout.GraphPlan.Route? right) -> bool
+static MarkupString.Layout.GraphPlan.Slot.operator !=(MarkupString.Layout.GraphPlan.Slot left, MarkupString.Layout.GraphPlan.Slot right) -> bool
+static MarkupString.Layout.GraphPlan.Slot.operator ==(MarkupString.Layout.GraphPlan.Slot left, MarkupString.Layout.GraphPlan.Slot right) -> bool
+~override MarkupString.Layout.GraphPlan.Slot.Equals(object obj) -> bool
+~override MarkupString.Layout.GraphPlan.Slot.ToString() -> string
+MarkupString.Layout.Styled
+MarkupString.Layout.Styled.Classes.get -> System.Collections.Immutable.ImmutableArray<string!>
+MarkupString.Layout.Styled.Classes.init -> void
+MarkupString.Layout.Styled.Content.get -> MarkupString.Layout.Block!
+MarkupString.Layout.Styled.Content.init -> void
+MarkupString.Layout.Styled.Deconstruct(out MarkupString.Layout.Block! Content) -> void
+MarkupString.Layout.Styled.Equals(MarkupString.Layout.Styled? other) -> bool
+MarkupString.Layout.Styled.Id.get -> string?
+MarkupString.Layout.Styled.Id.init -> void
+MarkupString.Layout.Styled.Styled(MarkupString.Layout.Block! Content) -> void
+override MarkupString.Layout.Styled.<Clone>$() -> MarkupString.Layout.Styled!
+override MarkupString.Layout.Styled.Draw(MarkupString.Layout.LayoutContext! context, int width, System.Collections.Generic.IList<MarkupString.MarkupText!>! lines) -> void
+override MarkupString.Layout.Styled.DrawLinear(MarkupString.Layout.LayoutContext! context, int width, System.Collections.Generic.IList<MarkupString.MarkupText!>! lines) -> void
+override MarkupString.Layout.Styled.Equals(object? obj) -> bool
+override MarkupString.Layout.Styled.GetHashCode() -> int
+override MarkupString.Layout.Styled.MapText(System.Func<MarkupString.MarkupText!, MarkupString.MarkupText!>! map) -> MarkupString.Layout.Block!
+override MarkupString.Layout.Styled.Measure(MarkupString.Layout.LayoutContext! context, int width) -> MarkupString.Layout.BlockMeasure
+override MarkupString.Layout.Styled.ToString() -> string!
+override sealed MarkupString.Layout.Styled.Equals(MarkupString.Layout.Block? other) -> bool
+static MarkupString.Layout.Styled.IsName(string? name) -> bool
+static MarkupString.Layout.Styled.operator !=(MarkupString.Layout.Styled? left, MarkupString.Layout.Styled? right) -> bool
+static MarkupString.Layout.Styled.operator ==(MarkupString.Layout.Styled? left, MarkupString.Layout.Styled? right) -> bool
+MarkupString.TimeMarkup.Ahead.get -> string?
+MarkupString.TimeMarkup.Ahead.init -> void
+MarkupString.TimeMarkup.Past.get -> string?
+MarkupString.TimeMarkup.Past.init -> void
+MarkupString.TimeMarkup.Pattern.get -> string?
+MarkupString.TimeMarkup.Pattern.init -> void
+const MarkupString.TimeMarkup.Codes = "$aAbBcdeHIjmMNpPSUwWxXyYzZ" -> string!
+static MarkupString.MarkupText.When(MarkupString.TimeMarkup! markup, System.DateTimeOffset now) -> MarkupString.MarkupText!
+static MarkupString.TimeMarkup.Format(System.DateTimeOffset local, string! pattern) -> string!
+static MarkupString.TimeMarkup.Forms.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+static MarkupString.TimeMarkup.IsPattern(string? pattern) -> bool

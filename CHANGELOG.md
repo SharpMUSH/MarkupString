@@ -10,6 +10,28 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Moments in the reader's zone: `TimeMarkup` (`MarkupText.When`) marks text as a moment, written as its zone shows it
+  in a style (`Date`, `Time`, `Both`, `Relative`, `Countdown`), a `timefmt()` pattern or a named form (`iso`, `rfc`,
+  `short`, `long`), with its own words for a time to come or past (`due in`, `overdue by`). HTML writes a `<time>`
+  element in UTC for the page to show in the reader's zone. `MarkupText.WithTimesIn`, and `LayoutContext.Clock`
+  inside a layout, show every moment in a reader's zone for a renderer that knows it.
+
+- `MarkupText.Tip`: text with an explanation, which keeps its formatting. A page shows the explanation in a hover
+  card; every other reader gets `text (explanation)`.
+
+- `MarkupText.Copyable`: text a page puts a copy button after; every other reader gets the text alone.
+
+- Blocks: `Chart` (a spark, bars or a line; block characters, `#` without UTF-8, a spark under 20 cells, each label
+  and value read aloud), `Graph` (a directed graph placed in layers: boxes and curves on a page, boxes and lines in a
+  terminal up to 12 nodes that fit, else one line a node; loops told, never drawn), `Areas` (blocks in the named
+  regions of a template, a CSS grid on a page, cut into rows and columns in a terminal, in template order when
+  narrow), `Video` (a clip with controls on a page, its caption and address elsewhere) and `Styled` (classes and an id,
+  prefixed `ms-c-` and `ms-id-`, on the element a page draws a block as).
+
+- `Tree.Layout`: `Down` and `Right` draw a tree as an org chart, as the outline when it does not fit. `Flex.Wrap`:
+  as many items on each row as fit, the rows even, instead of every item stacking. `Table.Sortable`, `SortedBy`,
+  `Descending` and `Filterable`: sort buttons on the headings and a filter box on a page, the rows as given elsewhere.
+
 - Form looks: a field's `Hint` (a line of help under it) and `Width` (its box in characters), a form's `LabelsBeside`
   (labels to the left of their fields on a page), and a `Fillable`'s `Accent`, a colour layer the page's send button
   takes. Pueblo shows a hint in italics under its field.
