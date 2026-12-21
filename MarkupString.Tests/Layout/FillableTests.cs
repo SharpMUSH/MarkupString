@@ -50,6 +50,28 @@ public class FillableTests
 	}
 
 	[Test]
+	public async Task Pueblo_GetsACardsFormWithoutItsEdges()
+	{
+		var card = new Card(Form) { Title = MarkupText.Plain("Apply") };
+		var text = BlockLayout.Relayout(BlockLayout.Build(card, 40), 40, new LayoutContext { Forms = true });
+		var pueblo = text.Render(MarkupFormat.Pueblo, Registry).Replace("\n", "", StringComparison.Ordinal).TrimEnd();
+
+		await Assert.That(pueblo).StartsWith("Apply<BR><form method=\"xch_cmd\">");
+		await Assert.That(pueblo).EndsWith("</form>");
+		await Assert.That(pueblo).DoesNotContain("+");
+	}
+
+	[Test]
+	public async Task ATerminal_GetsACardsOtherwiseInsideItsEdges()
+	{
+		var card = new Card(Form) { Title = MarkupText.Plain("Apply") };
+		var lines = Lines(card, LayoutContext.Default with { AsciiOnly = true });
+
+		await Assert.That(lines[0]).StartsWith("+").And.Contains("Apply");
+		await Assert.That(lines[1]).Contains("Type @form 7f3a to fill it in.").And.StartsWith("|");
+	}
+
+	[Test]
 	public async Task Mxp_GetsTheOtherwise()
 	{
 		var mxp = BlockLayout.Relayout(BlockLayout.Build(Form, 40), 40, LayoutContext.Default).Render(MarkupFormat.Mxp, Registry);

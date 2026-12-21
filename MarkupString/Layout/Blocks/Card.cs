@@ -42,12 +42,28 @@ public sealed record Card(Block Body) : Block
 	{
 		ArgumentNullException.ThrowIfNull(context);
 		ArgumentNullException.ThrowIfNull(lines);
+		if (Body is Fillable fillable && context.Forms && !context.Linear)
+		{
+			DrawAroundForm(context, fillable, width, lines);
+			return;
+		}
 		if (Background is null)
 		{
 			context.Draw(Boxed, width, lines);
 			return;
 		}
 		foreach (var line in context.Lines(Boxed, width)) lines.Add(MarkupText.Wrap(Background, line));
+	}
+
+	/// <summary>
+	/// A card holding a form, for a client that draws the form itself: the title, the form and the footer with no box,
+	/// since the client lays the form out at a width of its own that a drawn edge could not follow.
+	/// </summary>
+	private void DrawAroundForm(LayoutContext context, Fillable fillable, int width, IList<MarkupText> lines)
+	{
+		if (Title is { } title) lines.Add(title);
+		context.Draw(fillable, width, lines);
+		if (Footer is { } footer) context.Draw(footer, width, lines);
 	}
 
 	/// <inheritdoc/>
