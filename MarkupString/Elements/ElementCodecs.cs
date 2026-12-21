@@ -143,11 +143,15 @@ internal static class ElementCodecs
 				w.WriteString("id", m.Id);
 				w.WriteString("b", m.Button);
 				if (m.Hint is not null) w.WriteString("hi", m.Hint);
+				if (m.LabelsBeside) w.WriteBoolean("lb", true);
 				w.WriteStartArray("f");
 				foreach (var field in m.Fields) WriteField(w, field);
 				w.WriteEndArray();
 			},
-			static e => new FormMarkup(String(e, "id") ?? string.Empty, String(e, "b") ?? string.Empty, Fields(e)) { Hint = String(e, "hi") }),
+			static e => new FormMarkup(String(e, "id") ?? string.Empty, String(e, "b") ?? string.Empty, Fields(e)) {
+				Hint = String(e, "hi"),
+				LabelsBeside = e.TryGetProperty("lb", out var beside) && beside.ValueKind == JsonValueKind.True,
+			}),
 		new Codec<HighlightMarkup>("highlight",
 			static (w, m) => w.WriteString("c", $"#{m.Color.R:x2}{m.Color.G:x2}{m.Color.B:x2}"),
 			static e => new HighlightMarkup(Hex(String(e, "c")))),
@@ -213,6 +217,8 @@ internal static class ElementCodecs
 		if (field.Max is { } max) w.WriteNumber("mx", max);
 		if (field.Placeholder is not null) w.WriteString("p", field.Placeholder);
 		if (field.Value is not null) w.WriteString("v", field.Value);
+		if (field.Hint is not null) w.WriteString("h", field.Hint);
+		if (field.Width is { } width) w.WriteNumber("w", width);
 		w.WriteEndObject();
 	}
 
@@ -234,6 +240,8 @@ internal static class ElementCodecs
 				Max = Int(item, "mx"),
 				Placeholder = String(item, "p"),
 				Value = String(item, "v"),
+				Hint = String(item, "h"),
+				Width = Int(item, "w"),
 			});
 		}
 		return fields.ToImmutable();

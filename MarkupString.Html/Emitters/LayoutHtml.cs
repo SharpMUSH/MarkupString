@@ -77,7 +77,8 @@ internal static class LayoutHtml
 		Of<Fillable>((fillable, html) =>
 		{
 			var buffer = new System.Buffers.ArrayBufferWriter<char>();
-			FormHtml.Write(fillable.Form, buffer, pueblo: false);
+			var (open, close) = fillable.Accent is { } accent ? Layer(accent, html) : (string.Empty, string.Empty);
+			FormHtml.Write(fillable.Form, buffer, pueblo: false, open, close);
 			html.Write(new string(buffer.WrittenSpan));
 		}),
 		// A page follows every link.

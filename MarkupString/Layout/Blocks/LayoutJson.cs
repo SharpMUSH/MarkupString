@@ -307,9 +307,10 @@ internal static class LayoutJson
 			{
 				w.Text("f", MarkupText.Point(b.Form));
 				w.Block("o", b.Otherwise);
+				if (b.Accent is { } accent) w.Markup("ac", accent);
 			},
 			r => new Fillable(r.Text("f")?.Runs.SelectMany(run => run.Markups).OfType<FormMarkup>().FirstOrDefault()
-				?? new FormMarkup(string.Empty, string.Empty, [])) { Otherwise = r.Block("o") }),
+				?? new FormMarkup(string.Empty, string.Empty, [])) { Otherwise = r.Block("o"), Accent = r.Markup("ac") }),
 		BlockCodec.Create<Disclosure>("disclosure",
 			(b, w) =>
 			{

@@ -127,6 +127,46 @@ public class FillableTests
 		await Assert.That(back.Runs[0].Markups.OfType<FormMarkup>().Single()).IsEqualTo(Apply);
 	}
 
+	private static Fillable Styled => new(new FormMarkup("9c1d", "Order", [
+		new FormField(FormFieldKind.Text, "Code") { Width = 4, Hint = "Two letters, such as LO." },
+		new FormField(FormFieldKind.Number, "How many") { Width = 3 },
+	])
+	{ LabelsBeside = true })
+	{ Accent = AnsiMarkup.Create(foreground: new AnsiColor.Rgb(255, 0, 0)) };
+
+	[Test]
+	public async Task APage_DrawsHintsWidthsLabelsBesideAndTheButtonsColour()
+	{
+		var html = BlockLayout.Build(Styled, 40).Render(MarkupFormat.Html, Registry);
+
+		await Assert.That(html).Contains("<form class=\"ms-form ms-form-beside\" data-form=\"9c1d\">");
+		await Assert.That(html).Contains("<input type=\"text\" name=\"f1\" style=\"max-width:calc(4ch + 1.6ch + 2px)\"><span class=\"ms-form-hint\">Two letters, such as LO.</span></label>");
+		await Assert.That(html).Contains("name=\"f2\" style=\"max-width:calc(3ch + 1.6ch + 2px)\">");
+		var button = html.IndexOf("<button", StringComparison.Ordinal);
+		var colour = html.LastIndexOf("ff0000", button, StringComparison.OrdinalIgnoreCase);
+		await Assert.That(colour).IsGreaterThan(html.IndexOf("name=\"f2\"", StringComparison.Ordinal))
+			.Because("the colour layer opens round the button alone");
+	}
+
+	[Test]
+	public async Task Pueblo_GetsAHintInItalicsAndNoWidth()
+	{
+		var text = BlockLayout.Relayout(BlockLayout.Build(Styled, 40), 40, new LayoutContext { Forms = true });
+		var pueblo = text.Render(MarkupFormat.Pueblo, Registry);
+
+		await Assert.That(pueblo).Contains("<input type=\"text\" name=\"f1\" size=\"40\"><br><i>Two letters, such as LO.</i><br>");
+		await Assert.That(pueblo).DoesNotContain("max-width");
+	}
+
+	[Test]
+	public async Task AStyledForm_SurvivesTheSerializer()
+	{
+		var text = BlockLayout.Build(Styled, 40);
+		var back = MarkupTextSerializer.Deserialize(MarkupTextSerializer.Serialize(text, Registry), Registry);
+
+		await Assert.That(BlockLayout.AsBlock(back)).IsEqualTo(Styled);
+	}
+
 	[Test]
 	public async Task InAFrame_TheFormIsASection()
 	{

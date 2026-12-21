@@ -1247,3 +1247,11 @@ static MarkupString.FormMarkup.operator !=(MarkupString.FormMarkup? left, Markup
 static MarkupString.FormMarkup.operator ==(MarkupString.FormMarkup? left, MarkupString.FormMarkup? right) -> bool
 static MarkupString.Layout.Fillable.operator !=(MarkupString.Layout.Fillable? left, MarkupString.Layout.Fillable? right) -> bool
 static MarkupString.Layout.Fillable.operator ==(MarkupString.Layout.Fillable? left, MarkupString.Layout.Fillable? right) -> bool
+MarkupString.FormField.Hint.get -> string?
+MarkupString.FormField.Hint.init -> void
+MarkupString.FormField.Width.get -> int?
+MarkupString.FormField.Width.init -> void
+MarkupString.FormMarkup.LabelsBeside.get -> bool
+MarkupString.FormMarkup.LabelsBeside.init -> void
+MarkupString.Layout.Fillable.Accent.get -> MarkupString.IMarkup?
+MarkupString.Layout.Fillable.Accent.init -> void
