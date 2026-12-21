@@ -99,12 +99,6 @@ public sealed record FormMarkup(string Id, string Button, ImmutableArray<FormFie
 	/// <summary>Whether a page puts each label to the left of its field, rather than above it.</summary>
 	public bool LabelsBeside { get; init; }
 
-	/// <summary>
-	/// The form's state as the game sees it (<c>sent</c>, <c>completed</c>, or any word of the game's): a page marks
-	/// the form with it for a stylesheet to show; none when null.
-	/// </summary>
-	public string? Status { get; init; }
-
 	/// <summary>The name a client sends field <paramref name="index"/> (from 0) under: <c>f1</c> for the first.</summary>
 	public static string FieldName(int index) => $"f{index + 1}";
 
@@ -118,7 +112,6 @@ public sealed record FormMarkup(string Id, string Button, ImmutableArray<FormFie
 		&& string.Equals(Button, other.Button, StringComparison.Ordinal)
 		&& string.Equals(Hint, other.Hint, StringComparison.Ordinal)
 		&& LabelsBeside == other.LabelsBeside
-		&& string.Equals(Status, other.Status, StringComparison.Ordinal)
 		&& Fields.AsSpan().SequenceEqual(other.Fields.AsSpan());
 
 	/// <inheritdoc/>

@@ -30,12 +30,7 @@ public static class FormHtml
 		ArgumentNullException.ThrowIfNull(output);
 
 		if (pueblo) Tag(output, "form", ("method", "xch_cmd"));
-		else
-		{
-			var status = StatusWord(form.Status);
-			var css = (form.LabelsBeside ? "ms-form ms-form-beside" : "ms-form") + (status is null ? "" : " ms-form-status-" + status);
-			Tag(output, "form", ("class", css), ("data-form", form.Id), ("data-form-status", status));
-		}
+		else Tag(output, "form", ("class", form.LabelsBeside ? "ms-form ms-form-beside" : "ms-form"), ("data-form", form.Id));
 		Tag(output, "input", ("type", "hidden"), ("name", FormMarkup.IdName), ("value", form.Id));
 		for (var index = 0; index < form.Fields.Length; index++)
 			Field(form.Fields[index], FormMarkup.FieldName(index), output, pueblo);
@@ -129,20 +124,6 @@ public static class FormHtml
 		}
 
 		output.Write(pueblo ? "<br>" : "</label>");
-	}
-
-	/// <summary>A status as a class word: lower-case letters, digits and hyphens, a run of anything else one hyphen; null when nothing is left.</summary>
-	private static string? StatusWord(string? status)
-	{
-		if (status is null) return null;
-		var word = new System.Text.StringBuilder(status.Length);
-		foreach (var c in status.Trim().ToLowerInvariant())
-		{
-			if (c is >= 'a' and <= 'z' or >= '0' and <= '9') word.Append(c);
-			else if (word.Length > 0 && word[^1] != '-') word.Append('-');
-		}
-		var trimmed = word.ToString().Trim('-');
-		return trimmed.Length == 0 ? null : trimmed;
 	}
 
 	private static void Label(IBufferWriter<char> output, FormField field)

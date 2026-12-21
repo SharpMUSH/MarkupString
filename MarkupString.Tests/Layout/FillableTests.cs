@@ -127,18 +127,6 @@ public class FillableTests
 		await Assert.That(back.Runs[0].Markups.OfType<FormMarkup>().Single()).IsEqualTo(Apply);
 	}
 
-	[Test]
-	public async Task AStatus_MarksThePageForm_AndRoundTrips()
-	{
-		var form = Apply with { Status = "Completed!" };
-		var html = BlockLayout.Build(new Fillable(form), 40).Render(MarkupFormat.Html, Registry);
-
-		await Assert.That(html).Contains("<form class=\"ms-form ms-form-status-completed\" data-form=\"7f3a\" data-form-status=\"completed\">");
-		var point = MarkupText.Point(form);
-		var back = MarkupTextSerializer.Deserialize(MarkupTextSerializer.Serialize(point, Registry), Registry);
-		await Assert.That(back.Runs[0].Markups.OfType<FormMarkup>().Single().Status).IsEqualTo("Completed!");
-	}
-
 	private static Fillable Styled => new(new FormMarkup("9c1d", "Order", [
 		new FormField(FormFieldKind.Text, "Code") { Width = 4, Hint = "Two letters, such as LO." },
 		new FormField(FormFieldKind.Number, "How many") { Width = 3 },
