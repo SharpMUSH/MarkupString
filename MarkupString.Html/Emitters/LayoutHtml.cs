@@ -73,6 +73,13 @@ internal static class LayoutHtml
 		Of<Crumbs>(Crumbs),
 		Of<Pager>(Pager),
 		Of<Tabs>(Tabs),
+		// A page fills in every form.
+		Of<Fillable>((fillable, html) =>
+		{
+			var buffer = new System.Buffers.ArrayBufferWriter<char>();
+			FormHtml.Write(fillable.Form, buffer, pueblo: false);
+			html.Write(new string(buffer.WrittenSpan));
+		}),
 		// A page follows every link.
 		Of<Linked>((linked, html) => html.Block(linked.Content)),
 		Of<Pictured>((pictured, html) =>

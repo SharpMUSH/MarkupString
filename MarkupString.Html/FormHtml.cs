@@ -1,0 +1,128 @@
+using System.Buffers;
+using System.Globalization;
+
+namespace MarkupString.Html;
+
+/// <summary>
+/// Writes a <see cref="FormMarkup"/> as an HTML form: for a page, or for a Pueblo client, which sends it back itself as
+/// <c>PUEBLOFORM ?id=…&amp;f1=…</c>.
+/// </summary>
+/// <remarks>
+/// Both carry the form's id in a hidden field named <see cref="FormMarkup.IdName"/> and each field under
+/// <see cref="FormMarkup.FieldName"/>, so whatever sends a page's form back sends what Pueblo would. Pueblo's HTML is
+/// older than labels, number boxes and buttons, so it gets each field's label as text, a text box for a number and a
+/// submit input; a page gets all three, and the checks a browser makes itself (<c>required</c>, <c>min</c>,
+/// <c>maxlength</c>), which the game makes again.
+/// </remarks>
+public static class FormHtml
+{
+	/// <summary>Writes <paramref name="form"/> to <paramref name="output"/>, for Pueblo when <paramref name="pueblo"/> is set.</summary>
+	public static void Write(FormMarkup form, IBufferWriter<char> output, bool pueblo)
+	{
+		ArgumentNullException.ThrowIfNull(form);
+		ArgumentNullException.ThrowIfNull(output);
+
+		if (pueblo) Tag(output, "form", ("method", "xch_cmd"));
+		else Tag(output, "form", ("class", "ms-form"), ("data-form", form.Id));
+		Tag(output, "input", ("type", "hidden"), ("name", FormMarkup.IdName), ("value", form.Id));
+		for (var index = 0; index < form.Fields.Length; index++)
+			Field(form.Fields[index], FormMarkup.FieldName(index), output, pueblo);
+		if (pueblo)
+		{
+			Tag(output, "input", ("type", "submit"), ("value", form.Button));
+		}
+		else
+		{
+			Tag(output, "button", ("type", "submit"), ("class", "ms-form-send"), ("title", form.Hint));
+			Encode(output, form.Button);
+			output.Write("</button>");
+		}
+		output.Write("</form>");
+	}
+
+	private static void Field(FormField field, string name, IBufferWriter<char> output, bool pueblo)
+	{
+		var check = field.Kind == FormFieldKind.Check;
+		if (pueblo)
+		{
+			if (!check)
+			{
+				Encode(output, field.Label);
+				output.Write(field.Required ? " *<br>" : "<br>");
+			}
+		}
+		else
+		{
+			Tag(output, "label", ("class", check ? "ms-form-field ms-form-check" : "ms-form-field"));
+			if (!check)
+			{
+				output.Write("<span class=\"ms-form-label\">");
+				Encode(output, field.Label);
+				output.Write("</span>");
+			}
+		}
+
+		var required = field.Required && !pueblo ? "required" : null;
+		var placeholder = pueblo ? null : field.Placeholder;
+		switch (field.Kind)
+		{
+			case FormFieldKind.Number:
+				Tag(output, "input", ("type", pueblo ? "text" : "number"), ("name", name), ("value", field.Value),
+					("min", pueblo ? null : Number(field.Min)), ("max", pueblo ? null : Number(field.Max)),
+					("placeholder", placeholder), ("required", required));
+				break;
+			case FormFieldKind.Choice:
+				Tag(output, "select", ("name", name), ("required", required));
+				if (!field.Required || field.Value is null) Option(output, string.Empty, field.Value is null);
+				foreach (var choice in field.Choices) Option(output, choice, string.Equals(choice, field.Value, StringComparison.OrdinalIgnoreCase));
+				output.Write("</select>");
+				break;
+			case FormFieldKind.Check:
+				Tag(output, "input", ("type", "checkbox"), ("name", name), ("value", "1"),
+					("checked", field.Value == "1" ? "checked" : null));
+				output.Write(" ");
+				if (!pueblo) output.Write("<span class=\"ms-form-label\">");
+				Encode(output, field.Label);
+				if (!pueblo) output.Write("</span>");
+				break;
+			case FormFieldKind.Long:
+				Tag(output, "textarea", ("name", name), ("rows", "4"), ("cols", pueblo ? "60" : null),
+					("maxlength", pueblo ? null : Number(field.Max)), ("placeholder", placeholder), ("required", required));
+				if (field.Value is not null) Encode(output, field.Value);
+				output.Write("</textarea>");
+				break;
+			default:
+				Tag(output, "input", ("type", "text"), ("name", name), ("value", field.Value), ("size", pueblo ? "40" : null),
+					("maxlength", Number(field.Max)), ("minlength", pueblo ? null : Number(field.Min)),
+					("placeholder", placeholder), ("required", required));
+				break;
+		}
+
+		output.Write(pueblo ? "<br>" : "</label>");
+	}
+
+	private static void Option(IBufferWriter<char> output, string choice, bool selected)
+	{
+		Tag(output, "option", ("value", choice), ("selected", selected ? "selected" : null));
+		Encode(output, choice);
+		output.Write("</option>");
+	}
+
+	private static string? Number(int? value) => value?.ToString(CultureInfo.InvariantCulture);
+
+	private static void Encode(IBufferWriter<char> output, string text) =>
+		MarkupTextRenderer.EncodeText(text, TextEncoding.Html, output);
+
+	private static void Tag(IBufferWriter<char> output, string name, params ReadOnlySpan<(string Name, string? Value)> attributes)
+	{
+		output.Write("<");
+		output.Write(name);
+		foreach (var (attribute, value) in attributes)
+		{
+			if (value is null) continue;
+			output.Write(" ");
+			output.Write(new HtmlAttribute(attribute, value).ToString());
+		}
+		output.Write(">");
+	}
+}

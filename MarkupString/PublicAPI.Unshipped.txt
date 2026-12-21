@@ -1174,3 +1174,76 @@ static MarkupString.Layout.GalleryItem.operator !=(MarkupString.Layout.GalleryIt
 static MarkupString.Layout.GalleryItem.operator ==(MarkupString.Layout.GalleryItem? left, MarkupString.Layout.GalleryItem? right) -> bool
 MarkupString.Layout.Frame.Background.get -> MarkupString.IMarkup?
 MarkupString.Layout.Frame.Background.init -> void
+MarkupString.FormField
+MarkupString.FormField.<Clone>$() -> MarkupString.FormField!
+MarkupString.FormField.Choices.get -> System.Collections.Immutable.ImmutableArray<string!>
+MarkupString.FormField.Choices.init -> void
+MarkupString.FormField.Deconstruct(out MarkupString.FormFieldKind Kind, out string! Label) -> void
+MarkupString.FormField.Equals(MarkupString.FormField? other) -> bool
+MarkupString.FormField.FormField(MarkupString.FormFieldKind Kind, string! Label) -> void
+MarkupString.FormField.Kind.get -> MarkupString.FormFieldKind
+MarkupString.FormField.Kind.init -> void
+MarkupString.FormField.Label.get -> string!
+MarkupString.FormField.Label.init -> void
+MarkupString.FormField.Max.get -> int?
+MarkupString.FormField.Max.init -> void
+MarkupString.FormField.Min.get -> int?
+MarkupString.FormField.Min.init -> void
+MarkupString.FormField.Placeholder.get -> string?
+MarkupString.FormField.Placeholder.init -> void
+MarkupString.FormField.Required.get -> bool
+MarkupString.FormField.Required.init -> void
+MarkupString.FormField.Value.get -> string?
+MarkupString.FormField.Value.init -> void
+MarkupString.FormFieldKind
+MarkupString.FormFieldKind.Check = 3 -> MarkupString.FormFieldKind
+MarkupString.FormFieldKind.Choice = 2 -> MarkupString.FormFieldKind
+MarkupString.FormFieldKind.Long = 4 -> MarkupString.FormFieldKind
+MarkupString.FormFieldKind.Number = 1 -> MarkupString.FormFieldKind
+MarkupString.FormFieldKind.Text = 0 -> MarkupString.FormFieldKind
+MarkupString.FormMarkup
+MarkupString.FormMarkup.<Clone>$() -> MarkupString.FormMarkup!
+MarkupString.FormMarkup.Button.get -> string!
+MarkupString.FormMarkup.Button.init -> void
+MarkupString.FormMarkup.Deconstruct(out string! Id, out string! Button, out System.Collections.Immutable.ImmutableArray<MarkupString.FormField!> Fields) -> void
+MarkupString.FormMarkup.Equals(MarkupString.FormMarkup? other) -> bool
+MarkupString.FormMarkup.Fields.get -> System.Collections.Immutable.ImmutableArray<MarkupString.FormField!>
+MarkupString.FormMarkup.Fields.init -> void
+MarkupString.FormMarkup.FormMarkup(string! Id, string! Button, System.Collections.Immutable.ImmutableArray<MarkupString.FormField!> Fields) -> void
+MarkupString.FormMarkup.Hint.get -> string?
+MarkupString.FormMarkup.Hint.init -> void
+MarkupString.FormMarkup.Id.get -> string!
+MarkupString.FormMarkup.Id.init -> void
+MarkupString.Layout.Fillable
+MarkupString.Layout.Fillable.Deconstruct(out MarkupString.FormMarkup! Form) -> void
+MarkupString.Layout.Fillable.Equals(MarkupString.Layout.Fillable? other) -> bool
+MarkupString.Layout.Fillable.Fillable(MarkupString.FormMarkup! Form) -> void
+MarkupString.Layout.Fillable.Form.get -> MarkupString.FormMarkup!
+MarkupString.Layout.Fillable.Form.init -> void
+MarkupString.Layout.Fillable.Otherwise.get -> MarkupString.Layout.Block?
+MarkupString.Layout.Fillable.Otherwise.init -> void
+MarkupString.Layout.Fillable.Shown(MarkupString.Layout.LayoutContext! context) -> MarkupString.Layout.Block?
+MarkupString.Layout.LayoutContext.Forms.get -> bool
+MarkupString.Layout.LayoutContext.Forms.init -> void
+const MarkupString.FormMarkup.IdName = "id" -> string!
+override MarkupString.FormField.Equals(object? obj) -> bool
+override MarkupString.FormField.GetHashCode() -> int
+override MarkupString.FormField.ToString() -> string!
+override MarkupString.FormMarkup.Equals(object? obj) -> bool
+override MarkupString.FormMarkup.GetHashCode() -> int
+override MarkupString.FormMarkup.ToString() -> string!
+override MarkupString.Layout.Fillable.<Clone>$() -> MarkupString.Layout.Fillable!
+override MarkupString.Layout.Fillable.Draw(MarkupString.Layout.LayoutContext! context, int width, System.Collections.Generic.IList<MarkupString.MarkupText!>! lines) -> void
+override MarkupString.Layout.Fillable.DrawLinear(MarkupString.Layout.LayoutContext! context, int width, System.Collections.Generic.IList<MarkupString.MarkupText!>! lines) -> void
+override MarkupString.Layout.Fillable.Equals(object? obj) -> bool
+override MarkupString.Layout.Fillable.GetHashCode() -> int
+override MarkupString.Layout.Fillable.MapText(System.Func<MarkupString.MarkupText!, MarkupString.MarkupText!>! map) -> MarkupString.Layout.Block!
+override MarkupString.Layout.Fillable.ToString() -> string!
+override sealed MarkupString.Layout.Fillable.Equals(MarkupString.Layout.Block? other) -> bool
+static MarkupString.FormField.operator !=(MarkupString.FormField? left, MarkupString.FormField? right) -> bool
+static MarkupString.FormField.operator ==(MarkupString.FormField? left, MarkupString.FormField? right) -> bool
+static MarkupString.FormMarkup.FieldName(int index) -> string!
+static MarkupString.FormMarkup.operator !=(MarkupString.FormMarkup? left, MarkupString.FormMarkup? right) -> bool
+static MarkupString.FormMarkup.operator ==(MarkupString.FormMarkup? left, MarkupString.FormMarkup? right) -> bool
+static MarkupString.Layout.Fillable.operator !=(MarkupString.Layout.Fillable? left, MarkupString.Layout.Fillable? right) -> bool
+static MarkupString.Layout.Fillable.operator ==(MarkupString.Layout.Fillable? left, MarkupString.Layout.Fillable? right) -> bool

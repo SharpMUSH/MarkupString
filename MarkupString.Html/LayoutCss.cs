@@ -151,6 +151,16 @@ public static class LayoutCss
 		".ms-gallery-link { display: block; }\n" +
 		".ms-gallery-image { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 0.4em; }\n" +
 		".ms-gallery-caption { text-align: center; white-space: pre-wrap; overflow-wrap: anywhere; }\n" +
+		".ms-form { display: grid; gap: 0.6em; margin: 0; white-space: normal; }\n" +
+		".ms-form-field { display: grid; gap: 0.2em; }\n" +
+		".ms-form-check { display: flex; align-items: center; gap: 1ch; }\n" +
+		".ms-form-label { font-weight: 600; }\n" +
+		".ms-form input:not([type=checkbox]), .ms-form select, .ms-form textarea { box-sizing: border-box; width: 100%; margin: 0; padding: 0.3em 0.8ch; font: inherit; color: inherit; background: color-mix(in srgb, currentColor 6%, Canvas); border: 1px solid color-mix(in srgb, currentColor 35%, transparent); border-radius: 0.3em; }\n" +
+		".ms-form textarea { resize: vertical; }\n" +
+		".ms-form input[type=checkbox] { margin: 0; accent-color: var(--ms-form-accent, currentColor); }\n" +
+		".ms-form-send { justify-self: start; margin: 0; padding: 0.35em 2ch; font: inherit; font-weight: 600; color: inherit; cursor: pointer; background: color-mix(in srgb, var(--ms-form-accent, currentColor) 14%, transparent); border: 1px solid color-mix(in srgb, var(--ms-form-accent, currentColor) 55%, transparent); border-radius: 0.3em; }\n" +
+		".ms-form-send:hover { background: color-mix(in srgb, var(--ms-form-accent, currentColor) 24%, transparent); }\n" +
+		".ms-form :focus-visible { outline: 2px solid var(--ms-form-accent, Highlight); outline-offset: 1px; }\n" +
 		".ms-stat { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0.5em 1ch; }\n" +
 		".ms-stat-value { font-size: 1.75em; font-weight: 700; line-height: 1.2; }\n" +
 		".ms-stat-label { opacity: 0.8; }\n" +

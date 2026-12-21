@@ -302,6 +302,14 @@ internal static class LayoutJson
 				w.Block("o", b.Otherwise);
 			},
 			r => new Linked(r.Block("c") ?? new Stack([])) { Otherwise = r.Block("o") }),
+		BlockCodec.Create<Fillable>("fillable",
+			(b, w) =>
+			{
+				w.Text("f", MarkupText.Point(b.Form));
+				w.Block("o", b.Otherwise);
+			},
+			r => new Fillable(r.Text("f")?.Runs.SelectMany(run => run.Markups).OfType<FormMarkup>().FirstOrDefault()
+				?? new FormMarkup(string.Empty, string.Empty, [])) { Otherwise = r.Block("o") }),
 		BlockCodec.Create<Disclosure>("disclosure",
 			(b, w) =>
 			{

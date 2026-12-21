@@ -25,7 +25,7 @@ internal sealed class ElementPuebloEmitter(Type markupType) : IMarkupEmitter
 	internal static readonly Type[] Types =
 	[
 		typeof(SoundMarkup), typeof(SoundStopMarkup), typeof(ClearScreenMarkup), typeof(PrefetchMarkup),
-		typeof(ImageMarkup), typeof(PaneMarkup), typeof(CommandMenuMarkup),
+		typeof(ImageMarkup), typeof(PaneMarkup), typeof(CommandMenuMarkup), typeof(FormMarkup),
 	];
 
 	/// <summary>The pane name Pueblo reads as "back to wherever text was going before".</summary>
@@ -100,6 +100,11 @@ internal sealed class ElementPuebloEmitter(Type markupType) : IMarkupEmitter
 
 			case CommandMenuMarkup menu:
 				WriteMenu(menu, body, context, output);
+				return;
+
+			// The client draws the form and sends it back as PUEBLOFORM ?id=…&f1=…, never as a command.
+			case FormMarkup form:
+				FormHtml.Write(form, output, pueblo: true);
 				return;
 
 			default:

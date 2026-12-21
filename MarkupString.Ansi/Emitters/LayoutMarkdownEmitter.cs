@@ -162,6 +162,10 @@ internal sealed class MarkdownLayoutWriter(MarkupRegistry registry, int width, b
 			case Linked linked:
 				if (linked.Otherwise is { } otherwise) Block(otherwise, chunks);
 				break;
+			// Markdown has no forms: what a client without them sees.
+			case Fillable fillable:
+				if (fillable.Otherwise is { } formless) Block(formless, chunks);
+				break;
 			// Markdown has no show/hide of its own: the closed form, so the content stays out of the text.
 			case Disclosure disclosure:
 				Block(disclosure.Closed, chunks);
