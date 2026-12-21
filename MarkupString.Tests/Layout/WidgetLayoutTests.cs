@@ -255,13 +255,35 @@ public class WidgetLayoutTests
 	{
 		var html = BlockLayout.Build(Growing(1, 3), 60).Render(MarkupFormat.Html, Registry);
 
-		// Drawn as text at 60 the columns are 11, 4 and 41 cells; the page gets them as shares of 56.
-		await Assert.That(html).Contains("<table class=\"ms-table ms-fill\"><colgroup><col style=\"width:20%\"><col style=\"width:7%\"><col style=\"width:73%\"></colgroup><thead><tr><th scope=\"col\">Name</th><th scope=\"col\" class=\"ms-p2 ms-nowrap\" style=\"text-align:right\">Idle</th><th scope=\"col\" class=\"ms-p3\">Doing</th>");
+		// Drawn as text at 60 the columns are 11, 4 and 41 cells. Idle keeps its 4 and its padding; Name and Doing
+		// grow, and share the 54 cells left of the 60 as 13 to 43.
+		await Assert.That(html).Contains("<table class=\"ms-table ms-fill\"><colgroup><col style=\"width:20.89%\"><col style=\"width:6ch\"><col style=\"width:69.1%\"></colgroup><thead><tr><th scope=\"col\">Name</th><th scope=\"col\" class=\"ms-p2 ms-nowrap\" style=\"text-align:right\">Idle</th><th scope=\"col\" class=\"ms-p3\">Doing</th>");
 		await Assert.That(BlockLayout.Build(Who(), 60).Render(MarkupFormat.Html, Registry)).DoesNotContain("<colgroup>")
 			.Because("a table that does not fill is as wide as its cells");
 		await Assert.That(LayoutCss.Fixed).Contains(".ms-table.ms-fill { width: 100%; }");
 		await Assert.That(LayoutCss.Fixed).Contains(".ms-table.ms-fill > colgroup { display: none; }")
 			.Because("on a page narrow enough to hide columns, their shares are given up");
+	}
+
+	[Test]
+	public async Task Table_InHtml_AColumnThatDoesNotGrowKeepsItsCells()
+	{
+		// A mail listing: From wraps but does not grow, so it keeps the 11 cells "Seidre-Zwei" takes as text,
+		// with its padding, rather than a share of the page that leaves the name a cell or two short.
+		var table = new Table(
+			[
+				new TableColumn(P("#")) { Alignment = Alignment.Right, Wrap = false },
+				new TableColumn(P("From")) { Min = 8, Max = 20 },
+				new TableColumn(P("Subject")) { Min = 10, Grow = 1 },
+				new TableColumn(P("Sent")) { Wrap = false },
+			],
+			[[P("1"), P("Seidre-Zwei"), P("Re: Testing"), P("Tue Dec 01 05:04")]]);
+
+		var html = BlockLayout.Build(table, 78).Render(MarkupFormat.Html, Registry);
+
+		// The text layout gives 1, 11, 44 and 16 cells. The others keep theirs with their padding, and Subject, the one
+		// column that grows, has what is left of the page.
+		await Assert.That(html).Contains("<colgroup><col style=\"width:3ch\"><col style=\"width:13ch\"><col><col style=\"width:18ch\"></colgroup>");
 	}
 
 	[Test]

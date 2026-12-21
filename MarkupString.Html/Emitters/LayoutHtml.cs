@@ -838,7 +838,7 @@ internal static class LayoutHtml
 		if (table.Striped) html.Write(" ms-striped");
 		if (fills) html.Write(" ms-fill");
 		html.Write("\">");
-		if (fills) Proportions(table.ColumnWidths(html.Context, html.Width), html);
+		if (fills) Proportions(columns, table.ColumnWidths(html.Context, html.Width), html);
 		html.Write("<thead><tr>");
 		foreach (var column in columns)
 		{
@@ -892,30 +892,56 @@ internal static class LayoutHtml
 	}
 
 	/// <summary>
-	/// A filling table's columns as shares of the page's width, in the proportions the text layout
-	/// draws them at, so the growing columns take the room and the rest keep theirs; a narrower page
-	/// squeezes them all alike. A column the text layout leaves out, or a table it draws as cards,
-	/// gets no share. Where a narrow page hides the less important columns, <see cref="LayoutCss"/> lets
-	/// the rest share the width as the browser sees fit, so a hidden column's share is not left empty.
+	/// A filling table's column widths. A column that does not grow keeps the cells the text layout gives it, in
+	/// <c>ch</c> with its padding, so a value that fits on one line in a terminal fits on one line on the page. A
+	/// growing column takes the rest of the table, so a page narrower than the layout squeezes it and leaves the
+	/// others whole; several share the rest in the proportions the text layout draws them at. A column the text layout
+	/// leaves out, or a table it draws as cards, gets no width. Where a narrow page hides the less important columns,
+	/// <see cref="LayoutCss"/> lets the rest share the width as the browser sees fit, so a hidden column's share is
+	/// not left empty.
 	/// </summary>
-	private static void Proportions(ImmutableArray<int> widths, HtmlLayoutWriter html)
+	/// <remarks>
+	/// A cell's padding (<c>1ch</c> each side) is inside the width a browser gives its column, and a table of
+	/// <c>n</c> columns has <c>n</c> paddings where its text has <c>n - 1</c> gaps: the two cells that makes over the
+	/// table's width come out of the growing columns. A browser meets a share of the table before a width in
+	/// <c>ch</c>, so a lone growing column has no width of its own, and shares are rounded down: a share too wide
+	/// takes cells from a column whose text then wraps.
+	/// </remarks>
+	private static void Proportions(ImmutableArray<TableColumn> columns, ImmutableArray<int> widths, HtmlLayoutWriter html)
 	{
-		var total = widths.Sum();
-		if (total == 0) return;
+		var shown = Enumerable.Range(0, widths.Length).Where(c => widths[c] > 0).ToList();
+		if (shown.Count == 0) return;
+		bool Grows(int c) => c < columns.Length && columns[c].Grow > 0;
+		var table = shown.Sum(c => widths[c]) + CellPadding * (shown.Count - 1);
+		var kept = shown.Where(c => !Grows(c)).Sum(c => widths[c] + CellPadding);
+		var growing = shown.Where(Grows).ToList();
+		var grown = growing.Sum(c => widths[c] + CellPadding);
 		html.Write("<colgroup>");
-		foreach (var width in widths)
+		for (var c = 0; c < widths.Length; c++)
 		{
-			if (width == 0)
+			if (widths[c] == 0 || (Grows(c) && growing.Count == 1))
 			{
 				html.Write("<col>");
 				continue;
 			}
 			html.Write("<col style=\"width:");
-			html.Write(Number((int)Math.Round(width * 100.0 / total)));
-			html.Write("%\">");
+			if (Grows(c))
+			{
+				var share = (widths[c] + CellPadding) * (double)Math.Max(0, table - kept) / grown / table;
+				html.Write(Decimal(Math.Floor(share * 10000) / 100));
+				html.Write("%\">");
+			}
+			else
+			{
+				html.Write(Number(widths[c] + CellPadding));
+				html.Write("ch\">");
+			}
 		}
 		html.Write("</colgroup>");
 	}
+
+	/// <summary>The cells of padding <see cref="LayoutCss"/> puts round a table cell's text, one each side.</summary>
+	private const int CellPadding = 2;
 
 	/// <summary>
 	/// A shaded block: its text clipped to the gradient, and its borders and rules drawn in it. A
