@@ -62,13 +62,10 @@ public static class FormHtml
 		}
 		else
 		{
-			Tag(output, "label", ("class", check ? "ms-form-field ms-form-check" : "ms-form-field"));
-			if (!check)
-			{
-				output.Write("<span class=\"ms-form-label\">");
-				Encode(output, field.Label);
-				output.Write("</span>");
-			}
+			// Each part is its own block with its own class, so a stylesheet can place or restyle any of them.
+			Tag(output, "label", ("class", $"ms-form-field ms-form-{KindName(field.Kind)}"));
+			if (!check) Label(output, field);
+			output.Write("<span class=\"ms-form-control\">");
 		}
 
 		var required = field.Required && !pueblo ? "required" : null;
@@ -93,10 +90,11 @@ public static class FormHtml
 			case FormFieldKind.Check:
 				Tag(output, "input", ("type", "checkbox"), ("name", name), ("value", "1"),
 					("checked", field.Value == "1" ? "checked" : null));
-				output.Write(" ");
-				if (!pueblo) output.Write("<span class=\"ms-form-label\">");
-				Encode(output, field.Label);
-				if (!pueblo) output.Write("</span>");
+				if (pueblo)
+				{
+					output.Write(" ");
+					Encode(output, field.Label);
+				}
 				break;
 			case FormFieldKind.Long:
 				Tag(output, "textarea", ("name", name), ("rows", "4"), ("cols", pueblo ? "60" : null),
@@ -112,6 +110,12 @@ public static class FormHtml
 				break;
 		}
 
+		if (!pueblo)
+		{
+			output.Write("</span>");
+			if (check) Label(output, field);
+		}
+
 		if (field.Hint is { Length: > 0 } hint)
 		{
 			output.Write(pueblo ? "<br><i>" : "<span class=\"ms-form-hint\">");
@@ -121,6 +125,23 @@ public static class FormHtml
 
 		output.Write(pueblo ? "<br>" : "</label>");
 	}
+
+	private static void Label(IBufferWriter<char> output, FormField field)
+	{
+		output.Write("<span class=\"ms-form-label\">");
+		Encode(output, field.Label);
+		output.Write("</span>");
+	}
+
+	/// <summary>The class word a field of <paramref name="kind"/> carries: <c>ms-form-text</c>, <c>ms-form-check</c>, …</summary>
+	private static string KindName(FormFieldKind kind) => kind switch
+	{
+		FormFieldKind.Number => "number",
+		FormFieldKind.Choice => "choice",
+		FormFieldKind.Check => "check",
+		FormFieldKind.Long => "long",
+		_ => "text",
+	};
 
 	private static void Option(IBufferWriter<char> output, string choice, bool selected)
 	{

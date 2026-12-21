@@ -14,6 +14,12 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   (labels to the left of their fields on a page), and a `Fillable`'s `Accent`, a colour layer the page's send button
   takes. Pueblo shows a hint in italics under its field.
 
+- Every part a page draws has a class of its own, for a stylesheet to restyle or move it: a form field's label,
+  control and hint (`ms-form-label`, `ms-form-control`, `ms-form-hint`), the field itself by kind (`ms-form-text`,
+  `ms-form-number`, `ms-form-choice`, `ms-form-check`, `ms-form-long`), a crumb (`ms-crumb`, `ms-crumb-current`), a
+  field's label and value (`ms-field-label`, `ms-field-value`), and the items of bullets, grids and trees
+  (`ms-bullet-item`, `ms-grid-item`, `ms-tree-item`, `ms-tree-branch`).
+
 - Seven layout blocks for the elements web pages use, each its web element in HTML and a text form everywhere else,
   with words alone for a screen reader: `Card` (a panel with a title, a footer under a divider and an optional
   background), `Stat` (a figure with its label and a note), `Steps` (stages done, under way and to come), `Timeline`

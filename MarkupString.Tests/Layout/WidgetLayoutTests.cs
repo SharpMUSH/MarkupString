@@ -67,7 +67,7 @@ public class WidgetLayoutTests
 	[Test]
 	public async Task Bullets_InHtml_AreAnOrderedList()
 		=> await Assert.That(BlockLayout.Build(List(BulletStyle.Roman, 3, "x"), 20).Render(MarkupFormat.Html, Registry))
-			.Contains("<ol class=\"ms-bullets ms-bullet-roman\" type=\"i\" start=\"3\"><li><div class=\"ms-text\">x</div></li></ol>");
+			.Contains("<ol class=\"ms-bullets ms-bullet-roman\" type=\"i\" start=\"3\"><li class=\"ms-bullet-item\"><div class=\"ms-text\">x</div></li></ol>");
 
 	[Test]
 	[Arguments(1, "a")]
@@ -110,7 +110,7 @@ public class WidgetLayoutTests
 	[Test]
 	public async Task Grid_InHtml_IsAColumnedList()
 		=> await Assert.That(BlockLayout.Build(new Grid(Names), 32).Render(MarkupFormat.Html, Registry))
-			.Contains("<ul class=\"ms-grid ms-down\" style=\"columns:8ch;column-gap:2ch\"><li>Mannaz</li>");
+			.Contains("<ul class=\"ms-grid ms-down\" style=\"columns:8ch;column-gap:2ch\"><li class=\"ms-grid-item\">Mannaz</li>");
 
 	/// <summary>The rule under the headings is drawn like the border around it: <c>-</c> under an ASCII one or for an ASCII reader.</summary>
 	[Test]

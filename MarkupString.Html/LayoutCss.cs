@@ -154,12 +154,12 @@ public static class LayoutCss
 		".ms-gallery-caption { text-align: center; white-space: pre-wrap; overflow-wrap: anywhere; }\n" +
 		".ms-form { display: grid; gap: 0.6em; margin: 0; white-space: normal; }\n" +
 		".ms-form-field { display: grid; gap: 0.2em; }\n" +
-		".ms-form-check { display: flex; align-items: center; gap: 1ch; }\n" +
+		".ms-form-label, .ms-form-hint { display: block; min-width: 0; }\n" +
+		".ms-form-control { display: grid; min-width: 0; }\n" +
 		".ms-form-label { font-weight: 600; }\n" +
 		".ms-form-hint { font-size: 0.9em; opacity: 0.75; }\n" +
-		".ms-form-check { flex-wrap: wrap; }\n" +
-		".ms-form-check .ms-form-label { flex: 1 1 0; min-width: 0; }\n" +
-		".ms-form-check .ms-form-hint { flex-basis: 100%; }\n" +
+		".ms-form-check { grid-template-columns: auto 1fr; align-items: center; column-gap: 1ch; }\n" +
+		".ms-form-check .ms-form-hint { grid-column: 1 / -1; }\n" +
 		".ms-form-beside .ms-form-field:not(.ms-form-check) { grid-template-columns: minmax(8ch, max-content) 1fr; align-items: baseline; column-gap: 1.5ch; }\n" +
 		".ms-form-beside .ms-form-field:not(.ms-form-check) .ms-form-hint { grid-column: 2; }\n" +
 		".ms-form input:not([type=checkbox]), .ms-form select, .ms-form textarea { box-sizing: border-box; width: 100%; margin: 0; padding: 0.3em 0.8ch; font: inherit; color: inherit; background: color-mix(in srgb, currentColor 6%, Canvas); border: 1px solid color-mix(in srgb, currentColor 35%, transparent); border-radius: 0.3em; }\n" +

@@ -255,7 +255,7 @@ internal static class LayoutHtml
 		var items = crumbs.Items.IsDefault ? [] : crumbs.Items;
 		for (var i = 0; i < items.Length; i++)
 		{
-			html.Write(i == items.Length - 1 ? "<li aria-current=\"page\">" : "<li>");
+			html.Write(i == items.Length - 1 ? "<li class=\"ms-crumb ms-crumb-current\" aria-current=\"page\">" : "<li class=\"ms-crumb\">");
 			html.Text(items[i]);
 			html.Write("</li>");
 		}
@@ -740,13 +740,13 @@ internal static class LayoutHtml
 		var head = separator.Trim(TrimType.TrimEnd);
 		foreach (var field in items)
 		{
-			html.Write("<div class=\"ms-field\"><dt>");
+			html.Write("<div class=\"ms-field\"><dt class=\"ms-field-label\">");
 			if (field.Label.Length > 0)
 			{
 				html.Text(field.Label);
 				if (!leader) html.Text(head);
 			}
-			html.Write("</dt><dd>");
+			html.Write("</dt><dd class=\"ms-field-value\">");
 			html.Block(field.Value);
 			html.Write("</dd></div>");
 		}
@@ -758,11 +758,11 @@ internal static class LayoutHtml
 		if (items.IsDefault) return;
 		foreach (var item in items)
 		{
-			html.Write("<li>");
+			html.Write("<li class=\"ms-tree-item\">");
 			html.Block(item.Content);
 			if (!item.Children.IsDefaultOrEmpty)
 			{
-				html.Write("<ul>");
+				html.Write("<ul class=\"ms-tree-branch\">");
 				TreeItems(item.Children, html);
 				html.Write("</ul>");
 			}
@@ -878,7 +878,7 @@ internal static class LayoutHtml
 		html.Write(">");
 		foreach (var item in bullets.Items.IsDefault ? [] : bullets.Items)
 		{
-			html.Write("<li>");
+			html.Write("<li class=\"ms-bullet-item\">");
 			if (bullets.Style == BulletStyle.Custom && bullets.Marker is { Length: > 0 } marker)
 			{
 				// A marker of the game's own is text, not CSS, so it keeps its colour and needs no escaping into a stylesheet.
@@ -903,7 +903,7 @@ internal static class LayoutHtml
 		html.Write("ch\">");
 		foreach (var item in grid.Items.IsDefault ? [] : grid.Items)
 		{
-			html.Write("<li>");
+			html.Write("<li class=\"ms-grid-item\">");
 			html.Text(item);
 			html.Write("</li>");
 		}
