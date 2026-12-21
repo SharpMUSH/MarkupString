@@ -163,8 +163,10 @@ public class GalleryAndBackdropTests
 	}
 
 	[Test]
-	public async Task Gallery_NamesALinkByItsCaptionWhenThePictureHasNoDescription()
-		=> await Assert.That(Html(new Gallery([new GalleryItem(new ImageMarkup("https://example.test/img/gull.png"), P("Gull"))])))
+	[Arguments(null)]
+	[Arguments("   ")]
+	public async Task Gallery_NamesALinkByItsCaptionWhenThePictureHasNoDescription(string? description)
+		=> await Assert.That(Html(new Gallery([new GalleryItem(new ImageMarkup("https://example.test/img/gull.png", description), P("Gull"))])))
 			.Contains("<img class=\"ms-gallery-image\" src=\"https://example.test/img/gull.png\" alt=\"Gull\" loading=\"lazy\">");
 
 	[Test]

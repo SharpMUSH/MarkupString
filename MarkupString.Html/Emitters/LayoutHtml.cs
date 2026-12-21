@@ -164,7 +164,7 @@ internal static class LayoutHtml
 				html.Attribute(image.Source);
 				html.Write("\" alt=\"");
 				// The picture is the link's only content, so it names the link: its description, else the caption, else its address.
-				html.Attribute(image.Description is { Length: > 0 } description ? description
+				html.Attribute(image.Description?.Trim() is { Length: > 0 } description ? description
 					: item.Caption.ToPlainText().Trim() is { Length: > 0 } caption ? caption
 					: image.Source);
 				html.Write("\" loading=\"lazy\"></a>");
@@ -172,7 +172,7 @@ internal static class LayoutHtml
 			else
 			{
 				html.Write("<div class=\"ms-text\">[");
-				html.Encode(image.Description is { Length: > 0 } description ? description : image.Source);
+				html.Encode(image.Description?.Trim() is { Length: > 0 } description ? description : image.Source);
 				html.Write("]</div>");
 			}
 			if (item.Caption.ToPlainText().Trim().Length > 0)
