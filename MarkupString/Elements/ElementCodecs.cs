@@ -144,6 +144,7 @@ internal static class ElementCodecs
 				w.WriteString("b", m.Button);
 				if (m.Hint is not null) w.WriteString("hi", m.Hint);
 				if (m.LabelsBeside) w.WriteBoolean("lb", true);
+				if (m.Status is not null) w.WriteString("st", m.Status);
 				w.WriteStartArray("f");
 				foreach (var field in m.Fields) WriteField(w, field);
 				w.WriteEndArray();
@@ -151,6 +152,7 @@ internal static class ElementCodecs
 			static e => new FormMarkup(String(e, "id") ?? string.Empty, String(e, "b") ?? string.Empty, Fields(e)) {
 				Hint = String(e, "hi"),
 				LabelsBeside = e.TryGetProperty("lb", out var beside) && beside.ValueKind == JsonValueKind.True,
+				Status = String(e, "st"),
 			}),
 		new Codec<HighlightMarkup>("highlight",
 			static (w, m) => w.WriteString("c", $"#{m.Color.R:x2}{m.Color.G:x2}{m.Color.B:x2}"),

@@ -89,7 +89,7 @@ public class FillableTests
 		await Assert.That(html).Contains("<label class=\"ms-form-field ms-form-text\"><span class=\"ms-form-label\">Character name</span><span class=\"ms-form-control\"><input type=\"text\" name=\"f1\" maxlength=\"30\" placeholder=\"Wren\" required=\"required\"></span></label>");
 		await Assert.That(html).Contains("<input type=\"number\" name=\"f2\" min=\"16\" max=\"99\">");
 		await Assert.That(html).Contains("<label class=\"ms-form-field ms-form-check\"><span class=\"ms-form-control\"><input type=\"checkbox\" name=\"f4\" value=\"1\" checked=\"checked\"></span><span class=\"ms-form-label\">I have read the theme</span></label>");
-		await Assert.That(html).Contains("<button type=\"submit\" class=\"ms-form-send\" title=\"+apps/submit\">Apply</button></form>");
+		await Assert.That(html).Contains("<button type=\"submit\" class=\"ms-form-send\" data-form-send=\"7f3a\" title=\"+apps/submit\">Apply</button></form>");
 		await Assert.That(html).DoesNotContain("@form 7f3a");
 	}
 
@@ -125,6 +125,18 @@ public class FillableTests
 		var back = MarkupTextSerializer.Deserialize(MarkupTextSerializer.Serialize(point, Registry), Registry);
 
 		await Assert.That(back.Runs[0].Markups.OfType<FormMarkup>().Single()).IsEqualTo(Apply);
+	}
+
+	[Test]
+	public async Task AStatus_MarksThePageForm_AndRoundTrips()
+	{
+		var form = Apply with { Status = "Completed!" };
+		var html = BlockLayout.Build(new Fillable(form), 40).Render(MarkupFormat.Html, Registry);
+
+		await Assert.That(html).Contains("<form class=\"ms-form ms-form-status-completed\" data-form=\"7f3a\" data-form-status=\"completed\">");
+		var point = MarkupText.Point(form);
+		var back = MarkupTextSerializer.Deserialize(MarkupTextSerializer.Serialize(point, Registry), Registry);
+		await Assert.That(back.Runs[0].Markups.OfType<FormMarkup>().Single().Status).IsEqualTo("Completed!");
 	}
 
 	private static Fillable Styled => new(new FormMarkup("9c1d", "Order", [

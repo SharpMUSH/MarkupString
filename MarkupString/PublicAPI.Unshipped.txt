@@ -1211,6 +1211,8 @@ MarkupString.FormMarkup.Fields.get -> System.Collections.Immutable.ImmutableArra
 MarkupString.FormMarkup.Fields.init -> void
 MarkupString.FormMarkup.FormMarkup(string! Id, string! Button, System.Collections.Immutable.ImmutableArray<MarkupString.FormField!> Fields) -> void
 MarkupString.FormMarkup.Hint.get -> string?
+MarkupString.FormMarkup.Status.get -> string?
+MarkupString.FormMarkup.Status.init -> void
 MarkupString.FormMarkup.Hint.init -> void
 MarkupString.FormMarkup.Id.get -> string!
 MarkupString.FormMarkup.Id.init -> void
