@@ -22,6 +22,9 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   show as words that do nothing. In a frame it is a section, as `Pictured` is; HTML always shows its content and
   Markdown its `Otherwise`.
 
+- `Frame.Background`, a layer painted behind the whole box as `Card.Background` is behind a card, left off for a screen
+  reader; a page tints the box with it.
+
 - `Card.Backdrop` and `Frame.Backdrop`, the address of a picture a page lays behind a card or a box under a veil
   (`--ms-backdrop-veil` at `--ms-backdrop-scrim`) that keeps its text readable. It is decoration: only a page that may
   load the picture draws it, and every other reader, a screen reader included, gets the card or box as before.

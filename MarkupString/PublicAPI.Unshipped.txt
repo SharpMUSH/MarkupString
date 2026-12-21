@@ -1172,3 +1172,5 @@ static MarkupString.Layout.Gallery.operator !=(MarkupString.Layout.Gallery? left
 static MarkupString.Layout.Gallery.operator ==(MarkupString.Layout.Gallery? left, MarkupString.Layout.Gallery? right) -> bool
 static MarkupString.Layout.GalleryItem.operator !=(MarkupString.Layout.GalleryItem? left, MarkupString.Layout.GalleryItem? right) -> bool
 static MarkupString.Layout.GalleryItem.operator ==(MarkupString.Layout.GalleryItem? left, MarkupString.Layout.GalleryItem? right) -> bool
+MarkupString.Layout.Frame.Background.get -> MarkupString.IMarkup?
+MarkupString.Layout.Frame.Background.init -> void

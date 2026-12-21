@@ -78,10 +78,12 @@ internal static class LayoutJson
 				WriteTitles(w, "tt", b.Titles);
 				WriteTitles(w, "bt", b.BottomTitles);
 				w.String("bk", b.Backdrop);
+				if (b.Background is { } background) w.Markup("bg", background);
 			},
 			r => new Frame(r.Block("b") ?? new Stack([]))
 			{
 				Backdrop = r.String("bk"),
+				Background = r.Markup("bg"),
 				Border = r.Border("bs"),
 				Title = r.Text("ti"),
 				TitleAlignment = r.Enum("ta", Alignment.Center),

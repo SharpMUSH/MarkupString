@@ -136,9 +136,12 @@ public static class LayoutCss
 		".ms-card-body > .ms-stack > .ms-figure:first-child, .ms-card-body > .ms-figure:first-child { margin: -0.5em -1.5ch 0.5em; }\n" +
 		".ms-card-body > .ms-stack > .ms-figure:first-child .ms-figure-image, .ms-card-body > .ms-figure:first-child .ms-figure-image { display: block; width: 100%; max-width: none; max-height: none; object-fit: cover; }\n" +
 		".ms-card-footer { padding: 0.4em 1.5ch; border-top: 1px solid var(--ms-separator, var(--ms-separator-default, color-mix(in srgb, currentColor 30%, transparent))); }\n" +
-		":has(> .ms-card-tinted) { display: block; }\n" +
+		":has(> .ms-card-tinted), :has(> .ms-box-tinted) { display: block; }\n" +
 		".ms-card-tinted { background: color-mix(in srgb, currentColor 14%, transparent); border-color: color-mix(in srgb, currentColor 45%, transparent); }\n" +
 		".ms-card-tinted > .ms-card-inner { color: var(--ms-card-text, var(--ms-text, CanvasText)); }\n" +
+		".ms-box-tinted { background: color-mix(in srgb, currentColor 14%, transparent); border-color: color-mix(in srgb, currentColor 45%, transparent); }\n" +
+		".ms-box-tinted > * { color: var(--ms-card-text, var(--ms-text, CanvasText)); }\n" +
+		".ms-box-tinted.ms-backdropped::before { background: color-mix(in srgb, color-mix(in srgb, currentColor 22%, var(--ms-backdrop-veil, Canvas)) var(--ms-backdrop-scrim, 72%), transparent); }\n" +
 		".ms-backdropped { position: relative; isolation: isolate; }\n" +
 		".ms-backdrop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; pointer-events: none; }\n" +
 		".ms-backdropped::before { content: \"\"; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: color-mix(in srgb, var(--ms-backdrop-veil, Canvas) var(--ms-backdrop-scrim, 72%), transparent); }\n" +

@@ -346,7 +346,11 @@ internal static class LayoutHtml
 			SideBar(border.Left, html);
 			html.Write("</span>");
 		}
-		FrameBox(frame, border, html);
+		// A background is the layer's own opening and closing round the box, as round a card.
+		var (open, close) = frame.Background is { } background ? Layer(background, html) : (string.Empty, string.Empty);
+		html.Write(open);
+		FrameBox(frame, border, html, tinted: open.Length > 0 || close.Length > 0);
+		html.Write(close);
 		if (side) html.Write("</div>");
 	}
 
@@ -366,13 +370,14 @@ internal static class LayoutHtml
 		html.Write(at < 0 ? bar : rendered[..at] + bar + rendered[(at + glyph.Length)..]);
 	}
 
-	private static void FrameBox(Frame frame, BorderStyle border, HtmlLayoutWriter html)
+	private static void FrameBox(Frame frame, BorderStyle border, HtmlLayoutWriter html, bool tinted = false)
 	{
 		var children = Pictured.Sections(frame.Body is Stack { Children.IsDefault: false } body ? body.Children : [frame.Body], PictureReader(html), html.Width).ToList();
 		var sectioned = Sectioned(border, children, html);
 		html.Write("<fieldset class=\"ms-box ms-border-");
 		html.Write(Css(border.Name));
 		if (sectioned) html.Write(" ms-sectioned");
+		if (tinted) html.Write(" ms-box-tinted");
 		// A box round nothing but a picture fits it: no padding, and no wider than the picture.
 		if (frame.Body is Figure { Float: FigureFloat.None, Beside: null } figure && html.AllowsImage(figure.Image.Source))
 			html.Write(" ms-box-picture");

@@ -92,10 +92,29 @@ public sealed record Frame(Block Body) : Block
 	/// </summary>
 	public string? Backdrop { get; init; }
 
+	/// <summary>
+	/// A layer that paints behind the whole box, edges and padding included, as a <see cref="Card.Background"/> does.
+	/// Left off for a screen reader.
+	/// </summary>
+	public IMarkup? Background { get; init; }
+
 	private Block[] Parts => Body is Stack { Children.IsDefault: false } stack ? [.. stack.Children] : [Body];
 
 	/// <inheritdoc/>
 	public override void Draw(LayoutContext context, int width, IList<MarkupText> lines)
+	{
+		ArgumentNullException.ThrowIfNull(lines);
+		if (Background is null)
+		{
+			DrawBox(context, width, lines);
+			return;
+		}
+		var drawn = new List<MarkupText>();
+		DrawBox(context, width, drawn);
+		foreach (var line in drawn) lines.Add(MarkupText.Wrap(Background, line));
+	}
+
+	private void DrawBox(LayoutContext context, int width, IList<MarkupText> lines)
 	{
 		var style = context.Paint(context.Border(Border));
 		var none = style.Name == BorderStyle.None.Name;

@@ -24,7 +24,7 @@ public class GalleryAndBackdropTests
 	private static string Html(Block block, int width = 40) => BlockLayout.Build(block, width).Render(MarkupFormat.Html, Registry);
 
 	private static Block RoundTrip(Block block) =>
-		BlockLayout.Blocks(MarkupTextSerializer.Deserialize(MarkupTextSerializer.Serialize(BlockLayout.Build(block, 40)))) switch
+		BlockLayout.Blocks(MarkupTextSerializer.Deserialize(MarkupTextSerializer.Serialize(BlockLayout.Build(block, 40), Registry), Registry)) switch
 		{
 			[Bounded { Content: var only }] => only,
 			[var only] => only,
@@ -81,6 +81,30 @@ public class GalleryAndBackdropTests
 		await Assert.That(html.IndexOf("<img class=\"ms-backdrop\"", StringComparison.Ordinal))
 			.IsGreaterThan(html.IndexOf("</legend>", StringComparison.Ordinal));
 	}
+
+	[Test]
+	public async Task Frame_PaintsItsBackgroundOnEveryLine()
+	{
+		var tint = AnsiMarkup.Create(background: new AnsiColor.Rgb(20, 40, 20));
+		var lines = BlockLayout.Lines(new Frame(P("Hi")) { Background = tint }, 20, LayoutContext.Default);
+
+		await Assert.That(lines.Count).IsEqualTo(3);
+		foreach (var line in lines) await Assert.That(line.Runs.All(run => run.Markups.Contains(tint)) && line.Runs.Sum(run => run.Length) == line.Length).IsTrue();
+	}
+
+	[Test]
+	public async Task Frame_LeavesItsBackgroundOutForAScreenReader()
+	{
+		var tint = AnsiMarkup.Create(background: new AnsiColor.Rgb(20, 40, 20));
+		var lines = BlockLayout.Lines(new Frame(P("Hi")) { Background = tint }, 20, new LayoutContext { Linear = true });
+
+		await Assert.That(lines.SelectMany(line => line.Runs).SelectMany(run => run.Markups)).DoesNotContain(tint);
+	}
+
+	[Test]
+	public async Task Frame_IsATintedBoxOnAPage()
+		=> await Assert.That(Html(new Frame(P("Hi")) { Background = AnsiMarkup.Create(foreground: new AnsiColor.Rgb(0x30, 0x60, 0x90)) }))
+			.Contains("ms-box-tinted");
 
 	[Test]
 	public async Task Gallery_WithoutPicturesIsEachDescriptionAndCaptionInTurn()
@@ -147,7 +171,7 @@ public class GalleryAndBackdropTests
 	{
 		yield return () => Portraits;
 		yield return () => new Card(P("Body")) { Title = P("T"), Backdrop = Coast };
-		yield return () => new Frame(P("Body")) { Title = P("T"), Backdrop = Coast };
+		yield return () => new Frame(P("Body")) { Title = P("T"), Backdrop = Coast, Background = AnsiMarkup.Create(background: new AnsiColor.Rgb(20, 40, 20)) };
 	}
 
 	[Test]
