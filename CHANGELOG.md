@@ -30,7 +30,8 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - `Tree.Layout`: `Down` and `Right` draw a tree as an org chart, as the outline when it does not fit. `Flex.Wrap`:
   as many items on each row as fit, the rows even, instead of every item stacking. `Table.Sortable`, `SortedBy`,
-  `Descending` and `Filterable`: sort buttons on the headings and a filter box on a page, the rows as given elsewhere.
+  `Descending` and `Filterable`: sort buttons on the headings and a filter box on a page, the rows as given elsewhere;
+  a cell holding a moment sorts by the moment.
 
 - Form looks: a field's `Hint` (a line of help under it) and `Width` (its box in characters), a form's `LabelsBeside`
   (labels to the left of their fields on a page), and a `Fillable`'s `Accent`, a colour layer the page's send button

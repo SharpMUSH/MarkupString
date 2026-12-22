@@ -328,6 +328,19 @@ public class WebPieceTests
 	}
 
 	[Test]
+	public async Task Table_SortsAMomentByWhenItIsNotByItsWords()
+	{
+		// In UTC the duel is on Thursday the 24th and the feast on Friday the 25th: "Fri" comes before "Thu" as words.
+		var table = new Table(
+			[new TableColumn(P("Event")), new TableColumn(P("When"))],
+			[[P("Feast"), new TextBlock(MarkupText.When(ChristmasEve, "UTC", TimeStyle.Date, ThreeDaysBefore))],
+				[P("Duel"), new TextBlock(MarkupText.When(ChristmasEve - 86_400_000, "UTC", TimeStyle.Date, ThreeDaysBefore))]])
+		{ Sortable = true, SortedBy = 2 };
+		var html = Html(table);
+		await Assert.That(html.IndexOf(">Duel<", StringComparison.Ordinal)).IsLessThan(html.IndexOf(">Feast<", StringComparison.Ordinal));
+	}
+
+	[Test]
 	public async Task Table_SortAndFilterSurviveTheSerializer()
 		=> await Assert.That(RoundTrip(Roster) is { Sortable: true, SortedBy: 2, Descending: true, Filterable: true }).IsTrue();
 

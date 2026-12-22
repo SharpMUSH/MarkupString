@@ -446,7 +446,11 @@ internal static partial class LayoutHtml
 	private static (double? Number, string Text) SortKey(Block? cell)
 	{
 		if (cell is null) return (null, string.Empty);
-		var text = string.Join(' ', BlockLayout.Lines(cell, 4096).Select(line => line.ToPlainText().Trim())).Trim();
+		var lines = BlockLayout.Lines(cell, 4096);
+		var text = string.Join(' ', lines.Select(line => line.ToPlainText().Trim())).Trim();
+		// A cell holding a moment sorts by the moment, not by the words it is written in ("overdue by 2 hours").
+		if (lines.SelectMany(line => line.Runs).SelectMany(run => run.Markups).OfType<TimeMarkup>().FirstOrDefault() is { } moment)
+			return (moment.Milliseconds, text);
 		var number = double.TryParse(text.Replace(",", string.Empty, StringComparison.Ordinal), NumberStyles.Float, CultureInfo.InvariantCulture, out var parsed) ? parsed : (double?)null;
 		return (number, text);
 	}
