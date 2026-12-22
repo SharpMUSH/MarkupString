@@ -84,6 +84,13 @@ public class MarkupWebTests
 				new FormField(FormFieldKind.Check, "Agree"),
 				new FormField(FormFieldKind.Long, "Story")]))
 			{ Otherwise = new TextBlock(MarkupText.Plain("Type @form 7f3a to fill it in.")) }, 40)),
+			["copy"] = Html(MarkupText.Copyable(MarkupText.Plain("ABC-123"))),
+			["tip"] = Html(MarkupText.Tip(MarkupText.Plain("DC"), MarkupText.Plain("Difficulty class"))),
+			["table"] = Html(BlockLayout.Build(new Table([new TableColumn(MarkupText.Plain("Name")), new TableColumn(MarkupText.Plain("Gold"))],
+				[[new TextBlock(MarkupText.Plain("Wren")), new TextBlock(MarkupText.Plain("40"))],
+				[new TextBlock(MarkupText.Plain("Ivo")), new TextBlock(MarkupText.Plain("120"))],
+				[new TextBlock(MarkupText.Plain("Ada")), new TextBlock(MarkupText.Plain("9"))]])
+			{ Sortable = true, Filterable = true }, 40)),
 			["rules"] = Html(BlockLayout.Build(new Stack([
 				new Rule(MarkupText.Plain("Single")) { Border = BorderStyle.Single },
 				new Rule(MarkupText.Plain("Heavy")) { Border = BorderStyle.Heavy },

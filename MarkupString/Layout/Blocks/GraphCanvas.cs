@@ -23,7 +23,10 @@ internal static class GraphCanvas
 			: node.Label).ToArray();
 		var boxWidth = labels.Select(label => label.DisplayWidth + 4).ToArray();
 		var across = graph.Direction is GraphDirection.Right or GraphDirection.Left;
-		var canvas = across ? Across(plan, boxWidth) : Downward(plan, boxWidth);
+		// A plain line (Mermaid's ---) reaches its node with no arrowhead.
+		var (_, edges) = graph.Known();
+		var headed = edges.Select(edge => edge.Line != GraphLine.Plain).ToArray();
+		var canvas = across ? Across(plan, boxWidth, headed) : Downward(plan, boxWidth, headed);
 
 		if (graph.Direction == GraphDirection.Up) canvas.FlipRows();
 		if (graph.Direction == GraphDirection.Left) canvas.FlipColumns();
@@ -39,10 +42,9 @@ internal static class GraphCanvas
 	private static IEnumerable<MarkupText> Told(Graph graph, GraphPlan plan, LayoutContext context)
 	{
 		var (pairs, edges) = graph.Known();
-		var arrow = MarkupText.Plain(context.AsciiOnly ? " -> " : " → ");
 		foreach (var route in plan.Routes)
 			if (edges[route.Edge].Label is { } word && word.ToPlainText().Trim().Length > 0)
-				yield return MarkupText.Concat([graph.Nodes[pairs[route.Edge].From].Label, arrow, graph.Nodes[pairs[route.Edge].To].Label, MarkupText.Plain(": "), word]);
+				yield return MarkupText.Concat([graph.Nodes[pairs[route.Edge].From].Label, Graph.Joiner(edges[route.Edge], context.AsciiOnly), graph.Nodes[pairs[route.Edge].To].Label, MarkupText.Plain(": "), word]);
 		foreach (var e in plan.Back)
 		{
 			var said = MarkupText.Concat([graph.Nodes[pairs[e].From].Label, MarkupText.Plain(" links back to "), graph.Nodes[pairs[e].To].Label]);
@@ -53,7 +55,7 @@ internal static class GraphCanvas
 	}
 
 	/// <summary>Layers as rows, top to bottom.</summary>
-	private static Canvas Downward(GraphPlan plan, int[] boxWidth)
+	private static Canvas Downward(GraphPlan plan, int[] boxWidth, bool[] headed)
 	{
 		int Breadth(GraphPlan.Slot slot) => slot.IsNode ? boxWidth[slot.Node] : 1;
 		var centres = plan.Centres(slot => Breadth(slot), 2);
@@ -98,13 +100,13 @@ internal static class GraphCanvas
 				canvas.Line(middle, xa, middle, xb);
 				var reachesNode = i + 1 == route.Points.Count - 1;
 				canvas.Line(middle, xb, reachesNode ? Top(lb) - 1 : Top(lb), xb);
-				if (reachesNode) canvas.Arrow(Top(lb) - 1, xb, Down);
+				if (reachesNode && headed[route.Edge]) canvas.Arrow(Top(lb) - 1, xb, Down);
 			}
 		return canvas;
 	}
 
 	/// <summary>Layers as columns, left to right.</summary>
-	private static Canvas Across(GraphPlan plan, int[] boxWidth)
+	private static Canvas Across(GraphPlan plan, int[] boxWidth, bool[] headed)
 	{
 		var centres = plan.Centres(slot => slot.IsNode ? 3 : 1, 1);
 		int Row(int layer, int position)
@@ -145,7 +147,7 @@ internal static class GraphCanvas
 				canvas.Line(ya, turn, yb, turn);
 				var reachesNode = i + 1 == route.Points.Count - 1;
 				canvas.Line(yb, turn, yb, reachesNode ? left[lb] - 1 : left[lb]);
-				if (reachesNode) canvas.Arrow(yb, left[lb] - 1, RightSide);
+				if (reachesNode && headed[route.Edge]) canvas.Arrow(yb, left[lb] - 1, RightSide);
 			}
 		return canvas;
 	}
@@ -267,7 +269,8 @@ internal static class GraphCanvas
 
 				for (var c = 0; c < Columns; c++)
 				{
-					if (labelAt.TryGetValue((r, c), out var label))
+					// An empty label takes no cells: the line under it is drawn instead.
+					if (labelAt.TryGetValue((r, c), out var label) && label.DisplayWidth > 0)
 					{
 						Flush();
 						parts.Add(label);

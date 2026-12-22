@@ -103,28 +103,36 @@ public sealed class GraphPlan
 		var order = new List<int>(count);
 		var queue = new Queue<int>();
 
-		void From(int node)
+		void Seed(int node)
 		{
 			if (seen[node]) return;
 			seen[node] = true;
 			queue.Enqueue(node);
+		}
+
+		void Drain()
+		{
 			while (queue.TryDequeue(out var at))
 			{
 				order.Add(at);
-				foreach (var e in outgoing[at])
-				{
-					var next = edges[e].To;
-					if (seen[next]) continue;
-					seen[next] = true;
-					queue.Enqueue(next);
-				}
+				foreach (var e in outgoing[at]) Seed(edges[e].To);
 			}
 		}
 
-		foreach (var node in start) From(node);
+		// Every start node is read before anything one of them leads to.
+		foreach (var node in start) Seed(node);
+		Drain();
 		for (var node = 0; node < count; node++)
-			if (incoming[node] == 0) From(node);
-		for (var node = 0; node < count; node++) From(node);
+			if (incoming[node] == 0)
+			{
+				Seed(node);
+				Drain();
+			}
+		for (var node = 0; node < count; node++)
+		{
+			Seed(node);
+			Drain();
+		}
 		return [.. order];
 	}
 

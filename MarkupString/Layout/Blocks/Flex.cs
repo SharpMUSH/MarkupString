@@ -135,10 +135,15 @@ public sealed record Flex(ImmutableArray<Block> Items) : Block
 			}
 		if (most < 2) return null;
 
+		// Ten that fit four to a row are 4, 3 and 3: the rows differ by one at most, the longer ones first.
 		var rowCount = (Items.Length + most - 1) / most;
-		var perRow = (Items.Length + rowCount - 1) / rowCount;
 		var rows = new List<ImmutableArray<Block>>(rowCount);
-		for (var at = 0; at < Items.Length; at += perRow) rows.Add(Items.Slice(at, Math.Min(perRow, Items.Length - at)));
+		for (int r = 0, at = 0; r < rowCount; r++)
+		{
+			var count = Items.Length / rowCount + (r < Items.Length % rowCount ? 1 : 0);
+			rows.Add(Items.Slice(at, count));
+			at += count;
+		}
 		return rows;
 	}
 
@@ -149,7 +154,7 @@ public sealed record Flex(ImmutableArray<Block> Items) : Block
 	/// </summary>
 	private int Narrow(int[] widths, Sized[] sizes, int over)
 	{
-		var bounded = Enumerable.Range(0, sizes.Length).Where(i => Items[i] is Bounded).ToArray();
+		var bounded = Enumerable.Range(0, sizes.Length).Where(i => Items[i] is Bounded or Styled { Content: Bounded }).ToArray();
 		var spare = bounded.Sum(i => widths[i] - Math.Max(1, sizes[i].Min));
 		if (spare <= 0) return -over;
 		var take = Math.Min(over, spare);

@@ -4,7 +4,9 @@
 //   const output = attach(document.querySelector('#output'), { send: command => socket.send(command) });
 //
 // It runs command links and menus, plays and stops sounds, rings the bell, clears, expires links, keeps
-// variables and the gauges that show them, and moves pane text to its pane. Every effect is first raised
+// variables and the gauges that show them, and moves pane text to its pane. It also works the pieces a layout
+// draws for a browser: a copy button copies, a sortable table's headings sort its rows, a table's filter box
+// hides the rows that lack its words, and a tip shows its note while it is pointed at or focused. Every effect is first raised
 // on its element as a cancelable `ms:<effect>` DOM event, then offered to plugins, then to the host's
 // option of the same name, and only then given the default behaviour, so a host can take over any of them.
 
@@ -33,8 +35,8 @@ const TRANSIENT = new Set(['sound', 'sound-stop', 'bell', 'relocate', 'login']);
  * - sounds: false to play nothing. soundBase: the address relative sound names resolve against.
  * - replay: true to also play sounds and ring bells in output already on the page.
  * - panes: { name: element } or a function (name, title) => element, for pane text.
- * - bell, clear, expire, relocate, login, variable, pane, sound, 'sound-stop', command, menu, form:
- *   a function (detail, element) that replaces that effect's default behaviour.
+ * - bell, clear, expire, relocate, login, variable, pane, sound, 'sound-stop', command, menu, form, copy, sort,
+ *   filter, tip: a function (detail, element) that replaces that effect's default behaviour.
  */
 export function attach(root, options = {}) {
   return new MarkupRuntime(root, options);
@@ -76,9 +78,17 @@ export class MarkupRuntime {
     this._onKey = event => this._key(event);
     this._onSubmit = event => this._submit(event);
     this._onOutside = event => { if (this._menu && !this._menu.contains(event.target)) this.closeMenu(); };
+    this._onInput = event => this._input(event);
+    this._onOver = event => this._hover(event, true);
+    this._onOut = event => this._hover(event, false);
     root.addEventListener('click', this._onClick);
     root.addEventListener('keydown', this._onKey);
     root.addEventListener('submit', this._onSubmit);
+    root.addEventListener('input', this._onInput);
+    root.addEventListener('mouseover', this._onOver);
+    root.addEventListener('mouseout', this._onOut);
+    root.addEventListener('focusin', this._onOver);
+    root.addEventListener('focusout', this._onOut);
     root.ownerDocument.addEventListener('mousedown', this._onOutside, true);
 
     this._observer = new MutationObserver(records => {
@@ -150,6 +160,11 @@ export class MarkupRuntime {
     this.root.removeEventListener('click', this._onClick);
     this.root.removeEventListener('keydown', this._onKey);
     this.root.removeEventListener('submit', this._onSubmit);
+    this.root.removeEventListener('input', this._onInput);
+    this.root.removeEventListener('mouseover', this._onOver);
+    this.root.removeEventListener('mouseout', this._onOut);
+    this.root.removeEventListener('focusin', this._onOver);
+    this.root.removeEventListener('focusout', this._onOut);
     this.root.ownerDocument.removeEventListener('mousedown', this._onOutside, true);
     this.closeMenu();
     this.stopSounds();
@@ -181,6 +196,22 @@ export class MarkupRuntime {
       this._openMenu(menu, event.clientX, event.clientY);
       return;
     }
+    const copy = target.closest('.ms-copy-button');
+    if (copy && this.root.contains(copy)) {
+      event.preventDefault();
+      this._effect('copy', copy, { text: copy.getAttribute('data-copy') ?? '' });
+      return;
+    }
+    const sort = target.closest('.ms-sortable .ms-sort');
+    if (sort && this.root.contains(sort)) {
+      event.preventDefault();
+      const th = sort.closest('th');
+      this._effect('sort', sort, {
+        column: th ? [...th.parentNode.children].indexOf(th) : -1,
+        descending: th?.getAttribute('aria-sort') === 'ascending',
+      });
+      return;
+    }
     const link = target.closest('a[xch_cmd]');
     if (link && this.root.contains(link)) {
       event.preventDefault();
@@ -191,6 +222,10 @@ export class MarkupRuntime {
   _key(event) {
     const target = event.target;
     if (!(target instanceof Element) || target.closest('.ms-menu-popup')) return;
+    if (event.key === 'Escape' && target.closest('.ms-tip')) {
+      this._tip(target.closest('.ms-tip'), false);
+      return;
+    }
     const activate = event.key === 'Enter' || event.key === ' ';
     const menuKey = event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey);
     if (!activate && !menuKey) return;
@@ -222,6 +257,29 @@ export class MarkupRuntime {
     this._effect('form', form, { id: form.getAttribute('data-form'), line: formLine(values), values: Object.fromEntries(values) });
   }
 
+  _input(event) {
+    const input = event.target;
+    if (!(input instanceof HTMLInputElement) || !input.matches('input.ms-filter') || !this.root.contains(input)) return;
+    this._effect('filter', input, { words: input.value.toLowerCase().split(/\s+/).filter(Boolean) });
+  }
+
+  // A tip's note shows while the pointer is over the tip or its note, or while the tip has focus.
+  _hover(event, entering) {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const tip = target.closest('.ms-tip');
+    if (!tip || !this.root.contains(tip)) return;
+    const next = event.relatedTarget;
+    if (!entering && next instanceof Element && tip.contains(next)) return;
+    this._tip(tip, entering);
+  }
+
+  _tip(tip, open) {
+    const note = tip.querySelector(':scope > .ms-tip-note');
+    if (!note) return;
+    this._effect('tip', tip, { open, note: tip.getAttribute('data-tip') ?? note.textContent });
+  }
+
   _openMenu(element, x, y) {
     const detail = {
       choices: parseChoices(element.getAttribute('data-commands')),
@@ -241,6 +299,56 @@ export class MarkupRuntime {
 
 // What each effect does when nothing took it over. `this` is the runtime.
 const DEFAULTS = {
+  copy({ text }, element) {
+    const done = () => {
+      element.setAttribute('data-copied', '');
+      element.setAttribute('aria-label', 'Copied');
+      clearTimeout(element._msCopied);
+      element._msCopied = setTimeout(() => {
+        element.removeAttribute('data-copied');
+        element.setAttribute('aria-label', 'Copy');
+      }, 1500);
+    };
+    navigator.clipboard?.writeText?.(text).then(done, () => {});
+  },
+  // Rows sort by the column's cells: numbers before words, a moment by when it is; rows that tie keep their order.
+  sort({ column, descending }, element) {
+    const th = element.closest('th');
+    const table = element.closest('table');
+    if (!th || !table || !table.tBodies.length || column < 0) return;
+    for (const heading of th.parentNode.children) {
+      if (heading.hasAttribute('aria-sort')) heading.setAttribute('aria-sort', 'none');
+    }
+    th.setAttribute('aria-sort', descending ? 'descending' : 'ascending');
+    const body = table.tBodies[0];
+    const rows = [...body.rows].map((row, index) => ({ row, index, key: cellKey(row.cells[column]) }));
+    rows.sort((a, b) => (descending ? -compareKeys(a.key, b.key) : compareKeys(a.key, b.key)) || a.index - b.index);
+    for (const { row } of rows) body.appendChild(row);
+  },
+  filter({ words }, element) {
+    const table = element.closest('.ms-table-wrap')?.querySelector('table');
+    if (!table || !table.tBodies.length) return;
+    for (const row of table.tBodies[0].rows) {
+      const text = row.textContent.toLowerCase();
+      row.hidden = !words.every(word => text.includes(word));
+    }
+  },
+  // The note is a manual popover, placed under its tip and kept on the screen.
+  tip({ open }, element) {
+    const note = element.querySelector(':scope > .ms-tip-note');
+    if (!note?.showPopover) return;
+    if (!open) {
+      if (note.matches(':popover-open')) note.hidePopover();
+      return;
+    }
+    if (!note.matches(':popover-open')) note.showPopover();
+    const box = element.getBoundingClientRect();
+    const view = element.ownerDocument.documentElement;
+    note.style.position = 'fixed';
+    note.style.margin = '0';
+    note.style.top = `${box.bottom + 4}px`;
+    note.style.left = `${Math.max(4, Math.min(box.left, view.clientWidth - note.offsetWidth - 4))}px`;
+  },
   form({ line }) {
     if (line) this.options.send?.(line);
   },
@@ -434,6 +542,23 @@ function read(effect, element) {
     default:
       return {};
   }
+}
+
+// A cell's sort key: the moment of a <time datetime> in it, else a number when it reads as one, else its words.
+function cellKey(cell) {
+  const text = (cell?.textContent ?? '').trim();
+  const moment = cell?.querySelector?.('time[datetime]');
+  const at = moment ? Date.parse(moment.getAttribute('datetime')) : NaN;
+  if (!Number.isNaN(at)) return { number: at, text: text.toLowerCase() };
+  const number = text.replace(/,/g, '');
+  return /^[-+]?(\d+\.?\d*|\.\d+)$/.test(number) ? { number: parseFloat(number), text } : { number: null, text: text.toLowerCase() };
+}
+
+function compareKeys(a, b) {
+  if (a.number !== null && b.number !== null) return a.number - b.number;
+  if (a.number !== null) return -1;
+  if (b.number !== null) return 1;
+  return a.text < b.text ? -1 : a.text > b.text ? 1 : 0;
 }
 
 function parseChoices(raw) {

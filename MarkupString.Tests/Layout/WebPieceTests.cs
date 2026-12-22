@@ -240,6 +240,50 @@ public class WebPieceTests
 	}
 
 	[Test]
+	public async Task Graph_ANodeWithNoLabelIsAnEmptyBox()
+	{
+		var graph = new Graph([new GraphNode("A", P("")), new GraphNode("B", P("Bee"))], [new GraphEdge("A", "B")]);
+		var lines = Lines(graph, 40);
+		await Assert.That(lines).Contains("│ Bee │");
+		await Assert.That(lines.Length).IsLessThan(20);
+	}
+
+	[Test]
+	public async Task Graph_APlainLineReachesItsNodeWithNoArrowhead()
+	{
+		var graph = new Graph([new GraphNode("A", P("Ant")), new GraphNode("B", P("Bee"))], [new GraphEdge("A", "B") { Line = GraphLine.Plain }]);
+		await Assert.That(string.Join("\n", Lines(graph, 40))).DoesNotContain("▼");
+		await Assert.That(string.Join("\n", Lines(graph with { Direction = GraphDirection.Right }, 40))).DoesNotContain("▶");
+		await Assert.That(graph.Listed(Ascii, spoken: false).Select(line => line.ToPlainText())).IsEquivalentTo(new[] { "Ant - Bee", "Bee" }, TUnit.Assertions.Enums.CollectionOrdering.Matching);
+		await Assert.That(graph.Listed(Reader, spoken: true).Select(line => line.ToPlainText())).IsEquivalentTo(new[] { "Ant is joined to Bee" }, TUnit.Assertions.Enums.CollectionOrdering.Matching);
+	}
+
+	[Test]
+	public async Task Graph_EveryStartNodeIsReadBeforeWhatTheyLeadTo()
+	{
+		var graph = new Graph([new GraphNode("A", P("A")), new GraphNode("B", P("B")), new GraphNode("C", P("C"))],
+			[new GraphEdge("A", "C"), new GraphEdge("C", "B")])
+		{ Start = ["A", "B"] };
+		await Assert.That(graph.Plan().Order).IsEquivalentTo(new[] { 0, 1, 2 }, TUnit.Assertions.Enums.CollectionOrdering.Matching);
+	}
+
+	[Test]
+	public async Task Chart_AScaleFarFromZeroStillPlacesItsValues()
+	{
+		var chart = new Chart(ChartKind.Bar, [-1e20, -1e20]);
+		await Assert.That(chart.Share(-1e20)).IsEqualTo(0);
+		await Assert.That(Lines(chart, 40).Length).IsEqualTo(2);
+		await Assert.That(Lines(chart with { Kind = ChartKind.Spark }, 40)).IsEquivalentTo(new[] { "▁▁" });
+	}
+
+	[Test]
+	public async Task Chart_ALineWhoseAxisLeavesItNoRoomIsASpark()
+	{
+		var lines = Lines(new Chart(ChartKind.Line, [0, 1e20]), 25);
+		await Assert.That(lines).IsEquivalentTo(new[] { "▁█" });
+	}
+
+	[Test]
 	public async Task Graph_SurvivesTheSerializer()
 	{
 		var back = RoundTrip(Skills with { Direction = GraphDirection.Right, Start = ["DUAL"] });
@@ -260,7 +304,7 @@ public class WebPieceTests
 			"        └───┬───┘",
 			"            │",
 			"     ┌──────┴─────┐",
-			"     ▼            ▼",
+			"     │            │",
 			"┌─────────┐  ┌─────────┐",
 			"│ Council │  │ Members │",
 			"└─────────┘  └─────────┘",
@@ -284,6 +328,25 @@ public class WebPieceTests
 		await Assert.That(Lines(Four, 80).Length).IsEqualTo(3);
 		await Assert.That(Lines(Four, 44).Length).IsEqualTo(6);
 		await Assert.That(Lines(Four, 30).Length).IsEqualTo(12);
+	}
+
+	[Test]
+	public async Task Flex_WrapRowsDifferByOneAtMost()
+	{
+		var ten = new Flex([.. new[] { "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten" }.Select(Tile)]) { Wrap = true };
+		var lines = Lines(ten, 80);
+		await Assert.That(lines.Any(line => line.Contains("Eight") && line.Contains("Ten"))).IsTrue();
+		await Assert.That(lines.Any(line => line.Contains("Five") && line.Contains("Seven") && !line.Contains("Eight"))).IsTrue();
+	}
+
+	[Test]
+	public async Task Flex_ANamedBoxNarrowsLikeAnUnnamedOne()
+	{
+		Block Box(string name) => new Bounded(new Card(P(name)) { Border = BorderStyle.Ascii }, 40);
+		var plain = new Flex([Box("Left"), Box("Right")]);
+		var named = new Flex([new Styled(Box("Left")) { Classes = ["a"] }, Box("Right")]);
+		await Assert.That(Lines(named, 78)).IsEquivalentTo(Lines(plain, 78), TUnit.Assertions.Enums.CollectionOrdering.Matching);
+		await Assert.That(Lines(plain, 78)[0].Contains("+", StringComparison.Ordinal) && Lines(plain, 78).Length < 6).IsTrue();
 	}
 
 	[Test]
@@ -314,6 +377,13 @@ public class WebPieceTests
 		var html = Html(Sheet);
 		await Assert.That(html).Contains("grid-template-areas:&#39;a0 a0&#39; &#39;a1 a2&#39;;grid-template-columns:repeat(2,minmax(0,1fr))");
 		await Assert.That(html.IndexOf("grid-area:a0", StringComparison.Ordinal)).IsLessThan(html.IndexOf("grid-area:a2", StringComparison.Ordinal));
+	}
+
+	[Test]
+	public async Task Areas_ARegionOnBothSidesOfEveryCutIsNeverDrawnTwice()
+	{
+		var crossed = new Areas([["a", "b"], ["b", "a"]], [new AreaItem("a", P("Ay")), new AreaItem("b", P("Bee"))]);
+		await Assert.That(Lines(crossed, 40)).IsEquivalentTo(new[] { "Ay", "Bee" }, TUnit.Assertions.Enums.CollectionOrdering.Matching);
 	}
 
 	[Test]

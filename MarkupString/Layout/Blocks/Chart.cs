@@ -60,16 +60,24 @@ public sealed record Chart(ChartKind Kind, ImmutableArray<double> Values) : Bloc
 		var values = Values.IsDefaultOrEmpty ? [0] : Values;
 		var floor = Min ?? Math.Min(0, values.Min());
 		var ceiling = Max ?? values.Max();
-		if (ceiling <= floor) ceiling = floor + 1;
+		// Far from zero, floor + 1 is floor again: the step grows with the floor so the two stay apart.
+		if (ceiling <= floor) ceiling = floor + Math.Max(1, Math.Abs(floor) * 1e-9);
 		return (floor, ceiling);
 	}
 
 	/// <summary>Where <paramref name="value"/> sits on the scale, from 0 to 1.</summary>
-	public double Share(double value)
+	public double Share(double value) => Share(value, Scale());
+
+	/// <summary>Where <paramref name="value"/> sits on <paramref name="scale"/>, from 0 to 1; a value the scale cannot place is at the bottom.</summary>
+	private static double Share(double value, (double Floor, double Ceiling) scale)
 	{
-		var (floor, ceiling) = Scale();
-		return Math.Clamp((value - floor) / (ceiling - floor), 0, 1);
+		var share = (value - scale.Floor) / (scale.Ceiling - scale.Floor);
+		return double.IsNaN(share) ? 0 : Math.Clamp(share, 0, 1);
 	}
+
+	/// <summary>How wide a line chart's axis numbers are: the wider of its top and bottom.</summary>
+	private static int AxisWidth((double Floor, double Ceiling) scale) =>
+		Math.Max(Number(scale.Ceiling).Length, Number(scale.Floor).Length);
 
 	/// <summary>A value as it is written: no more decimals than it has, up to two.</summary>
 	public static string Number(double value) =>
@@ -84,7 +92,8 @@ public sealed record Chart(ChartKind Kind, ImmutableArray<double> Values) : Bloc
 		ArgumentNullException.ThrowIfNull(context);
 		ArgumentNullException.ThrowIfNull(lines);
 		if (Values.IsDefaultOrEmpty) return;
-		var kind = width < SparkBelow ? ChartKind.Spark : Kind;
+		// A line whose axis numbers leave it no room to run is drawn as a spark too.
+		var kind = width < SparkBelow || (Kind == ChartKind.Line && width < AxisWidth(Scale()) + 1 + SparkBelow / 2) ? ChartKind.Spark : Kind;
 		switch (kind)
 		{
 			case ChartKind.Bar:
@@ -104,7 +113,8 @@ public sealed record Chart(ChartKind Kind, ImmutableArray<double> Values) : Bloc
 	{
 		var ladder = ascii ? AsciiRising : Rising;
 		var values = Resample(Math.Max(1, width));
-		return string.Concat(values.Select(value => ladder[(int)Math.Round(Share(value) * (ladder.Length - 1))]));
+		var scale = Scale();
+		return string.Concat(values.Select(value => ladder[(int)Math.Round(Share(value, scale) * (ladder.Length - 1))]));
 	}
 
 	/// <summary>The values fitted into <paramref name="cells"/>: as they are when they fit, else averaged in equal buckets.</summary>
@@ -130,10 +140,11 @@ public sealed record Chart(ChartKind Kind, ImmutableArray<double> Values) : Bloc
 		var numbers = Values.Select(Number).ToArray();
 		var numberWidth = numbers.Max(number => number.Length);
 		var room = Math.Max(1, width - (labelWidth > 0 ? labelWidth + 1 : 0) - numberWidth - 1);
+		var scale = Scale();
 		for (var i = 0; i < Values.Length; i++)
 		{
 			var label = labelWidth > 0 ? MarkupText.Concat(BlockText.Fit(labels[i], labelWidth), MarkupText.Plain(" ")) : MarkupText.Empty;
-			var bar = context.Paint(Ink, MarkupText.Plain(Bar(Share(Values[i]) * room, context.AsciiOnly)));
+			var bar = context.Paint(Ink, MarkupText.Plain(Bar(Share(Values[i], scale) * room, context.AsciiOnly)));
 			lines.Add(BlockText.Fit(MarkupText.Concat([label, bar, MarkupText.Plain(" " + numbers[i])]), width));
 		}
 	}
@@ -148,10 +159,11 @@ public sealed record Chart(ChartKind Kind, ImmutableArray<double> Values) : Bloc
 
 	private void DrawLine(LayoutContext context, int width, IList<MarkupText> lines)
 	{
-		var (floor, ceiling) = Scale();
+		var scale = Scale();
+		var (floor, ceiling) = scale;
 		var top = Number(ceiling);
 		var bottom = Number(floor);
-		var axis = Math.Max(top.Length, bottom.Length);
+		var axis = AxisWidth(scale);
 		var plot = Math.Max(1, width - axis - 1);
 		var values = Resample(plot);
 		var rows = new char[LineRows][];
@@ -161,7 +173,7 @@ public sealed record Chart(ChartKind Kind, ImmutableArray<double> Values) : Bloc
 		for (var i = 0; i < values.Length; i++)
 		{
 			var column = values.Length == 1 ? 0 : (int)Math.Round(i * (plot - 1.0) / (values.Length - 1));
-			var row = LineRows - 1 - (int)Math.Round(Share(values[i]) * (LineRows - 1));
+			var row = LineRows - 1 - (int)Math.Round(Share(values[i], scale) * (LineRows - 1));
 			rows[row][column] = dot;
 		}
 

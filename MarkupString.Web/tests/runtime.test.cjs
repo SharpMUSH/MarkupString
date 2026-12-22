@@ -112,6 +112,33 @@ const check = (ok, name, extra = '') => { console.log((ok ? 'PASS ' : 'FAIL ') +
   await page.click('form.ms-form .ms-form-send');
   check((await ev(() => sent.length)) === formSent, 'a required field left empty sends nothing');
 
+  await add('copy');
+  await ev(() => { window.copied = []; Object.defineProperty(navigator, 'clipboard', { value: { writeText: t => { copied.push(t); return Promise.resolve(); } }, configurable: true }); });
+  await page.click('.ms-copy-button'); await tick();
+  check(JSON.stringify(await ev(() => copied)) === '["ABC-123"]', 'copy button copies its text', JSON.stringify(await ev(() => copied)));
+  check(await ev(() => document.querySelector('.ms-copy-button').hasAttribute('data-copied')), 'copy button says it copied');
+
+  await add('tip');
+  check(!(await ev(() => document.querySelector('.ms-tip-note').matches(':popover-open'))), 'tip note starts closed');
+  await page.hover('.ms-tip');
+  check(await ev(() => document.querySelector('.ms-tip-note').matches(':popover-open')), 'tip note opens on hover');
+  await page.mouse.move(5, 590);
+  check(!(await ev(() => document.querySelector('.ms-tip-note').matches(':popover-open'))), 'tip note closes when the pointer leaves');
+  await page.focus('.ms-tip');
+  check(await ev(() => document.querySelector('.ms-tip-note').matches(':popover-open')), 'tip note opens on focus');
+  await page.keyboard.press('Escape');
+  check(!(await ev(() => document.querySelector('.ms-tip-note').matches(':popover-open'))), 'Escape closes the tip note');
+
+  await add('table');
+  const names = () => ev(() => [...document.querySelectorAll('.ms-sortable tbody tr')].filter(r => !r.hidden).map(r => r.cells[0].textContent.trim()).join(','));
+  const gold = await page.$$('.ms-sortable .ms-sort');
+  await gold[1].click();
+  check(await names() === 'Ada,Wren,Ivo', 'sort heading sorts numbers as numbers', await names());
+  await gold[1].click();
+  check(await names() === 'Ivo,Wren,Ada', 'second click sorts descending', await names());
+  await page.fill('input.ms-filter', 'wr');
+  check(await names() === 'Wren', 'filter hides rows without the words', await names());
+
   await add('clear');
   check(await ev(() => document.getElementById('out').children.length === 1 && document.getElementById('out').textContent.includes('fresh')), 'clear removes earlier lines');
 

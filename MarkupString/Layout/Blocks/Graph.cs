@@ -166,7 +166,6 @@ public sealed record Graph(ImmutableArray<GraphNode> Nodes, ImmutableArray<Graph
 		var plan = Plan();
 		var (pairs, edges) = Known();
 		var back = plan.Back.ToHashSet();
-		var arrow = MarkupText.Plain(context.AsciiOnly || spoken ? " -> " : " → ");
 		foreach (var node in plan.Order)
 		{
 			var leaving = Enumerable.Range(0, pairs.Count).Where(e => pairs[e].From == node && (!spoken || !back.Contains(e))).ToList();
@@ -177,16 +176,28 @@ public sealed record Graph(ImmutableArray<GraphNode> Nodes, ImmutableArray<Graph
 				continue;
 			}
 
-			var targets = leaving.Select(e => Target(edges[e], Nodes[pairs[e].To].Label)).ToList();
-			yield return spoken
-				? MarkupText.Concat([label, MarkupText.Plain(" leads to "), Said(targets)])
-				: MarkupText.Concat([label, arrow, MarkupText.Join(MarkupText.Plain(", "), targets)]);
+			// The lines with an arrowhead, then the plain ones, which lead nowhere in particular and are said so.
+			foreach (var plain in new[] { false, true })
+			{
+				var targets = leaving.Where(e => (edges[e].Line == GraphLine.Plain) == plain).Select(e => Target(edges[e], Nodes[pairs[e].To].Label)).ToList();
+				if (targets.Count == 0) continue;
+				yield return spoken
+					? MarkupText.Concat([label, MarkupText.Plain(plain ? " is joined to " : " leads to "), Said(targets)])
+					: MarkupText.Concat([label, Joiner(plain ? GraphLine.Plain : GraphLine.Arrow, context.AsciiOnly), MarkupText.Join(MarkupText.Plain(", "), targets)]);
+			}
 		}
 
 		if (!spoken) yield break;
 		foreach (var e in plan.Back)
 			yield return MarkupText.Concat([Nodes[pairs[e].From].Label, MarkupText.Plain(" links back to "), Target(edges[e], Nodes[pairs[e].To].Label)]);
 	}
+
+	/// <summary>What stands between two nodes written on a line: an arrow, or a dash for a plain line.</summary>
+	internal static MarkupText Joiner(GraphEdge edge, bool ascii) => Joiner(edge.Line, ascii);
+
+	private static MarkupText Joiner(GraphLine line, bool ascii) => MarkupText.Plain(line == GraphLine.Plain
+		? ascii ? " - " : " — "
+		: ascii ? " -> " : " → ");
 
 	private static MarkupText Target(GraphEdge edge, MarkupText label) =>
 		edge.Label is { } word && word.ToPlainText().Trim().Length > 0

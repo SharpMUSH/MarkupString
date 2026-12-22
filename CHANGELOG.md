@@ -70,13 +70,19 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   (`--ms-backdrop-veil` at `--ms-backdrop-scrim`) that keeps its text readable. It is decoration: only a page that may
   load the picture draws it, and every other reader, a screen reader included, gets the card or box as before.
 
+- `markupstring.js` works the layout pieces a page gets from `MarkupFormat.Html`: a copy button copies its text, a
+  sortable table's headings sort its rows (numbers as numbers, a moment by when it is), a table's filter box hides the
+  rows that lack its words, and a tip shows its note while it is pointed at or focused. Each is a cancelable effect
+  (`ms:copy`, `ms:sort`, `ms:filter`, `ms:tip`) a page can take over, like the others.
+
 - `Gallery`, pictures with a caption under each (`GalleryItem`). A page draws a grid of equal tiles, each picture a link
   to itself; a terminal that draws pictures puts as many tiles of `Tile` cells on a row as fit; every other reader gets
   each picture, or its description, with its caption under it; a screen reader hears each caption and description.
 
 ### Fixed
 
-- A gauge's label and value stay on one line in HTML; in a narrow column the bar gives way instead of the words.
+- A gauge's label and value stay on one line in HTML; in a narrow column the bar gives way first, then the label, which
+  ends in an ellipsis rather than spilling out of its box.
 - A graph's edge label in HTML sits on its edge; it was drawn up and to the left, over the node it leaves.
 - A table that fills its width keeps, in HTML, the width each column that does not grow needs for its text, so a name or
   subject that fits on one line in a terminal no longer wraps on the page. A column's share used to leave out its cell

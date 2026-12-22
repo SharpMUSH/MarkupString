@@ -65,28 +65,39 @@ public sealed record Areas(ImmutableArray<ImmutableArray<string>> Template, Immu
 
 	/// <summary>
 	/// The part of the template from <paramref name="top"/> to <paramref name="bottom"/> and <paramref name="left"/> to
-	/// <paramref name="right"/> as blocks: cut across between two rows no region crosses (a stack), else down between
-	/// two columns no region crosses (a flex row, each part as wide as its columns), else one region; null when the
-	/// regions there cannot be cut apart.
+	/// <paramref name="right"/> as blocks: cut across between two rows that share no region (a stack), else down between
+	/// two columns that share no region (a flex row, each part as wide as its columns), else one region; null when the
+	/// regions there cannot be cut apart, so that no region is drawn twice or left out.
 	/// </summary>
 	private Block? Cut(int top, int bottom, int left, int right)
+	{
+		var names = Names(top, bottom, left, right);
+		if (names.Count == 0) return null;
+		if (names.Count == 1) return Content(names.First());
+
+		for (var r = top + 1; r < bottom; r++)
+			if (Names(top, r, left, right) is var above && above.Count > 0 && !above.Overlaps(Names(r, bottom, left, right)))
+				return Split(Cut(top, r, left, right), Cut(r, bottom, left, right), above.Count < names.Count, across: false, right - left, right - left);
+
+		for (var c = left + 1; c < right; c++)
+			if (Names(top, bottom, left, c) is var before && before.Count > 0 && !before.Overlaps(Names(top, bottom, c, right)))
+				return Split(Cut(top, bottom, left, c), Cut(top, bottom, c, right), before.Count < names.Count, across: true, c - left, right - c);
+
+		return null;
+	}
+
+	/// <summary>The two parts of a cut joined; null when a part that holds a region could not itself be cut apart.</summary>
+	private Block? Split(Block? first, Block? second, bool secondHasRegions, bool across, int firstColumns, int secondColumns) =>
+		first is null || (secondHasRegions && second is null) ? null : Join(first, second, across, firstColumns, secondColumns);
+
+	/// <summary>The regions named in the part of the template from <paramref name="top"/> to <paramref name="bottom"/> and <paramref name="left"/> to <paramref name="right"/>.</summary>
+	private HashSet<string> Names(int top, int bottom, int left, int right)
 	{
 		var names = new HashSet<string>(StringComparer.Ordinal);
 		for (var r = top; r < bottom; r++)
 			for (var c = left; c < right; c++)
 				if (At(r, c) != ".") names.Add(At(r, c));
-		if (names.Count == 0) return null;
-		if (names.Count == 1) return Content(names.First());
-
-		for (var r = top + 1; r < bottom; r++)
-			if (Enumerable.Range(left, right - left).All(c => At(r - 1, c) != At(r, c) || At(r, c) == "."))
-				return Join(Cut(top, r, left, right), Cut(r, bottom, left, right), across: false, right - left, right - left);
-
-		for (var c = left + 1; c < right; c++)
-			if (Enumerable.Range(top, bottom - top).All(r => At(r, c - 1) != At(r, c) || At(r, c) == "."))
-				return Join(Cut(top, bottom, left, c), Cut(top, bottom, c, right), across: true, c - left, right - c);
-
-		return null;
+		return names;
 	}
 
 	private Block? Join(Block? first, Block? second, bool across, int firstColumns, int secondColumns)
