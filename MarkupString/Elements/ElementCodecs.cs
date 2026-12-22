@@ -44,6 +44,8 @@ internal static class ElementCodecs
 				if (m.Width is { } width) w.WriteNumber("w", width);
 				if (m.Height is { } height) w.WriteNumber("h", height);
 				if (m.Align is { } align) w.WriteString("a", align.ToString().ToLowerInvariant());
+				if (m.Classes is { } classes) w.WriteString("cl", classes);
+				if (m.Id is { } id) w.WriteString("id", id);
 				if (m.Row is { } row)
 				{
 					w.WriteNumber("r", row.Row);
@@ -67,6 +69,8 @@ internal static class ElementCodecs
 						FirstColumn = Int(e, "fc") ?? 0,
 					}
 					: null,
+				Classes = String(e, "cl"),
+				Id = String(e, "id"),
 			}),
 		new Codec<PaneMarkup>("pane",
 			static (w, m) =>
@@ -143,11 +147,15 @@ internal static class ElementCodecs
 				w.WriteString("id", m.Id);
 				w.WriteString("b", m.Button);
 				if (m.Hint is not null) w.WriteString("hi", m.Hint);
+				if (m.LabelsBeside) w.WriteBoolean("lb", true);
 				w.WriteStartArray("f");
 				foreach (var field in m.Fields) WriteField(w, field);
 				w.WriteEndArray();
 			},
-			static e => new FormMarkup(String(e, "id") ?? string.Empty, String(e, "b") ?? string.Empty, Fields(e)) { Hint = String(e, "hi") }),
+			static e => new FormMarkup(String(e, "id") ?? string.Empty, String(e, "b") ?? string.Empty, Fields(e)) {
+				Hint = String(e, "hi"),
+				LabelsBeside = e.TryGetProperty("lb", out var beside) && beside.ValueKind == JsonValueKind.True,
+			}),
 		new Codec<HighlightMarkup>("highlight",
 			static (w, m) => w.WriteString("c", $"#{m.Color.R:x2}{m.Color.G:x2}{m.Color.B:x2}"),
 			static e => new HighlightMarkup(Hex(String(e, "c")))),
@@ -157,6 +165,37 @@ internal static class ElementCodecs
 		new Codec<ElementMarkup>("element",
 			static (w, m) => w.WriteNumber("n", m.Number),
 			static e => new ElementMarkup(Int(e, "n") ?? 0)),
+		new Codec<TimeMarkup>("time",
+			static (w, m) =>
+			{
+				w.WriteNumber("ms", m.Milliseconds);
+				w.WriteString("z", m.Zone);
+				w.WriteString("st", TimeMarkup.StyleName(m.Style));
+				if (m.Pattern is not null) w.WriteString("p", m.Pattern);
+				if (m.Ahead is not null) w.WriteString("ah", m.Ahead);
+				if (m.Past is not null) w.WriteString("pa", m.Past);
+			},
+			static e => new TimeMarkup(
+				e.TryGetProperty("ms", out var ms) && ms.ValueKind == JsonValueKind.Number && ms.TryGetInt64(out var value)
+					? Math.Clamp(value, TimeMarkup.MinMilliseconds, TimeMarkup.MaxMilliseconds)
+					: 0,
+				String(e, "z") ?? "UTC",
+				Enum.TryParse<TimeStyle>(String(e, "st"), ignoreCase: true, out var style) ? style : TimeStyle.Both)
+			{
+				Pattern = String(e, "p"),
+				Ahead = String(e, "ah"),
+				Past = String(e, "pa"),
+			}),
+		new Codec<TipMarkup>("tip",
+			static (w, m) => w.WriteString("n", m.Note),
+			static e => new TipMarkup(String(e, "n") ?? string.Empty)),
+		new Codec<TipNoteMarkup>("tip-note",
+			static (w, m) => w.WriteString("n", m.Note),
+			static e => new TipNoteMarkup(String(e, "n") ?? string.Empty)),
+		new Codec<TipBracketMarkup>("tip-bracket", static (_, _) => { }, static _ => TipBracketMarkup.Instance),
+		new Codec<CopyMarkup>("copy",
+			static (w, m) => w.WriteString("t", m.Text),
+			static e => new CopyMarkup(String(e, "t") ?? string.Empty)),
 		new Codec<StandInMarkup>("standin",
 			static (w, m) => w.WriteString("t", m.Text),
 			static e => new StandInMarkup(String(e, "t") ?? string.Empty)),
@@ -213,6 +252,8 @@ internal static class ElementCodecs
 		if (field.Max is { } max) w.WriteNumber("mx", max);
 		if (field.Placeholder is not null) w.WriteString("p", field.Placeholder);
 		if (field.Value is not null) w.WriteString("v", field.Value);
+		if (field.Hint is not null) w.WriteString("h", field.Hint);
+		if (field.Width is { } width) w.WriteNumber("w", width);
 		w.WriteEndObject();
 	}
 
@@ -234,6 +275,8 @@ internal static class ElementCodecs
 				Max = Int(item, "mx"),
 				Placeholder = String(item, "p"),
 				Value = String(item, "v"),
+				Hint = String(item, "h"),
+				Width = Int(item, "w"),
 			});
 		}
 		return fields.ToImmutable();

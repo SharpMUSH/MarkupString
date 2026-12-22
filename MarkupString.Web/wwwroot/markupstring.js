@@ -4,7 +4,9 @@
 //   const output = attach(document.querySelector('#output'), { send: command => socket.send(command) });
 //
 // It runs command links and menus, plays and stops sounds, rings the bell, clears, expires links, keeps
-// variables and the gauges that show them, and moves pane text to its pane. Every effect is first raised
+// variables and the gauges that show them, and moves pane text to its pane. It also works the pieces a layout
+// draws for a browser: a copy button copies, a sortable table's headings sort its rows, a table's filter box
+// hides the rows that lack its words, and a tip shows its note while it is pointed at or focused. Every effect is first raised
 // on its element as a cancelable `ms:<effect>` DOM event, then offered to plugins, then to the host's
 // option of the same name, and only then given the default behaviour, so a host can take over any of them.
 
@@ -33,8 +35,8 @@ const TRANSIENT = new Set(['sound', 'sound-stop', 'bell', 'relocate', 'login']);
  * - sounds: false to play nothing. soundBase: the address relative sound names resolve against.
  * - replay: true to also play sounds and ring bells in output already on the page.
  * - panes: { name: element } or a function (name, title) => element, for pane text.
- * - bell, clear, expire, relocate, login, variable, pane, sound, 'sound-stop', command, menu, form:
- *   a function (detail, element) that replaces that effect's default behaviour.
+ * - bell, clear, expire, relocate, login, variable, pane, sound, 'sound-stop', command, menu, form, copy, sort,
+ *   filter, tip: a function (detail, element) that replaces that effect's default behaviour.
  */
 export function attach(root, options = {}) {
   return new MarkupRuntime(root, options);
@@ -76,10 +78,24 @@ export class MarkupRuntime {
     this._onKey = event => this._key(event);
     this._onSubmit = event => this._submit(event);
     this._onOutside = event => { if (this._menu && !this._menu.contains(event.target)) this.closeMenu(); };
+    this._onInput = event => this._input(event);
+    this._onOver = event => this._hover(event, true);
+    // Escape closes the open tips wherever focus is, so a note opened by pointing can be put away without moving.
+    this._onEscape = event => {
+      if (event.key !== 'Escape') return;
+      for (const note of this.root.querySelectorAll('.ms-tip > .ms-tip-note:popover-open')) this._tip(note.parentElement, false);
+    };
+    this._onOut = event => this._hover(event, false);
     root.addEventListener('click', this._onClick);
     root.addEventListener('keydown', this._onKey);
     root.addEventListener('submit', this._onSubmit);
+    root.addEventListener('input', this._onInput);
+    root.addEventListener('mouseover', this._onOver);
+    root.addEventListener('mouseout', this._onOut);
+    root.addEventListener('focusin', this._onOver);
+    root.addEventListener('focusout', this._onOut);
     root.ownerDocument.addEventListener('mousedown', this._onOutside, true);
+    root.ownerDocument.addEventListener('keydown', this._onEscape);
 
     this._observer = new MutationObserver(records => {
       for (const record of records) {
@@ -113,6 +129,7 @@ export class MarkupRuntime {
         this._effect(effect, element, read(effect, element));
       }
     }
+    for (const tip of matching(node, '.ms-tip')) describeTip(tip);
     for (const plugin of this._plugins) {
       if (!plugin.selector) continue;
       for (const element of matching(node, plugin.selector)) {
@@ -147,10 +164,18 @@ export class MarkupRuntime {
   /** Stops the runtime: no more effects, sounds stopped, listeners removed. */
   detach() {
     this._observer.disconnect();
+    for (const timer of this._tipClosing?.values() ?? []) clearTimeout(timer);
+    this._tipClosing?.clear();
     this.root.removeEventListener('click', this._onClick);
     this.root.removeEventListener('keydown', this._onKey);
     this.root.removeEventListener('submit', this._onSubmit);
+    this.root.removeEventListener('input', this._onInput);
+    this.root.removeEventListener('mouseover', this._onOver);
+    this.root.removeEventListener('mouseout', this._onOut);
+    this.root.removeEventListener('focusin', this._onOver);
+    this.root.removeEventListener('focusout', this._onOut);
     this.root.ownerDocument.removeEventListener('mousedown', this._onOutside, true);
+    this.root.ownerDocument.removeEventListener('keydown', this._onEscape);
     this.closeMenu();
     this.stopSounds();
   }
@@ -179,6 +204,22 @@ export class MarkupRuntime {
     if (menu && this.root.contains(menu) && !menu.classList.contains('ms-expired')) {
       event.preventDefault();
       this._openMenu(menu, event.clientX, event.clientY);
+      return;
+    }
+    const copy = target.closest('.ms-copy-button');
+    if (copy && this.root.contains(copy)) {
+      event.preventDefault();
+      this._effect('copy', copy, { text: copy.getAttribute('data-copy') ?? '' });
+      return;
+    }
+    const sort = target.closest('.ms-sortable .ms-sort');
+    if (sort && this.root.contains(sort)) {
+      event.preventDefault();
+      const th = sort.closest('th');
+      this._effect('sort', sort, {
+        column: th ? [...th.parentNode.children].indexOf(th) : -1,
+        descending: th?.getAttribute('aria-sort') === 'ascending',
+      });
       return;
     }
     const link = target.closest('a[xch_cmd]');
@@ -222,6 +263,42 @@ export class MarkupRuntime {
     this._effect('form', form, { id: form.getAttribute('data-form'), line: formLine(values), values: Object.fromEntries(values) });
   }
 
+  _input(event) {
+    const input = event.target;
+    if (!(input instanceof HTMLInputElement) || !input.matches('input.ms-filter') || !this.root.contains(input)) return;
+    this._effect('filter', input, { words: input.value.toLowerCase().split(/\s+/).filter(Boolean) });
+  }
+
+  // A tip's note shows while the pointer is over the tip or its note, or while the tip has focus.
+  _hover(event, entering) {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const tip = target.closest('.ms-tip');
+    if (!tip || !this.root.contains(tip)) return;
+    const next = event.relatedTarget;
+    if (!entering && next instanceof Element && tip.contains(next)) return;
+    clearTimeout(this._tipClosing?.get(tip));
+    this._tipClosing?.delete(tip);
+    if (entering) {
+      this._tip(tip, true);
+      return;
+    }
+    // Closed a moment later, and only if neither the pointer nor focus is still on the tip or its note, so the
+    // pointer can cross the gap to the note and leaving one does not close what the other holds open.
+    this._tipClosing ??= new Map();
+    this._tipClosing.set(tip, setTimeout(() => {
+      this._tipClosing.delete(tip);
+      if (!tip.isConnected || tip.matches(':hover') || tip.contains(tip.ownerDocument.activeElement)) return;
+      this._tip(tip, false);
+    }, 150));
+  }
+
+  _tip(tip, open) {
+    const note = tip.querySelector(':scope > .ms-tip-note');
+    if (!note) return;
+    this._effect('tip', tip, { open, note: tip.getAttribute('data-tip') ?? note.textContent });
+  }
+
   _openMenu(element, x, y) {
     const detail = {
       choices: parseChoices(element.getAttribute('data-commands')),
@@ -241,6 +318,82 @@ export class MarkupRuntime {
 
 // What each effect does when nothing took it over. `this` is the runtime.
 const DEFAULTS = {
+  // The button says it copied, and the status says so aloud. Where the clipboard is refused, the text is selected
+  // instead, so the reader can copy it themselves.
+  copy({ text }, element) {
+    const status = element.parentElement?.querySelector(':scope > .ms-copy-status');
+    const show = (state, words) => {
+      element.removeAttribute('data-copied');
+      element.removeAttribute('data-copy-failed');
+      element.setAttribute(state, '');
+      if (status) status.textContent = words;
+      clearTimeout(element._msCopied);
+      element._msCopied = setTimeout(() => {
+        element.removeAttribute(state);
+        if (status) status.textContent = '';
+      }, 1500);
+    };
+    const failed = () => {
+      selectCopyText(element);
+      show('data-copy-failed', 'Could not copy. The text is selected.');
+    };
+    const write = navigator.clipboard?.writeText?.(text);
+    if (write) write.then(() => show('data-copied', 'Copied'), failed);
+    else failed();
+  },
+  // Rows sort by the column's cells: numbers before words, a moment by when it is; rows that tie keep their order.
+  sort({ column, descending }, element) {
+    const th = element.closest('th');
+    const table = element.closest('table');
+    if (!th || !table || !table.tBodies.length || column < 0) return;
+    // A table in sets is one table drawn several times: every set's headings show the order, and the rows are shared out again.
+    const bodies = tableSet(table).map(each => each.tBodies[0]).filter(Boolean);
+    for (const each of tableSet(table)) {
+      const headings = each.tHead?.rows[0]?.cells ?? [];
+      for (const heading of headings) {
+        if (heading.hasAttribute('aria-sort')) heading.setAttribute('aria-sort', 'none');
+      }
+      headings[column]?.setAttribute('aria-sort', descending ? 'descending' : 'ascending');
+    }
+    const rows = bodies.flatMap(body => [...body.rows]).map((row, index) => ({ row, index, key: cellKey(row.cells[column]) }));
+    rows.sort((a, b) => (descending ? -compareKeys(a.key, b.key) : compareKeys(a.key, b.key)) || a.index - b.index);
+    rows.forEach(({ row }, at) => { row.dataset.msAt = at; });
+    shareRows(bodies, rows.map(({ row }) => row));
+  },
+  filter({ words }, element) {
+    const first = element.closest('.ms-table-wrap')?.querySelector('table');
+    if (!first) return;
+    const bodies = tableSet(first).map(each => each.tBodies[0]).filter(Boolean);
+    // In the order the rows were last sorted into, not where an earlier filter moved them.
+    const rows = bodies.flatMap(body => [...body.rows]).map((row, index) => ({ row, at: Number(row.dataset.msAt ?? index) }))
+      .sort((a, b) => a.at - b.at).map(({ row }) => row);
+    rows.forEach((row, at) => { row.dataset.msAt ??= at; });
+    for (const row of rows) {
+      const text = row.textContent.toLowerCase();
+      row.hidden = !words.every(word => text.includes(word));
+    }
+    // The rows still shown are shared out so the sets stay even.
+    const shown = rows.filter(row => !row.hidden).length;
+    if (bodies.length > 1) shareRows(bodies, [...rows.filter(row => !row.hidden), ...rows.filter(row => row.hidden)], shown);
+    const status = element.parentElement?.querySelector(':scope > .ms-filter-status');
+    if (status) status.textContent = filterStatus(words, shown, rows.length);
+  },
+  // The note is a manual popover, placed under its tip and kept on the screen.
+  tip({ open }, element) {
+    const note = element.querySelector(':scope > .ms-tip-note');
+    if (!note?.showPopover) return;
+    if (!open) {
+      if (note.matches(':popover-open')) note.hidePopover();
+      return;
+    }
+    if (!note.matches(':popover-open')) note.showPopover();
+    const box = element.getBoundingClientRect();
+    const view = element.ownerDocument.documentElement;
+    note.style.position = 'fixed';
+    note.style.margin = '0';
+    note.style.top = `${box.bottom + 4}px`;
+    note.style.left = `${Math.max(4, Math.min(box.left, view.clientWidth - note.offsetWidth - 4))}px`;
+  },
   form({ line }) {
     if (line) this.options.send?.(line);
   },
@@ -434,6 +587,63 @@ function read(effect, element) {
     default:
       return {};
   }
+}
+
+// The tables a table in sets is drawn as, in order; a table on its own is a set of one.
+// A tip is described by its note, so a screen reader gives the explanation with the text it explains.
+let tipNotes = 0;
+function describeTip(tip) {
+  const note = tip.querySelector(':scope > .ms-tip-note');
+  if (!note || tip.hasAttribute('aria-describedby')) return;
+  note.id ||= `ms-tip-note-${++tipNotes}`;
+  tip.setAttribute('aria-describedby', note.id);
+}
+
+// What a filter left: nothing while it is empty, so the status is quiet until someone types.
+function filterStatus(words, shown, total) {
+  if (words.length === 0) return '';
+  if (shown === 0) return 'No rows match.';
+  return `${shown} of ${total} rows`;
+}
+
+// Selects the text a copy button copies: everything in its .ms-copy before the button.
+function selectCopyText(button) {
+  const holder = button.parentElement;
+  const selection = button.ownerDocument.defaultView?.getSelection?.();
+  if (!holder || !selection || !holder.firstChild) return;
+  const range = button.ownerDocument.createRange();
+  range.setStartBefore(holder.firstChild);
+  range.setEndBefore(button);
+  selection.removeAllRanges();
+  selection.addRange(range);
+}
+
+function tableSet(table) {
+  const wrap = table.parentElement;
+  return wrap?.classList.contains('ms-sets') ? [...wrap.children].filter(child => child.tagName === 'TABLE') : [table];
+}
+
+// Puts rows into bodies in order, an even share of the first count (all of them unless given) in each; the rest go last.
+function shareRows(bodies, rows, shown = rows.length) {
+  const each = Math.max(1, Math.ceil(shown / bodies.length));
+  rows.forEach((row, index) => bodies[Math.min(bodies.length - 1, index < shown ? Math.floor(index / each) : bodies.length - 1)].appendChild(row));
+}
+
+// A cell's sort key: the moment of a <time datetime> in it, else a number when it reads as one, else its words.
+function cellKey(cell) {
+  const text = (cell?.textContent ?? '').trim();
+  const moment = cell?.querySelector?.('time[datetime]');
+  const at = moment ? Date.parse(moment.getAttribute('datetime')) : NaN;
+  if (!Number.isNaN(at)) return { number: at, text: text.toLowerCase() };
+  const number = text.replace(/,/g, '');
+  return /^[-+]?(\d+\.?\d*|\.\d+)$/.test(number) ? { number: parseFloat(number), text } : { number: null, text: text.toLowerCase() };
+}
+
+function compareKeys(a, b) {
+  if (a.number !== null && b.number !== null) return a.number - b.number;
+  if (a.number !== null) return -1;
+  if (b.number !== null) return 1;
+  return a.text < b.text ? -1 : a.text > b.text ? 1 : 0;
 }
 
 function parseChoices(raw) {

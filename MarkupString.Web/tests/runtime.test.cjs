@@ -112,6 +112,74 @@ const check = (ok, name, extra = '') => { console.log((ok ? 'PASS ' : 'FAIL ') +
   await page.click('form.ms-form .ms-form-send');
   check((await ev(() => sent.length)) === formSent, 'a required field left empty sends nothing');
 
+  await add('copy');
+  await ev(() => { window.copied = []; Object.defineProperty(navigator, 'clipboard', { value: { writeText: t => { copied.push(t); return Promise.resolve(); } }, configurable: true }); });
+  await page.click('.ms-copy-button'); await tick();
+  check(JSON.stringify(await ev(() => copied)) === '["ABC-123"]', 'copy button copies its text', JSON.stringify(await ev(() => copied)));
+  check(await ev(() => document.querySelector('.ms-copy-button').hasAttribute('data-copied')), 'copy button says it copied');
+  check(await ev(() => document.querySelector('.ms-copy-status').textContent) === 'Copied', 'copy status says it aloud');
+  await ev(() => Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('no')) }, configurable: true }));
+  await page.click('.ms-copy-button'); await tick();
+  check(await ev(() => getSelection().toString()) === 'ABC-123', 'a refused copy selects the text', await ev(() => getSelection().toString()));
+  check(await ev(() => document.querySelector('.ms-copy-button').hasAttribute('data-copy-failed')), 'a refused copy says so on the button');
+  await ev(() => getSelection().removeAllRanges());
+
+  await add('tip');
+  check(!(await ev(() => document.querySelector('.ms-tip-note').matches(':popover-open'))), 'tip note starts closed');
+  check(await ev(() => document.querySelector('.ms-tip').getAttribute('aria-describedby') === document.querySelector('.ms-tip-note').id && document.querySelector('.ms-tip-note').id !== ''), 'tip is described by its note');
+  await page.hover('.ms-tip');
+  check(await ev(() => document.querySelector('.ms-tip-note').matches(':popover-open')), 'tip note opens on hover');
+  await page.mouse.move(5, 590);
+  await page.waitForTimeout(250);
+  check(!(await ev(() => document.querySelector('.ms-tip-note').matches(':popover-open'))), 'tip note closes when the pointer leaves');
+  await page.hover('.ms-tip');
+  await page.mouse.move(5, 590);
+  await page.hover('.ms-tip');
+  await page.waitForTimeout(250);
+  check(await ev(() => document.querySelector('.ms-tip-note').matches(':popover-open')), 'tip note stays open when the pointer comes back in time');
+  await page.focus('.ms-tip');
+  await page.mouse.move(5, 590);
+  await page.waitForTimeout(250);
+  check(await ev(() => document.querySelector('.ms-tip-note').matches(':popover-open')), 'tip note stays open while the tip has focus');
+  await page.keyboard.press('Escape');
+  check(!(await ev(() => document.querySelector('.ms-tip-note').matches(':popover-open'))), 'Escape closes the tip note');
+  await ev(() => document.activeElement.blur());
+  await page.focus('.ms-tip');
+  check(await ev(() => document.querySelector('.ms-tip-note').matches(':popover-open')), 'tip note opens on focus');
+  await ev(() => document.activeElement.blur());
+  await page.waitForTimeout(250);
+  await page.hover('.ms-tip');
+  await page.keyboard.press('Escape');
+  check(!(await ev(() => document.querySelector('.ms-tip-note').matches(':popover-open'))), 'Escape closes a note opened by pointing');
+  await page.mouse.move(5, 590);
+  await page.waitForTimeout(250);
+
+  await add('table');
+  const names = () => ev(() => [...document.querySelectorAll('.ms-sortable tbody tr')].filter(r => !r.hidden).map(r => r.cells[0].textContent.trim()).join(','));
+  const gold = await page.$$('.ms-sortable .ms-sort');
+  await gold[1].click();
+  check(await names() === 'Ada,Wren,Ivo', 'sort heading sorts numbers as numbers', await names());
+  await gold[1].click();
+  check(await names() === 'Ivo,Wren,Ada', 'second click sorts descending', await names());
+  await page.fill('input.ms-filter', 'wr');
+  check(await names() === 'Wren', 'filter hides rows without the words', await names());
+  check(await ev(() => document.querySelector('.ms-filter-status').textContent) === '1 of 3 rows', 'filter status counts the rows left', await ev(() => document.querySelector('.ms-filter-status').textContent));
+  await page.fill('input.ms-filter', 'zz');
+  check(await ev(() => document.querySelector('.ms-filter-status').textContent) === 'No rows match.', 'filter status says when nothing is left');
+  await page.fill('input.ms-filter', '');
+  check(await ev(() => document.querySelector('.ms-filter-status').textContent) === '', 'an empty filter says nothing');
+
+  await add('sets');
+  const sets = () => ev(() => [...document.querySelectorAll('.ms-sets table')].map(t => [...t.tBodies[0].rows].filter(r => !r.hidden).map(r => r.cells[0].textContent.trim()).join(',')).join(' | '));
+  check(await sets() === 'Stealth,Arcana | Insight,History', 'a table in sets is drawn as one table per set', await sets());
+  await (await page.$$('.ms-sets .ms-sort'))[1].click();
+  check(await sets() === 'Insight,History | Arcana,Stealth', 'sorting shares the rows of every set out again', await sets());
+  check(await ev(() => [...document.querySelectorAll('.ms-sets th:nth-child(2)')].every(th => th.getAttribute('aria-sort') === 'ascending')), 'every set shows the order');
+  await page.fill('.ms-sets input.ms-filter', 'i');
+  check(await sets() === 'Insight | History', 'filtering keeps the sets even', await sets());
+  await page.fill('.ms-sets input.ms-filter', '');
+  check(await sets() === 'Insight,History | Arcana,Stealth', 'clearing the filter keeps the sorted order', await sets());
+
   await add('clear');
   check(await ev(() => document.getElementById('out').children.length === 1 && document.getElementById('out').textContent.includes('fresh')), 'clear removes earlier lines');
 
@@ -126,7 +194,13 @@ const check = (ok, name, extra = '') => { console.log((ok ? 'PASS ' : 'FAIL ') +
   await page.click('#dn a[xch_cmd]');
   check(JSON.stringify(await ev(() => calls)) === '[["OnEffect","bell",{}],["Send","look"]]', 'attachDotNet forwards', JSON.stringify(await ev(() => calls)));
 
+  await add('tip');
+  await page.hover('#out .ms-tip >> nth=-1');
+  await page.mouse.move(5, 590);
   await ev(() => rt.detach());
+  await page.waitForTimeout(250);
+  check(await ev(() => [...document.querySelectorAll('#out .ms-tip-note')].at(-1).matches(':popover-open')), 'detach drops a tip waiting to close');
+  await ev(() => [...document.querySelectorAll('#out .ms-tip-note')].at(-1).hidePopover());
   await add('cmd');
   const n = await ev(() => sent.length);
   await page.click('#out a[xch_cmd="look"]');

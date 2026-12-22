@@ -16,6 +16,12 @@ public sealed record Fillable(FormMarkup Form) : Block
 	/// <summary>What a reader whose client does not draw forms sees instead; none when null.</summary>
 	public Block? Otherwise { get; init; }
 
+	/// <summary>
+	/// A colour for the form's button, as a markup layer (a tone, a colour) whose foreground the button takes for its
+	/// text, edge and tint on a page; the page's own colour when null.
+	/// </summary>
+	public IMarkup? Accent { get; init; }
+
 	/// <inheritdoc/>
 	public override Block MapText(Func<MarkupText, MarkupText> map) => this with { Otherwise = Otherwise?.MapText(map) };
 

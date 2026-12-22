@@ -16,10 +16,23 @@ public sealed record Tree(ImmutableArray<TreeItem> Items) : Block
 	/// <summary>The characters the guide lines are drawn with; unset, the theme's.</summary>
 	public TreeGuide? Guide { get; init; }
 
+	/// <summary>
+	/// How it is drawn: an indented outline, or an org chart with the root on top (<see cref="TreeLayout.Down"/>) or at
+	/// the left (<see cref="TreeLayout.Right"/>). A terminal draws a chart that does not fit its width as the outline,
+	/// and a screen reader always hears the outline.
+	/// </summary>
+	public TreeLayout Layout { get; init; }
+
 	/// <inheritdoc/>
 	public override void Draw(LayoutContext context, int width, IList<MarkupText> lines)
 	{
 		if (Items.IsDefaultOrEmpty) return;
+		if (Layout != TreeLayout.Outline && Chart(context) is { } chart && GraphCanvas.Draw(chart, context) is { } drawn
+			&& drawn.Max(line => line.DisplayWidth) <= width)
+		{
+			lines.AddRange(drawn);
+			return;
+		}
 		var guide = context.Paint(context.Guide(Guide));
 		foreach (var item in Items) DrawItem(item, MarkupText.Empty, null, guide, context, width, lines);
 	}
@@ -50,6 +63,31 @@ public sealed record Tree(ImmutableArray<TreeItem> Items) : Block
 			DrawItem(item.Children[i], inner, i == item.Children.Length - 1, guide, context, width, lines);
 	}
 
+	/// <summary>
+	/// The tree as a <see cref="Graph"/> running the way <see cref="Layout"/> says, each item a node showing its content
+	/// on one line; null when it has more items than a terminal draws in boxes.
+	/// </summary>
+	internal Graph? Chart(LayoutContext context) => AsGraph(context, Graph.MaxDrawnNodes);
+
+	/// <summary>The tree as a <see cref="Graph"/>, as <see cref="Chart"/> makes it; null past <paramref name="limit"/> items.</summary>
+	public Graph? AsGraph(LayoutContext context, int limit)
+	{
+		var nodes = new List<GraphNode>();
+		var edges = new List<GraphEdge>();
+		void Add(TreeItem item, string? parent)
+		{
+			var id = nodes.Count.ToString(System.Globalization.CultureInfo.InvariantCulture);
+			var shown = MarkupText.Join(MarkupText.Space, context.Lines(item.Content, 4096).Select(line => line.Trim(TrimType.TrimBoth)));
+			nodes.Add(new GraphNode(id, shown));
+			if (parent is not null) edges.Add(new GraphEdge(parent, id) { Line = GraphLine.Plain });
+			if (!item.Children.IsDefaultOrEmpty) foreach (var child in item.Children) Add(child, id);
+		}
+
+		foreach (var item in Items) Add(item, null);
+		if (nodes.Count > limit) return null;
+		return new Graph([.. nodes], [.. edges]) { Direction = Layout == TreeLayout.Right ? GraphDirection.Right : GraphDirection.Down };
+	}
+
 	/// <summary>A reader hears the levels as indentation, not as line drawing: two spaces a level.</summary>
 	private static void Speak(TreeItem item, int depth, LayoutContext context, int width, IList<MarkupText> lines)
 	{
@@ -58,6 +96,19 @@ public sealed record Tree(ImmutableArray<TreeItem> Items) : Block
 		if (item.Children.IsDefaultOrEmpty) return;
 		foreach (var child in item.Children) Speak(child, depth + 2, context, width, lines);
 	}
+}
+
+/// <summary>How a <see cref="Tree"/> is drawn.</summary>
+public enum TreeLayout
+{
+	/// <summary>An indented outline, each level under its parent.</summary>
+	Outline,
+
+	/// <summary>An org chart, the root on top and each level in a row under it.</summary>
+	Down,
+
+	/// <summary>An org chart, the root at the left and each level in a column to its right.</summary>
+	Right,
 }
 
 /// <summary>One item of a <see cref="Tree"/> and the items under it.</summary>

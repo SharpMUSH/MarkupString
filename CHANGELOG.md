@@ -10,6 +10,61 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Moments in the reader's zone: `TimeMarkup` (`MarkupText.When`) marks text as a moment, written as its zone shows it
+  in a style (`Date`, `Time`, `Both`, `Relative`, `Countdown`), a `timefmt()` pattern or a named form (`iso`, `rfc`,
+  `short`, `long`), with its own words for a time to come or past (`due in`, `overdue by`). HTML writes a `<time>`
+  element in UTC for the page to show in the reader's zone. `MarkupText.WithTimesIn`, and `LayoutContext.Clock`
+  inside a layout, show every moment in a reader's zone for a renderer that knows it.
+
+- `MarkupText.Tip`: text with an explanation, which keeps its formatting. A page shows the explanation in a hover
+  card; every other reader gets `text (explanation)`.
+
+- `MarkupText.Copyable`: text a page puts a copy button after; every other reader gets the text alone. A status
+  says the copy aloud, and where the clipboard is refused the text is selected instead.
+
+- Web runtime: a tip is described by its note (`aria-describedby`), and Escape closes an open note wherever focus
+  is. A filter box says how many rows it leaves (`.ms-filter-status`). A relative moment is `aria-live="off"`, so a
+  live log does not read each tick. Blinking text and the bell's flash stop under `prefers-reduced-motion`. The copy
+  button's words are `--ms-copy-label`, `--ms-copied-label` and `--ms-copy-failed-label`.
+
+- Blocks: `Chart` (a spark, bars or a line; block characters, `#` without UTF-8, a spark under 20 cells, each label
+  and value read aloud), `Graph` (a directed graph placed in layers: boxes and curves on a page, boxes and lines in a
+  terminal up to 12 nodes that fit, else one line a node; loops told, never drawn), `Areas` (blocks in the named
+  regions of a template, a CSS grid on a page, cut into rows and columns in a terminal, in template order when
+  narrow), `Video` (a clip with controls on a page, its caption and address elsewhere) and `Styled` (classes and an id,
+  prefixed `ms-c-` and `ms-id-`, on the element a page draws a block as).
+
+- `ImageMarkup.Classes` and `ImageMarkup.Id`: class names and an id for a picture, written on its `<img>` with the
+  same `ms-c-` and `ms-id-` prefixes; a name that is not one is left off.
+
+- On a page each region of an `Areas` keeps its author's name, as its grid area and an `ms-area-<name>` class, and
+  the template is the `--ms-areas` property (with `--ms-area-columns`, `--ms-areas-gap`, `--ms-areas-row-gap`), so a
+  stylesheet can lay the same regions out another way by name. A name CSS cannot use is numbered instead.
+
+- `Areas.Joined`: the regions in one frame, their edges shared and each title set in the line above it, in a terminal
+  as on a page; `Areas.Border` picks the frame's lines. Panes too narrow to sit side by side stack in the same frame.
+
+- `Table.Sets`: a narrow table's rows in up to that many sets side by side, each under the headings, when they fit.
+  A page draws a table per set, which wrap under one another on a narrow screen; sorting and filtering share the rows
+  out again.
+
+- `Tree.Layout`: `Down` and `Right` draw a tree as an org chart, as the outline when it does not fit. `Flex.Wrap`:
+  as many items on each row as fit, the rows even, instead of every item stacking. `Table.Sortable`, `SortedBy`,
+  `Descending` and `Filterable`: sort buttons on the headings and a filter box on a page, the rows as given elsewhere;
+  a cell holding a moment sorts by the moment.
+
+- Form looks: a field's `Hint` (a line of help under it) and `Width` (its box in characters), a form's `LabelsBeside`
+  (labels to the left of their fields on a page), and a `Fillable`'s `Accent`, a colour layer the page's send button
+  takes. Pueblo shows a hint in italics under its field.
+
+- A page form's send button carries `data-form-send` with the form's id, so a page can find the form and its button.
+
+- Every part a page draws has a class of its own, for a stylesheet to restyle or move it: a form field's label,
+  control and hint (`ms-form-label`, `ms-form-control`, `ms-form-hint`), the field itself by kind (`ms-form-text`,
+  `ms-form-number`, `ms-form-choice`, `ms-form-check`, `ms-form-long`), a crumb (`ms-crumb`, `ms-crumb-current`), a
+  field's label and value (`ms-field-label`, `ms-field-value`), and the items of bullets, grids and trees
+  (`ms-bullet-item`, `ms-grid-item`, `ms-tree-item`, `ms-tree-branch`).
+
 - Seven layout blocks for the elements web pages use, each its web element in HTML and a text form everywhere else,
   with words alone for a screen reader: `Card` (a panel with a title, a footer under a divider and an optional
   background), `Stat` (a figure with its label and a note), `Steps` (stages done, under way and to come), `Timeline`
@@ -35,12 +90,20 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   (`--ms-backdrop-veil` at `--ms-backdrop-scrim`) that keeps its text readable. It is decoration: only a page that may
   load the picture draws it, and every other reader, a screen reader included, gets the card or box as before.
 
+- `markupstring.js` works the layout pieces a page gets from `MarkupFormat.Html`: a copy button copies its text, a
+  sortable table's headings sort its rows (numbers as numbers, a moment by when it is), a table's filter box hides the
+  rows that lack its words, and a tip shows its note while it is pointed at or focused. Each is a cancelable effect
+  (`ms:copy`, `ms:sort`, `ms:filter`, `ms:tip`) a page can take over, like the others.
+
 - `Gallery`, pictures with a caption under each (`GalleryItem`). A page draws a grid of equal tiles, each picture a link
   to itself; a terminal that draws pictures puts as many tiles of `Tile` cells on a row as fit; every other reader gets
   each picture, or its description, with its caption under it; a screen reader hears each caption and description.
 
 ### Fixed
 
+- A gauge's label and value stay on one line in HTML; in a narrow column the bar gives way first, then the label, which
+  ends in an ellipsis rather than spilling out of its box.
+- A graph's edge label in HTML sits on its edge; it was drawn up and to the left, over the node it leaves.
 - A table that fills its width keeps, in HTML, the width each column that does not grow needs for its text, so a name or
   subject that fits on one line in a terminal no longer wraps on the page. A column's share used to leave out its cell
   padding and came out two cells short. The growing columns take the rest, and a page narrower than the layout squeezes

@@ -61,6 +61,11 @@ public abstract record Block
 	public static implicit operator Block(MarkupText text) => new TextBlock(text);
 }
 
+/// <summary>Where and when a reader reads: what <see cref="LayoutContext.Clock"/> shows each moment by.</summary>
+/// <param name="Zone">The reader's time zone.</param>
+/// <param name="Now">The moment they read at, which a relative time counts from.</param>
+public sealed record ReaderClock(TimeZoneInfo Zone, DateTimeOffset Now);
+
 /// <summary>How wide a <see cref="Block"/> wants to be.</summary>
 /// <param name="Min">The fewest cells it can be drawn in without giving way.</param>
 /// <param name="Natural">The cells it takes when nothing holds it in.</param>
@@ -85,6 +90,13 @@ public sealed record LayoutContext
 	/// <see cref="BlockLayout.Relayout"/> apply it.
 	/// </summary>
 	public AsciiFold? Fold { get; init; }
+
+	/// <summary>
+	/// The reader's time zone and the moment they read at, so each moment (<see cref="TimeMarkup"/>) is shown in their
+	/// zone; null to show each as its author wrote it. <see cref="BlockLayout.Lines"/> and
+	/// <see cref="BlockLayout.Relayout"/> apply it.
+	/// </summary>
+	public ReaderClock? Clock { get; init; }
 
 	/// <summary>
 	/// The content alone in reading order, for a screen reader: no borders, fill or columns, each

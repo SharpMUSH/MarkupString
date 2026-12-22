@@ -84,6 +84,19 @@ public class MarkupWebTests
 				new FormField(FormFieldKind.Check, "Agree"),
 				new FormField(FormFieldKind.Long, "Story")]))
 			{ Otherwise = new TextBlock(MarkupText.Plain("Type @form 7f3a to fill it in.")) }, 40)),
+			["copy"] = Html(MarkupText.Copyable(MarkupText.Plain("ABC-123"))),
+			["tip"] = Html(MarkupText.Tip(MarkupText.Plain("DC"), MarkupText.Plain("Difficulty class"))),
+			["table"] = Html(BlockLayout.Build(new Table([new TableColumn(MarkupText.Plain("Name")), new TableColumn(MarkupText.Plain("Gold"))],
+				[[new TextBlock(MarkupText.Plain("Wren")), new TextBlock(MarkupText.Plain("40"))],
+				[new TextBlock(MarkupText.Plain("Ivo")), new TextBlock(MarkupText.Plain("120"))],
+				[new TextBlock(MarkupText.Plain("Ada")), new TextBlock(MarkupText.Plain("9"))]])
+			{ Sortable = true, Filterable = true }, 40)),
+			["sets"] = Html(BlockLayout.Build(new Table([new TableColumn(MarkupText.Plain("Skill")), new TableColumn(MarkupText.Plain("Bonus"))],
+				[[new TextBlock(MarkupText.Plain("Stealth")), new TextBlock(MarkupText.Plain("6"))],
+				[new TextBlock(MarkupText.Plain("Arcana")), new TextBlock(MarkupText.Plain("5"))],
+				[new TextBlock(MarkupText.Plain("Insight")), new TextBlock(MarkupText.Plain("1"))],
+				[new TextBlock(MarkupText.Plain("History")), new TextBlock(MarkupText.Plain("3"))]])
+			{ Sortable = true, Filterable = true, Sets = 2 }, 60)),
 			["rules"] = Html(BlockLayout.Build(new Stack([
 				new Rule(MarkupText.Plain("Single")) { Border = BorderStyle.Single },
 				new Rule(MarkupText.Plain("Heavy")) { Border = BorderStyle.Heavy },

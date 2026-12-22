@@ -44,6 +44,12 @@ public sealed record FormField(FormFieldKind Kind, string Label)
 	/// <summary>What the field holds to start with, or null for nothing (<c>1</c> ticks a tick box).</summary>
 	public string? Value { get; init; }
 
+	/// <summary>A line of help shown under the field, or null.</summary>
+	public string? Hint { get; init; }
+
+	/// <summary>How many characters wide the field's box is drawn; as wide as the form when null.</summary>
+	public int? Width { get; init; }
+
 	/// <summary>Value equality, the choices compared item by item.</summary>
 	public bool Equals(FormField? other) =>
 		other is not null
@@ -54,7 +60,9 @@ public sealed record FormField(FormFieldKind Kind, string Label)
 		&& Min == other.Min
 		&& Max == other.Max
 		&& string.Equals(Placeholder, other.Placeholder, StringComparison.Ordinal)
-		&& string.Equals(Value, other.Value, StringComparison.Ordinal);
+		&& string.Equals(Value, other.Value, StringComparison.Ordinal)
+		&& string.Equals(Hint, other.Hint, StringComparison.Ordinal)
+		&& Width == other.Width;
 
 	/// <inheritdoc/>
 	public override int GetHashCode()
@@ -88,6 +96,9 @@ public sealed record FormMarkup(string Id, string Button, ImmutableArray<FormFie
 	/// <summary>What sending the form does, shown over its button; none when null.</summary>
 	public string? Hint { get; init; }
 
+	/// <summary>Whether a page puts each label to the left of its field, rather than above it.</summary>
+	public bool LabelsBeside { get; init; }
+
 	/// <summary>The name a client sends field <paramref name="index"/> (from 0) under: <c>f1</c> for the first.</summary>
 	public static string FieldName(int index) => $"f{index + 1}";
 
@@ -100,6 +111,7 @@ public sealed record FormMarkup(string Id, string Button, ImmutableArray<FormFie
 		&& string.Equals(Id, other.Id, StringComparison.Ordinal)
 		&& string.Equals(Button, other.Button, StringComparison.Ordinal)
 		&& string.Equals(Hint, other.Hint, StringComparison.Ordinal)
+		&& LabelsBeside == other.LabelsBeside
 		&& Fields.AsSpan().SequenceEqual(other.Fields.AsSpan());
 
 	/// <inheritdoc/>

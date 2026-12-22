@@ -127,6 +127,8 @@ public static class LayoutCss
 		".ms-gauge > meter { flex: 1 1 8ch; min-width: 4ch; accent-color: var(--ms-gauge, var(--ms-gauge-default, auto)); }\n" +
 		".ms-gauge-bar { flex: 1 1 8ch; min-width: 4ch; height: 1em; display: flex; border: 1px solid var(--ms-border, var(--ms-border-default, currentColor)); box-sizing: border-box; }\n" +
 		".ms-gauge-fill { height: 100%; }\n" +
+		".ms-gauge-label { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n" +
+		".ms-gauge-value { flex: none; white-space: nowrap; }\n" +
 		".ms-disclosure > .ms-summary { cursor: pointer; white-space: pre-wrap; overflow-wrap: anywhere; }\n" +
 		".ms-unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }\n" +
 		".ms-card { border: 1px solid var(--ms-border, var(--ms-border-default, currentColor)); border-radius: 0.75em; overflow: hidden; }\n" +
@@ -154,8 +156,14 @@ public static class LayoutCss
 		".ms-gallery-caption { text-align: center; white-space: pre-wrap; overflow-wrap: anywhere; }\n" +
 		".ms-form { display: grid; gap: 0.6em; margin: 0; white-space: normal; }\n" +
 		".ms-form-field { display: grid; gap: 0.2em; }\n" +
-		".ms-form-check { display: flex; align-items: center; gap: 1ch; }\n" +
+		".ms-form-label, .ms-form-hint { display: block; min-width: 0; }\n" +
+		".ms-form-control { display: grid; min-width: 0; }\n" +
 		".ms-form-label { font-weight: 600; }\n" +
+		".ms-form-hint { font-size: 0.9em; opacity: 0.75; }\n" +
+		".ms-form-check { grid-template-columns: auto 1fr; align-items: center; column-gap: 1ch; }\n" +
+		".ms-form-check .ms-form-hint { grid-column: 1 / -1; }\n" +
+		".ms-form-beside .ms-form-field:not(.ms-form-check) { grid-template-columns: minmax(8ch, max-content) 1fr; align-items: baseline; column-gap: 1.5ch; }\n" +
+		".ms-form-beside .ms-form-field:not(.ms-form-check) .ms-form-hint { grid-column: 2; }\n" +
 		".ms-form input:not([type=checkbox]), .ms-form select, .ms-form textarea { box-sizing: border-box; width: 100%; margin: 0; padding: 0.3em 0.8ch; font: inherit; color: inherit; background: color-mix(in srgb, currentColor 6%, Canvas); border: 1px solid color-mix(in srgb, currentColor 35%, transparent); border-radius: 0.3em; }\n" +
 		".ms-form textarea { resize: vertical; }\n" +
 		".ms-form input[type=checkbox] { margin: 0; accent-color: var(--ms-form-accent, currentColor); }\n" +
@@ -220,6 +228,11 @@ public static class LayoutCss
 		".ms-shaded.ms-toned:not(.ms-shade-borders) { background-image: var(--ms-shade); }\n" +
 		"@supports (background-image: linear-gradient(in oklch, red, blue)) { .ms-shaded.ms-toned:not(.ms-shade-borders) { background-image: var(--ms-shade-toned); } .ms-shaded.ms-toned:not(.ms-shade-text) :is(.ms-box, .ms-section, .ms-gauge-bar), .ms-shaded.ms-toned:not(.ms-shade-text) :is(.ms-rule, .ms-divider)::before, .ms-shaded.ms-toned:not(.ms-shade-text) :is(.ms-rule, .ms-divider)::after, .ms-shaded.ms-toned:not(.ms-shade-text) .ms-line { border-image: var(--ms-shade-toned) 1; } .ms-gauge-fill.ms-toned { background-image: var(--ms-shade-toned) !important; } }\n" +
 		".ms-table-wrap { max-width: 100%; overflow-x: auto; }\n" +
+		".ms-table-wrap.ms-sets { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 2em; }\n" +
+		".ms-sets > .ms-filter, .ms-sets > .ms-filter-status { flex-basis: 100%; }\n" +
+		".ms-filter-status { display: block; margin: -0.2em 0 0.4em; font-size: 0.9em; opacity: 0.8; }\n" +
+		".ms-filter-status:empty { position: absolute; margin: 0; }\n" +
+		".ms-sets > .ms-table { flex: 1 1 calc(var(--ms-set-width) + 2ch); width: auto; }\n" +
 		".ms-table { border-collapse: collapse; }\n" +
 		".ms-table.ms-fill { width: 100%; }\n" +
 		".ms-table th, .ms-table td { padding: 0 1ch; vertical-align: top; text-align: left; }\n" +
@@ -230,5 +243,66 @@ public static class LayoutCss
 		".ms-table.ms-striped > tbody > tr:nth-child(even) { background: var(--ms-stripe, var(--ms-stripe-default, rgba(127, 127, 127, 0.12))); }\n" +
 		".ms-table .ms-nowrap, .ms-table .ms-nowrap .ms-text { white-space: pre; overflow-wrap: normal; }\n" +
 		"@media (max-width: 48em) { .ms-table .ms-p3 { display: none; } .ms-table.ms-fill > colgroup { display: none; } }\n" +
+		".ms-flex.ms-wrap { row-gap: 0.5lh; }\n" +
+		".ms-time { white-space: nowrap; }\n" +
+		".ms-tip { text-decoration: underline dotted; text-underline-offset: 0.2em; cursor: help; }\n" +
+		".ms-tip-note { margin: 0; padding: 0.4em 1ch; max-width: 40ch; border: 1px solid var(--ms-border, var(--ms-border-default, currentColor)); border-radius: 0.4em; background: var(--ms-canvas, Canvas); color: var(--ms-text, CanvasText); white-space: normal; text-decoration: none; font-size: 0.95em; }\n" +
+		".ms-tip-note:not(:popover-open) { display: none; }\n" +
+		".ms-copy { display: inline-flex; align-items: baseline; gap: 0.5ch; }\n" +
+		".ms-copy-button { font: inherit; font-size: 0.8em; line-height: 1; padding: 0.15em 0.5ch; border: 1px solid var(--ms-border, var(--ms-border-default, currentColor)); border-radius: 0.3em; background: transparent; color: inherit; cursor: pointer; }\n" +
+		".ms-copy-button::before { content: var(--ms-copy-label, \"Copy\"); }\n" +
+		".ms-copy-button[data-copied]::before { content: var(--ms-copied-label, \"Copied\"); }\n" +
+		".ms-copy-button[data-copy-failed]::before { content: var(--ms-copy-failed-label, \"Selected\"); }\n" +
+		".ms-copy-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }\n" +
+		".ms-tip:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 0.2em; }\n" +
+		".ms-chart { margin: 0; color: var(--ms-gauge, var(--ms-gauge-default, currentColor)); }\n" +
+		".ms-chart-caption { margin-bottom: 0.25em; font-weight: 600; color: var(--ms-title, var(--ms-title-default, inherit)); }\n" +
+		".ms-chart-spark { display: inline-block; vertical-align: middle; width: min(100%, var(--ms-spark, 12ch)); height: 1lh; }\n" +
+		".ms-chart-spark > svg { display: block; width: 100%; height: 100%; overflow: visible; }\n" +
+		".ms-chart-stroke { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }\n" +
+		".ms-chart-bars { display: grid; grid-template-columns: max-content minmax(4ch, 1fr) max-content; gap: 0.25em 1ch; align-items: center; color: var(--ms-text, inherit); }\n" +
+		".ms-chart-row { display: contents; }\n" +
+		".ms-chart-label { color: var(--ms-label, var(--ms-label-default, inherit)); }\n" +
+		".ms-chart-track { display: block; height: 0.9em; border-radius: 0.2em; background: var(--ms-gauge-empty, var(--ms-gauge-empty-default, color-mix(in srgb, currentColor 12%, transparent))); overflow: hidden; }\n" +
+		".ms-chart-fill { display: block; height: 100%; border-radius: inherit; background: var(--ms-gauge, var(--ms-gauge-default, currentColor)); }\n" +
+		".ms-chart-value { font-variant-numeric: tabular-nums; text-align: right; }\n" +
+		".ms-chart-plot { display: flex; gap: 1ch; align-items: stretch; }\n" +
+		".ms-chart-axis { flex: none; white-space: nowrap; text-align: right; display: flex; flex-direction: column; justify-content: space-between; font-size: 0.85em; color: var(--ms-label, var(--ms-label-default, inherit)); }\n" +
+		".ms-chart-svg { flex: 1 1 auto; min-width: 0; max-height: 12em; overflow: visible; }\n" +
+		".ms-chart-dot { fill: currentColor; }\n" +
+		".ms-chart-ends { display: flex; justify-content: space-between; font-size: 0.85em; color: var(--ms-label, var(--ms-label-default, inherit)); }\n" +
+		".ms-graph { margin: 0; }\n" +
+		".ms-graph-scroll { max-width: 100%; overflow-x: auto; }\n" +
+		".ms-graph-canvas { position: relative; margin: 0.25em auto; }\n" +
+		".ms-graph-edges { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }\n" +
+		".ms-graph-edge { fill: none; stroke: var(--ms-guide, var(--ms-guide-default, currentColor)); stroke-width: 1.5; }\n" +
+		".ms-graph-edge.ms-line-dotted { stroke-dasharray: 3 3; }\n" +
+		".ms-graph-edge.ms-line-thick { stroke-width: 3; }\n" +
+		".ms-graph-arrow { fill: var(--ms-guide, var(--ms-guide-default, currentColor)); }\n" +
+		".ms-graph-node { position: absolute; box-sizing: border-box; height: 2.2em; display: flex; align-items: center; justify-content: center; padding: 0 1ch; border: 1px solid var(--ms-border, var(--ms-border-default, currentColor)); border-radius: 0.3em; background: var(--ms-canvas, Canvas); text-align: center; }\n" +
+		".ms-graph-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n" +
+		".ms-graph-node.ms-shape-round { border-radius: 1.1em; }\n" +
+		".ms-graph-node.ms-shape-diamond { border-radius: 0; clip-path: polygon(1.2ch 0, calc(100% - 1.2ch) 0, 100% 50%, calc(100% - 1.2ch) 100%, 1.2ch 100%, 0 50%); border: none; background: color-mix(in srgb, var(--ms-border, var(--ms-border-default, currentColor)) 22%, var(--ms-canvas, Canvas)); }\n" +
+		".ms-graph-node.ms-graph-highlight { border: 2px solid var(--ms-gauge, var(--ms-gauge-default, currentColor)); font-weight: 600; }\n" +
+		// The label is placed in the canvas's own ch and em, so its smaller type is on the word inside it.
+		".ms-graph-edge-label { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; }\n" +
+		".ms-graph-edge-word { display: block; padding: 0 0.5ch; font-size: 0.85em; background: var(--ms-canvas, Canvas); }\n" +
+		".ms-graph-loops { margin: 0.25em 0 0; padding: 0; list-style: none; font-size: 0.9em; color: var(--ms-label, var(--ms-label-default, inherit)); }\n" +
+		".ms-areas-host { container-type: inline-size; }\n" +
+		".ms-areas { display: grid; grid-template-areas: var(--ms-areas); grid-template-columns: repeat(var(--ms-area-columns, 1), minmax(0, 1fr)); column-gap: var(--ms-areas-gap, 2ch); row-gap: var(--ms-areas-row-gap, 0.5lh); }\n" +
+		".ms-area { min-width: 0; display: flex; flex-direction: column; }\n" +
+		".ms-area > :only-child { flex: 1 0 auto; }\n" +
+		".ms-areas.ms-joined { gap: 1px; row-gap: 1px; border: 1px solid var(--ms-border, var(--ms-border-default, currentColor)); border-radius: 0.75em; overflow: hidden; }\n" +
+		".ms-joined > .ms-area { box-shadow: 0 0 0 1px var(--ms-border, var(--ms-border-default, currentColor)); }\n" +
+		".ms-joined > .ms-area > .ms-card, .ms-joined > .ms-area > .ms-box { border: 0; border-radius: 0; }\n" +
+		"@container (max-width: 44ch) { .ms-areas { display: flex; flex-direction: column; } }\n" +
+		".ms-video { margin: 0; }\n" +
+		".ms-video-player { display: block; max-width: 100%; border-radius: 0.4em; }\n" +
+		".ms-video-caption { margin-top: 0.25em; font-size: 0.9em; }\n" +
+		".ms-filter { display: block; margin-bottom: 0.4em; width: min(100%, 30ch); font: inherit; padding: 0.2em 0.75ch; border: 1px solid var(--ms-border, var(--ms-border-default, currentColor)); border-radius: 0.3em; background: transparent; color: inherit; }\n" +
+		".ms-sort { font: inherit; font-weight: inherit; color: inherit; background: none; border: none; padding: 0; cursor: pointer; text-align: inherit; }\n" +
+		".ms-sort::after { content: \" \\2195\"; opacity: 0.45; }\n" +
+		"th[aria-sort=\"ascending\"] > .ms-sort::after { content: \" \\25B2\"; opacity: 1; }\n" +
+		"th[aria-sort=\"descending\"] > .ms-sort::after { content: \" \\25BC\"; opacity: 1; }\n" +
 		"@media (max-width: 32em) { .ms-table .ms-p2 { display: none; } }\n";
 }

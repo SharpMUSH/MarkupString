@@ -34,12 +34,14 @@ public static class BlockLayout
 
 	/// <summary>
 	/// Lays <paramref name="block"/> out at <paramref name="width"/> display cells, one entry per line, its
-	/// text folded first when the context has a <see cref="LayoutContext.Fold"/>.
+	/// text folded first when the context has a <see cref="LayoutContext.Fold"/>, and its moments shown on the
+	/// context's <see cref="LayoutContext.Clock"/> when it has one.
 	/// </summary>
 	public static IReadOnlyList<MarkupText> Lines(Block block, int width, LayoutContext? context = null)
 	{
 		ArgumentNullException.ThrowIfNull(block);
 		context ??= LayoutContext.Default;
+		if (context.Clock is { } clock) block = block.MapText(text => text.WithTimesIn(clock.Zone, clock.Now));
 		return context.Lines(context.Fold is { } fold ? block.MapText(fold.Fold) : block, width);
 	}
 

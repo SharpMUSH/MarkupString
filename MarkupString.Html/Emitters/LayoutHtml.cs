@@ -5,7 +5,7 @@ using MarkupString.Layout;
 namespace MarkupString.Html;
 
 /// <summary>The HTML of each built-in block.</summary>
-internal static class LayoutHtml
+internal static partial class LayoutHtml
 {
 	private static KeyValuePair<Type, Action<Block, HtmlLayoutWriter>> Of<T>(BlockHtmlRenderer<T> renderer) where T : Block =>
 		new(typeof(T), (block, html) => renderer((T)block, html));
@@ -27,6 +27,11 @@ internal static class LayoutHtml
 		Of<Fields>(Fields),
 		Of<Tree>((tree, html) =>
 		{
+			if (tree.Layout != TreeLayout.Outline)
+			{
+				OrgChart(tree, html);
+				return;
+			}
 			html.Write("<ul class=\"ms-tree ms-guide-");
 			html.Write(Css((tree.Guide ?? html.Context.Theme.Guide ?? TreeGuide.Line).Name));
 			html.Write("\">");
@@ -73,11 +78,17 @@ internal static class LayoutHtml
 		Of<Crumbs>(Crumbs),
 		Of<Pager>(Pager),
 		Of<Tabs>(Tabs),
+		Of<Chart>(Chart),
+		Of<Graph>(Graph),
+		Of<Areas>(Areas),
+		Of<Video>(Video),
+		Of<Styled>(Styled),
 		// A page fills in every form.
 		Of<Fillable>((fillable, html) =>
 		{
 			var buffer = new System.Buffers.ArrayBufferWriter<char>();
-			FormHtml.Write(fillable.Form, buffer, pueblo: false);
+			var (open, close) = fillable.Accent is { } accent ? Layer(accent, html) : (string.Empty, string.Empty);
+			FormHtml.Write(fillable.Form, buffer, pueblo: false, open, close);
 			html.Write(new string(buffer.WrittenSpan));
 		}),
 		// A page follows every link.
@@ -254,7 +265,7 @@ internal static class LayoutHtml
 		var items = crumbs.Items.IsDefault ? [] : crumbs.Items;
 		for (var i = 0; i < items.Length; i++)
 		{
-			html.Write(i == items.Length - 1 ? "<li aria-current=\"page\">" : "<li>");
+			html.Write(i == items.Length - 1 ? "<li class=\"ms-crumb ms-crumb-current\" aria-current=\"page\">" : "<li class=\"ms-crumb\">");
 			html.Text(items[i]);
 			html.Write("</li>");
 		}
@@ -561,6 +572,7 @@ internal static class LayoutHtml
 		html.Write("<div class=\"ms-flex");
 		if (flex.Separator is not null) html.Write(" ms-divided");
 		if (flex.Vertical) html.Write(" ms-vertical");
+		if (flex.Wrap) html.Write(" ms-wrap");
 		if (frame is not null) html.Write(" ms-joined");
 		html.Write("\" style=\"column-gap:");
 		html.Write(Number(spacing));
@@ -739,13 +751,13 @@ internal static class LayoutHtml
 		var head = separator.Trim(TrimType.TrimEnd);
 		foreach (var field in items)
 		{
-			html.Write("<div class=\"ms-field\"><dt>");
+			html.Write("<div class=\"ms-field\"><dt class=\"ms-field-label\">");
 			if (field.Label.Length > 0)
 			{
 				html.Text(field.Label);
 				if (!leader) html.Text(head);
 			}
-			html.Write("</dt><dd>");
+			html.Write("</dt><dd class=\"ms-field-value\">");
 			html.Block(field.Value);
 			html.Write("</dd></div>");
 		}
@@ -757,11 +769,11 @@ internal static class LayoutHtml
 		if (items.IsDefault) return;
 		foreach (var item in items)
 		{
-			html.Write("<li>");
+			html.Write("<li class=\"ms-tree-item\">");
 			html.Block(item.Content);
 			if (!item.Children.IsDefaultOrEmpty)
 			{
-				html.Write("<ul>");
+				html.Write("<ul class=\"ms-tree-branch\">");
 				TreeItems(item.Children, html);
 				html.Write("</ul>");
 			}
@@ -877,7 +889,7 @@ internal static class LayoutHtml
 		html.Write(">");
 		foreach (var item in bullets.Items.IsDefault ? [] : bullets.Items)
 		{
-			html.Write("<li>");
+			html.Write("<li class=\"ms-bullet-item\">");
 			if (bullets.Style == BulletStyle.Custom && bullets.Marker is { Length: > 0 } marker)
 			{
 				// A marker of the game's own is text, not CSS, so it keeps its colour and needs no escaping into a stylesheet.
@@ -902,7 +914,7 @@ internal static class LayoutHtml
 		html.Write("ch\">");
 		foreach (var item in grid.Items.IsDefault ? [] : grid.Items)
 		{
-			html.Write("<li>");
+			html.Write("<li class=\"ms-grid-item\">");
 			html.Text(item);
 			html.Write("</li>");
 		}
@@ -913,22 +925,57 @@ internal static class LayoutHtml
 	{
 		var columns = table.Columns.IsDefault ? [] : table.Columns;
 		var fills = columns.Any(column => column.Grow > 0);
-		html.Write("<div class=\"ms-table-wrap\"><table class=\"ms-table");
+		var sorted = table.SortedBy is > 0 and var by && by <= columns.Length ? by - 1 : -1;
+		var rows = sorted >= 0 ? SortRows(table, sorted).ToList() : table.Rows.IsDefault ? [] : table.Rows.ToList();
+		var sets = Math.Clamp(table.Sets, 1, Math.Max(1, rows.Count));
+		html.Write("<div class=\"ms-table-wrap");
+		if (sets > 1)
+		{
+			// A table for each set, each under the headings; the sets wrap under one another when the page is narrow.
+			// Sorting and filtering read the rows of every set and share them out again.
+			html.Write(" ms-sets\" style=\"--ms-set-width:");
+			html.Write(Number(Math.Max(1, (table with { Sets = 1 }).Measure(html.Context, html.Width).Natural)));
+			html.Write("ch");
+		}
+		html.Write("\">");
+		// The status says how many rows a filter leaves, so a reader knows when it leaves none.
+		if (table.Filterable) html.Write("<input type=\"search\" class=\"ms-filter\" placeholder=\"Filter\" aria-label=\"Filter rows\"><span class=\"ms-filter-status\" role=\"status\"></span>");
+		var each = (rows.Count + sets - 1) / sets;
+		for (var set = 0; set < sets; set++)
+			TableSet(table, columns, fills, sorted, rows.Skip(set * each).Take(each), html);
+		html.Write("</div>");
+	}
+
+	private static void TableSet(Table table, ImmutableArray<TableColumn> columns, bool fills, int sorted, IEnumerable<ImmutableArray<Block>> rows, HtmlLayoutWriter html)
+	{
+		html.Write("<table class=\"ms-table");
 		if (table.Striped) html.Write(" ms-striped");
 		if (fills) html.Write(" ms-fill");
+		if (table.Sortable) html.Write(" ms-sortable");
+		if (table.Filterable) html.Write(" ms-filterable");
 		html.Write("\">");
 		if (fills) Proportions(columns, table.ColumnWidths(html.Context, html.Width), html);
 		html.Write("<thead><tr>");
-		foreach (var column in columns)
+		for (var c = 0; c < columns.Length; c++)
 		{
+			var column = columns[c];
 			html.Write("<th scope=\"col\"");
 			Cell(column, html);
+			if (table.Sortable)
+			{
+				html.Write(" aria-sort=\"");
+				html.Write(c != sorted ? "none" : table.Descending ? "descending" : "ascending");
+				html.Write("\"><button type=\"button\" class=\"ms-sort\">");
+				html.Text(column.Header);
+				html.Write("</button></th>");
+				continue;
+			}
 			html.Write(">");
 			html.Text(column.Header);
 			html.Write("</th>");
 		}
 		html.Write("</tr></thead><tbody>");
-		foreach (var row in table.Rows.IsDefault ? [] : table.Rows)
+		foreach (var row in rows)
 		{
 			html.Write("<tr>");
 			for (var c = 0; c < columns.Length; c++)
@@ -941,7 +988,7 @@ internal static class LayoutHtml
 			}
 			html.Write("</tr>");
 		}
-		html.Write("</tbody></table></div>");
+		html.Write("</tbody></table>");
 	}
 
 	/// <summary>

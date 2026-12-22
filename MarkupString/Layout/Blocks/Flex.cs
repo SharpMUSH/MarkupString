@@ -26,6 +26,12 @@ public sealed record Flex(ImmutableArray<Block> Items) : Block
 	public bool Vertical { get; init; }
 
 	/// <summary>
+	/// When the items do not all fit side by side, as many as fit go on each row, the rows as even as they can be,
+	/// rather than every item stacking: four 20-cell cards are four across, then two by two, then one under another.
+	/// </summary>
+	public bool Wrap { get; init; }
+
+	/// <summary>
 	/// Inside a <see cref="Frame"/>, the items are panes that share its edges: a line of the frame's side runs
 	/// between each two, meeting the edges above and below and the dividers across them, and a <see cref="Rule"/>
 	/// of an item's own divides that pane from side to side. Anywhere else the row is drawn as it would be without.
@@ -42,6 +48,8 @@ public sealed record Flex(ImmutableArray<Block> Items) : Block
 	public static Sized SizeOf(Block item) => item switch
 	{
 		Sized sized => sized,
+		// A name round a sized item keeps its size, and goes on round what is sized.
+		Styled { Content: Sized or Bounded } styled when SizeOf(styled.Content) is var inner => inner with { Content = styled with { Content = inner.Content } },
 		Bounded bounded => new Sized(bounded) { Basis = BlockSize.Cells(Math.Max(1, bounded.Width)), Grow = 0 },
 		_ => new Sized(item),
 	};
@@ -51,6 +59,11 @@ public sealed record Flex(ImmutableArray<Block> Items) : Block
 	{
 		if (Items.IsDefaultOrEmpty) return;
 		var widths = Vertical ? null : Share(width, Spacing);
+		if (widths is null && !Vertical && Wrap && Items.Length > 1 && Rows(width) is { } rows)
+		{
+			foreach (var row in rows) context.Draw(this with { Items = row, Wrap = false }, width, lines);
+			return;
+		}
 		if (widths is null)
 		{
 			DrawLinear(context, width, lines);
@@ -108,13 +121,40 @@ public sealed record Flex(ImmutableArray<Block> Items) : Block
 	}
 
 	/// <summary>
+	/// The items in rows for <see cref="Wrap"/>: the most a row can hold side by side, then that many spread evenly over
+	/// as few rows as it takes; null when not even two fit, so the items stack.
+	/// </summary>
+	private List<ImmutableArray<Block>>? Rows(int width)
+	{
+		var most = 1;
+		for (var count = Items.Length - 1; count >= 2; count--)
+			if (Enumerable.Range(0, Items.Length - count + 1).All(at => (this with { Items = Items.Slice(at, count) }).Share(width, Spacing) is not null))
+			{
+				most = count;
+				break;
+			}
+		if (most < 2) return null;
+
+		// Ten that fit four to a row are 4, 3 and 3: the rows differ by one at most, the longer ones first.
+		var rowCount = (Items.Length + most - 1) / most;
+		var rows = new List<ImmutableArray<Block>>(rowCount);
+		for (int r = 0, at = 0; r < rowCount; r++)
+		{
+			var count = Items.Length / rowCount + (r < Items.Length % rowCount ? 1 : 0);
+			rows.Add(Items.Slice(at, count));
+			at += count;
+		}
+		return rows;
+	}
+
+	/// <summary>
 	/// Takes up to <paramref name="over"/> cells from the <see cref="Bounded"/> items, whose width is the most they
 	/// take rather than what they need, in proportion to their widths and none below its <see cref="Sized.Min"/>:
 	/// so two 40-cell boxes sit side by side in 78. The cells still over, negated (zero when all were found).
 	/// </summary>
 	private int Narrow(int[] widths, Sized[] sizes, int over)
 	{
-		var bounded = Enumerable.Range(0, sizes.Length).Where(i => Items[i] is Bounded).ToArray();
+		var bounded = Enumerable.Range(0, sizes.Length).Where(i => Items[i] is Bounded or Styled { Content: Bounded }).ToArray();
 		var spare = bounded.Sum(i => widths[i] - Math.Max(1, sizes[i].Min));
 		if (spare <= 0) return -over;
 		var take = Math.Min(over, spare);

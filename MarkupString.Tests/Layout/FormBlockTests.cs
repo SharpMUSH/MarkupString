@@ -228,7 +228,7 @@ public class FormBlockTests
 	[Test]
 	public async Task Crumbs_AreABreadcrumbOnAPage()
 		=> await Assert.That(Html(new Crumbs([P("Wiki"), P("Combat")])))
-			.Contains("<nav class=\"ms-crumbs\" aria-label=\"Breadcrumb\"><ol><li>Wiki</li><li aria-current=\"page\">Combat</li></ol></nav>");
+			.Contains("<nav class=\"ms-crumbs\" aria-label=\"Breadcrumb\"><ol><li class=\"ms-crumb\">Wiki</li><li class=\"ms-crumb ms-crumb-current\" aria-current=\"page\">Combat</li></ol></nav>");
 
 	[Test]
 	public async Task Pager_PutsTheCountBetweenItsLinks()

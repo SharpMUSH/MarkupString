@@ -86,7 +86,7 @@ public class FieldsAndTreeTests
 	{
 		var html = BlockLayout.Build(Sheet(Character[..1]), 30).Render(MarkupFormat.Html, Registry);
 
-		await Assert.That(html).Contains("<dl class=\"ms-fields\"><div class=\"ms-field\"><dt>Sex:</dt><dd><div class=\"ms-text\">Male</div></dd></div></dl>");
+		await Assert.That(html).Contains("<dl class=\"ms-fields\"><div class=\"ms-field\"><dt class=\"ms-field-label\">Sex:</dt><dd class=\"ms-field-value\"><div class=\"ms-text\">Male</div></dd></div></dl>");
 	}
 
 	[Test]
@@ -193,7 +193,7 @@ public class FieldsAndTreeTests
 	{
 		var html = BlockLayout.Build(Channels(TreeGuide.Rounded), 30).Render(MarkupFormat.Html, Registry);
 
-		await Assert.That(html).Contains("<ul class=\"ms-tree ms-guide-rounded\"><li><div class=\"ms-text\">Channels</div><ul><li><div class=\"ms-text\">Public</div><ul><li>");
+		await Assert.That(html).Contains("<ul class=\"ms-tree ms-guide-rounded\"><li class=\"ms-tree-item\"><div class=\"ms-text\">Channels</div><ul class=\"ms-tree-branch\"><li class=\"ms-tree-item\"><div class=\"ms-text\">Public</div><ul class=\"ms-tree-branch\"><li class=\"ms-tree-item\">");
 		await Assert.That(html).DoesNotContain("├");
 	}
 

@@ -51,6 +51,10 @@ expired links, gauges, the bell), in that order. Theme it with the same `--ms-*`
 | `.ms-variable` | `variable` | Keeps the value in `runtime.variables`, and brings up to date every `.ms-gauge`, `.ms-status` and `[data-ms-variable]` on the page that shows it |
 | `.ms-pane` | `pane` | Moves the text to the pane's element: `panes[name]`, `panes(name, title)`, or `[data-ms-pane-target="name"]` |
 | `.ms-relocate`, `.ms-login` | `relocate`, `login` | Nothing but the event and the host's option: only the host knows how to reconnect or what to type |
+| `.ms-copy-button`, clicked | `copy` | Puts its `data-copy` text on the clipboard and sets `data-copied` for a moment |
+| `.ms-sortable .ms-sort`, clicked | `sort` | Sorts the table's rows by that column (`column`, `descending`): numbers as numbers, a `time[datetime]` by its moment, rows that tie in their order |
+| `input.ms-filter`, typed in | `filter` | Hides the table's rows that lack any of its `words`; a table in sets (`.ms-sets`) shares the rows still shown out evenly |
+| `.ms-tip`, pointed at or focused | `tip` | Shows its `.ms-tip-note` under it (`open: true`), and hides it when the pointer and focus leave or on Escape (`open: false`) |
 
 A gauge sets `--ms-gauge-fill` (0 to 1) and `data-value`, and the stylesheet draws it as a bar under its
 text. A maximum may name another variable.
