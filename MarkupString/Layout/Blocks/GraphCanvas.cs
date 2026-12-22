@@ -87,6 +87,12 @@ internal static class GraphCanvas
 				var (lb, pb) = route.Points[i + 1];
 				var xa = Column(la, pa);
 				var xb = Column(lb, pb);
+				// A line that would bend only to land a cell or two along the box it reaches runs straight into it instead.
+				if (plan.Layers[lb][pb] is { IsNode: true } target && xa != xb)
+				{
+					var left = xb - boxWidth[target.Node] / 2;
+					if (xa > left && xa < left + boxWidth[target.Node] - 1) xb = xa;
+				}
 				var middle = Top(la) + 4;
 				canvas.Line(Top(la) + 2, xa, middle, xa);
 				canvas.Line(middle, xa, middle, xb);
