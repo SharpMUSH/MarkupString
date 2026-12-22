@@ -361,6 +361,17 @@ a flex row with the line drawn between them.
 | `Fillable` (`Form`, `Otherwise`) | a line holding the `FormMarkup` point when the client draws forms itself (`LayoutContext.Forms`, Pueblo), which writes `<form method="xch_cmd">` and sends it back as `PUEBLOFORM ?id=…&f1=…`; else `Otherwise` or nothing; a screen reader hears `Otherwise`; in a frame it is a section, as `Linked` is | a form (`ms-form`, `data-form` the id) whose fields are named `f1`, `f2`…; the runtime sends it as the same `PUEBLOFORM` line | `Otherwise`, or nothing |
 | `Linked` (`Otherwise`) | its content when the client follows command links (`LayoutContext.Links`), a screen reader included, else `Otherwise` or nothing; in a frame it is a section, as `Pictured` is; at the root of a layout, intact on lines of its own, it is laid out again for every reader, and takes its line with it when it has nothing for them | its content | `Otherwise`, or nothing |
 | `Disclosure` (`Otherwise`, `Open`) | its `Otherwise`, else its summary line; never its content, for a screen reader too | a `<details>` element with the summary as its `<summary>`, closed unless `Open` | its `Otherwise`, else its summary line |
+| `Video` (`Caption`, `Poster`) | `▶`, its caption and its address; a screen reader hears the caption | a `<video>` with controls that never plays on its own, and its caption | its text line, in a fenced block |
+| `Card` (`Title`, `Footer`, `Background`, `Backdrop`) | a frame, its footer under a divider | a panel, with the `Backdrop` picture behind it under a veil | its title in bold, then what it holds, then its footer under `---` |
+| `Stat` (`Note`) | a figure over its label and note, centred | the figure large, its label and note under it | `On watch: 42, up 3` |
+| `Steps` (`Vertical`) | `✓` done, `●` under way, `○` to come, on a line or one under the other | a list of marked stages | `Step 2 of 3: Training. Done: Sign up.` |
+| `Timeline` (`Layout`, `Dates`) | dated entries along a line, as rows, spaced rows or across | the same, drawn in CSS | a paragraph an entry, its date first |
+| `Crumbs` | a trail that keeps its ends when too wide | a breadcrumb list | the trail as one line, separated by commas |
+| `Pager` (`Previous`, `Next`) | a page count between what leads either side | the same, as a row | the count, then what leads either side |
+| `Tabs` (`Selected`, `Otherwise`) | every pane under its label, or `Otherwise` | panes switched in place | each pane under its label in bold |
+| `Chart` (`Labels`, `Caption`, `Min`, `Max`) | a spark, bars or a line in block characters; a spark under 20 cells | the same, sized to the page | its text, in a fenced block |
+| `Graph` (`Direction`, `Start`) | boxes and lines up to 12 nodes that fit, else a line for each node | boxes joined by curves | its text, in a fenced block |
+| `Areas` (`Joined`, `Border`, `Gap`) | blocks in the named regions of a template, in template order when narrow | a CSS grid with those area names | its text, in a fenced block |
 | `TextBlock`, `Stack` | wrapped text; children in order | the same, as blocks | paragraphs, line endings kept as hard breaks; children in order |
 
 | Modifier | What it does |

@@ -21,6 +21,8 @@
 <p align="center">
   <a href="#quick-start">Quick start</a> ·
   <a href="#packages">Packages</a> ·
+  <a href="#pictures-and-video">Pictures and video</a> ·
+  <a href="#blocks-for-whole-screens">Blocks</a> ·
   <a href="#unicode-aware-layout">Layout</a> ·
   <a href="#theme-a-whole-layout">Theming</a> ·
   <a href="#documentation">Documentation</a> ·
@@ -62,6 +64,143 @@ A `Figure` sends text art and flowing copy to a terminal, then becomes a real im
 and naturally flowing content in HTML.
 
 ![The same MarkupString figure rendered as ANSI terminal art and an HTML image](docs/assets/showcase-image-drawing.png)
+
+## Pictures and video
+
+Say what the picture is once. Each reader gets the best version it can show, down to a description
+in words.
+
+![The same four-picture gallery drawn in coloured half blocks by a terminal and as images by a browser](docs/assets/showcase-pictures.webp)
+
+```csharp
+var registry = MarkupRegistry.Empty.WithAnsi().WithHtml();
+
+var gallery = new Gallery(
+[
+    new GalleryItem(new ImageMarkup("https://example.com/boat.png", "A boat at sunset"), MarkupText.Plain("Evening sail")),
+    new GalleryItem(new ImageMarkup("https://example.com/peaks.png", "Snowy peaks"), MarkupText.Plain("The north pass")),
+]) { Tile = 35 };
+
+var value = BlockLayout.Build(gallery, width: 72);
+var html = value.Render(MarkupFormat.Html, registry);
+
+// For a terminal, say what it can draw, how many cells a picture takes, and where the pixels are.
+// `pictures` is your ITerminalPictureSource: it answers an address with RGBA pixels you have decoded.
+var options = new AnsiOutputOptions(Features: TerminalFeatures.KittyGraphics) { Pictures = pictures };
+var reader = new LayoutContext { Pictures = (image, columns) => PictureCells.Fit(320, 180, columns) };
+var ansi = BlockLayout.Relayout(value, width: 72, reader)
+    .Render(MarkupFormat.Ansi, registry.WithAnsiOutput(options));
+```
+
+`TerminalFeatures` also has `InlineImages` (iTerm2), `Sixel` and `BlockArt`, which draws two pixels to a
+cell in any terminal with colour and UTF-8. `TerminalProfile` knows what kitty, WezTerm, iTerm2, foot and
+others can be sent; see [terminal features](MarkupString.Ansi/README.md#terminal-features-links-and-pictures).
+
+### Moving pictures and clips
+
+![A lighthouse turning in a Kitty terminal and in a browser, with a video player under the browser's picture](docs/assets/showcase-video.webp)
+
+A moving picture is a `TerminalPicture` made of frames. With `TerminalFeatures.MovingPictures`, Kitty is
+sent the frames and iTerm2 a looping GIF. A `Video` is a clip with controls on a page, which never plays
+on its own:
+
+```csharp
+var clip = new Video("https://example.com/harbour.webm")
+{
+    Caption = MarkupText.Plain("Night over the harbour"),
+    Poster = "https://example.com/harbour.png",
+};
+
+BlockLayout.Build(clip, width: 60).ToPlainText();
+// ▶ Night over the harbour: https://example.com/harbour.webm
+```
+
+| Reader | Picture | Moving picture | `Video` |
+|---|---|---|---|
+| Web page | `<img>` | `<img>` | `<video>` with controls, caption and poster |
+| Kitty graphics | pixels | plays, with `MovingPictures` | caption and address |
+| iTerm2 images | pixels | plays, with `MovingPictures` | caption and address |
+| Sixel, half blocks | pixels, or two to a cell | first frame | caption and address |
+| MXP, Pueblo | `<IMAGE>`, `<img>` | the client's choice | caption and address |
+| Screen reader | the description | the description | the caption |
+
+It works the other way too: the [decoder](docs/decoding.md#pictures) reads Kitty, iTerm2 and sixel
+pictures from a server's output, so a picture sent for one terminal can be written again for another.
+
+## Blocks for whole screens
+
+Compose a dashboard, a profile or a sign-up card from blocks. A terminal gets aligned text, a page gets
+elements a stylesheet can reach, and a screen reader gets the content in reading order.
+
+![A dashboard of stats, steps, a bar chart and a graph, drawn as text cells and as HTML](docs/assets/showcase-blocks.webp)
+
+```csharp
+var dashboard = new Stack(
+[
+    new Flex(
+    [
+        new Stat(MarkupText.Plain("42"), MarkupText.Plain("On watch")) { Note = MarkupText.Plain("up 3") },
+        new Stat(MarkupText.Plain("7"), MarkupText.Plain("Ships in")) { Note = MarkupText.Plain("2 due") },
+    ]),
+    new Rule(MarkupText.Plain("Joining the watch")),
+    new Steps([MarkupText.Plain("Sign up"), MarkupText.Plain("Training"), MarkupText.Plain("First watch")], 2),
+    new Rule(MarkupText.Plain("Ships by day")),
+    new Chart(ChartKind.Bar, [4, 9, 6, 12])
+    {
+        Labels = [MarkupText.Plain("Mon"), MarkupText.Plain("Tue"), MarkupText.Plain("Wed"), MarkupText.Plain("Thu")],
+    },
+]).Bordered(MarkupText.Plain("HARBOUR WATCH"), BorderStyle.Rounded);
+
+var screen = BlockLayout.Build(dashboard, width: 60);
+```
+
+| For | Blocks |
+|---|---|
+| Data | `Table` (sortable and filterable on a page, rows in sets side by side), `Chart`, `Graph`, `Gauge`, `Stat`, `Fields` |
+| Structure | `Areas` (named regions, as in a CSS grid), `Flex`, `Card`, `Frame`, `Tabs`, `Disclosure` |
+| Progress and place | `Steps`, `Timeline`, `Crumbs`, `Pager`, `Tree` (an outline or an org chart) |
+| Media | `Figure`, `Gallery`, `Video`, and a `Backdrop` picture behind a card or frame |
+| Only for readers who can use it | `Pictured`, `Linked` and `Fillable`, each with an `Otherwise` for everyone else |
+
+[Layout](docs/layout.md#blocks-boxes-rules-columns-and-pictures) shows what each one draws.
+
+### Forms, tips and moments
+
+![A sign-up card: a form over a lighthouse backdrop on a page, and a line saying what to type in a terminal](docs/assets/showcase-form.webp)
+
+A page draws a `Fillable` as a form, and so does a Pueblo client laid out for with
+`LayoutContext.Forms`. Everyone else gets its `Otherwise`.
+
+```csharp
+var form = new FormMarkup("watch", "Join the watch",
+[
+    new FormField(FormFieldKind.Text, "Name") { Required = true, Hint = "As it goes in the log" },
+    new FormField(FormFieldKind.Choice, "Shift") { Choices = ["Dawn", "Dusk", "Night"] },
+]);
+
+var card = new Card(new Fillable(form) { Otherwise = MarkupText.Plain("Type +watch/join <name> to sign up.") })
+{
+    Title = MarkupText.Plain("Harbour watch"),
+    Backdrop = "https://example.com/lighthouse.png",
+};
+```
+
+Three marks work anywhere in a line of text:
+
+```csharp
+MarkupText.Tip(MarkupText.Plain("AC"), MarkupText.Plain("Armour Class"));
+// a hover card on a page; "AC (Armour Class)" elsewhere
+
+MarkupText.Copyable(MarkupText.Plain("+watch/invite Tam"));
+// a copy button on a page; the text elsewhere
+
+var start = new DateTimeOffset(2026, 12, 25, 2, 0, 0, TimeSpan.Zero).ToUnixTimeMilliseconds();
+MarkupText.When(start, "America/Chicago", TimeStyle.Both, DateTimeOffset.UtcNow);
+// "Thu 24 Dec 2026 20:00 UTC-6", with the UTC moment in a <time> element on a page
+```
+
+`WithTimesIn` rewrites every moment in a text for a reader whose time zone you know. The script in
+[`MarkupString.Web`](docs/web.md) works the copy buttons, tips, forms, sorting and filtering.
 
 ## Theme a whole layout
 
@@ -106,6 +245,8 @@ the built-in presets, light and dark modes, custom glyphs, base16 schemes, JSON,
   the boundary.
 - **Immutable values** — slicing, editing, wrapping, padding, and composition return new values
   while preserving markup.
+- **Pictures and video** — real pixels in Kitty, iTerm2 and sixel terminals, half blocks in others,
+  images and clips on a page, and words for everyone else.
 - **Unicode-correct layout** — distinguish UTF-16 length, grapheme count, and terminal display
   width.
 - **Extensible formats** — add an `IMarkup`, emitter, and codec through an explicit registry; no
@@ -243,12 +384,13 @@ reflection hidden behind convenience APIs.
 |---|---|
 | [Getting started](docs/getting-started.md) | Installation, registry setup, building, rendering, parsing, and storage. |
 | [Text operations](docs/text-operations.md) | Slicing, editing, searching, padding, alignment, and Unicode measurement. |
-| [Layout](docs/layout.md) | Wrapping, justification, patterned fills, and multi-column rows. |
+| [Layout](docs/layout.md) | Wrapping, justification, multi-column rows, and every block: boxes, tables, charts, pictures and forms. |
 | [Formats and rendering](docs/formats.md) | Built-in formats, shared vocabulary, framers, untrusted tags, and custom formats. |
 | [Custom markup kinds](docs/custom-markup.md) | Implementing an `IMarkup`, emitter, and codec. |
 | [Serialization](docs/serialization.md) | JSON wire format, forward compatibility, and `UnknownMarkup`. |
 | [Decoding](docs/decoding.md) | Reading server output: ANSI and VT sequences, OSC, events, replies, limits, and plugins. |
 | [Display](docs/display.md) | Output capabilities, degrading, spans for a web page, and cell grids with hit testing. |
+| [Web pages](docs/web.md) | The stylesheet and script for HTML output: links, menus, sounds, forms, copy buttons, tips and tables. |
 | [Dependency injection](docs/dependency-injection.md) | `AddMarkupString()`, configuration, a shared picture cache, link policy, metrics, and the interfaces to replace. |
 | [Releasing](docs/releasing.md) | Versioning and publishing for maintainers. |
 
