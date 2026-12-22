@@ -42,6 +42,8 @@ public static class BlockLayout
 		ArgumentNullException.ThrowIfNull(block);
 		context ??= LayoutContext.Default;
 		if (context.Clock is { } clock) block = block.MapText(text => text.WithTimesIn(clock.Zone, clock.Now));
+		// Before the fold, which would leave a chart in a sentence as a row of one character.
+		if (RedrawsInline(context)) block = block.MapText(text => RelayoutInline(text, context));
 		return context.Lines(context.Fold is { } fold ? block.MapText(fold.Fold) : block, width);
 	}
 
@@ -124,7 +126,9 @@ public static class BlockLayout
 	/// <paramref name="text"/> with every intact block laid out again under <paramref name="context"/>:
 	/// a <see cref="LayoutMarkup.Fluid"/> block at <paramref name="width"/>, and any block read in order
 	/// (<see cref="LayoutContext.Linear"/>) too; any other at its own width.
-	/// A block that was cut, edited or shares a line with other text is left as it is.
+	/// A block of one line that shares it with other text is laid out again at its own width for a reader without
+	/// UTF-8 or a screen reader, so a chart in a sentence keeps its shape or is read as words. A block that was cut or
+	/// edited, or one of several lines that shares one, is left as it is.
 	/// </summary>
 	/// <param name="text">The text.</param>
 	/// <param name="width">The reader's width, or zero or less to keep every block's own.</param>
@@ -137,7 +141,13 @@ public static class BlockLayout
 		var edits = new List<(int Start, int Length, MarkupText Replacement)>();
 		foreach (var region in BlockRegions.Find(text))
 		{
-			if (region.Markup is not LayoutMarkup layout || !region.Intact || !region.Standalone) continue;
+			if (region.Markup is not LayoutMarkup layout || !region.Intact) continue;
+			if (!region.Standalone)
+			{
+				if (RedrawsInline(context) && InlineLine(text, region, layout, context) is { } line)
+					edits.Add((region.Start, region.End - region.Start, line));
+				continue;
+			}
 			// A screen reader hears a fixed-width block in reading order, so its lines wrap at the reader's
 			// width, not at the width its columns took: one row of a table stays one line.
 			var target = (layout.Fluid || context.Linear) && width > 0 ? width : layout.Width;
@@ -150,6 +160,38 @@ public static class BlockLayout
 			edits.Add((start, end - start, laid));
 		}
 
+		return Apply(text, edits);
+	}
+
+	/// <summary>Whether <paramref name="context"/>'s reader is shown a block other than as its text, even inside a line.</summary>
+	private static bool RedrawsInline(LayoutContext context) => context.AsciiOnly || context.Linear;
+
+	/// <summary><paramref name="text"/>, a piece of a block, with each block of one line in it as <paramref name="context"/>'s reader sees it.</summary>
+	private static MarkupText RelayoutInline(MarkupText text, LayoutContext context)
+	{
+		var edits = new List<(int Start, int Length, MarkupText Replacement)>();
+		foreach (var region in BlockRegions.Find(text))
+			if (region.Markup is LayoutMarkup layout && region.Intact && InlineLine(text, region, layout, context) is { } line)
+				edits.Add((region.Start, region.End - region.Start, line));
+		return Apply(text, edits);
+	}
+
+	/// <summary>
+	/// The one line <paramref name="layout"/> takes for <paramref name="context"/>'s reader in the place of
+	/// <paramref name="region"/>, or null to leave it as it is: when it was not one line, or would not be. What a screen
+	/// reader hears over several lines is joined into one. A section keeps the branch it was given.
+	/// </summary>
+	private static MarkupText? InlineLine(MarkupText text, BlockRegions.Region region, LayoutMarkup layout, LayoutContext context)
+	{
+		if (text.Text.AsSpan(region.Start, region.End - region.Start).Contains('\n') || Pictured.Root(layout.Root)) return null;
+		var lines = Lines(layout.Root, layout.Width, context);
+		if (lines.Count == 0 || (lines.Count > 1 && !context.Linear)) return null;
+		var line = MarkupText.Join(MarkupText.Space, lines);
+		return line.Length == 0 ? null : MarkupText.Wrap(new LayoutMarkup(layout.Root, layout.Width, layout.Fluid, line.Text), line);
+	}
+
+	private static MarkupText Apply(MarkupText text, List<(int Start, int Length, MarkupText Replacement)> edits)
+	{
 		for (var i = edits.Count - 1; i >= 0; i--)
 			text = text.Replace(edits[i].Start, edits[i].Length, edits[i].Replacement);
 		return text;

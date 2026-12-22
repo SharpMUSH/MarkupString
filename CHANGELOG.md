@@ -101,6 +101,10 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- A one-line block that shares its line with other text, such as a spark `Chart` in a sentence, is laid out again for
+  a reader without UTF-8 or a screen reader, in running text and inside another block. A spark keeps its rising
+  characters instead of becoming a row of `#`, and a screen reader hears its values.
+
 - The same inline picture twice in a row is two pictures in HTML, MXP and Pueblo, so a row of one map tile draws
   every tile; it was drawn once, over all their descriptions.
 - A gauge's label and value stay on one line in HTML; in a narrow column the bar gives way first, then the label, which
