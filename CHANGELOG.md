@@ -19,7 +19,13 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `MarkupText.Tip`: text with an explanation, which keeps its formatting. A page shows the explanation in a hover
   card; every other reader gets `text (explanation)`.
 
-- `MarkupText.Copyable`: text a page puts a copy button after; every other reader gets the text alone.
+- `MarkupText.Copyable`: text a page puts a copy button after; every other reader gets the text alone. A status
+  says the copy aloud, and where the clipboard is refused the text is selected instead.
+
+- Web runtime: a tip is described by its note (`aria-describedby`), and Escape closes an open note wherever focus
+  is. A filter box says how many rows it leaves (`.ms-filter-status`). A relative moment is `aria-live="off"`, so a
+  live log does not read each tick. Blinking text and the bell's flash stop under `prefers-reduced-motion`. The copy
+  button's words are `--ms-copy-label`, `--ms-copied-label` and `--ms-copy-failed-label`.
 
 - Blocks: `Chart` (a spark, bars or a line; block characters, `#` without UTF-8, a spark under 20 cells, each label
   and value read aloud), `Graph` (a directed graph placed in layers: boxes and curves on a page, boxes and lines in a

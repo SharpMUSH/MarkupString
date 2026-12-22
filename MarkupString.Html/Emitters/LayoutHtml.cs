@@ -938,7 +938,8 @@ internal static partial class LayoutHtml
 			html.Write("ch");
 		}
 		html.Write("\">");
-		if (table.Filterable) html.Write("<input type=\"search\" class=\"ms-filter\" placeholder=\"Filter\" aria-label=\"Filter rows\">");
+		// The status says how many rows a filter leaves, so a reader knows when it leaves none.
+		if (table.Filterable) html.Write("<input type=\"search\" class=\"ms-filter\" placeholder=\"Filter\" aria-label=\"Filter rows\"><span class=\"ms-filter-status\" role=\"status\"></span>");
 		var each = (rows.Count + sets - 1) / sets;
 		for (var set = 0; set < sets; set++)
 			TableSet(table, columns, fills, sorted, rows.Skip(set * each).Take(each), html);

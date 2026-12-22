@@ -83,7 +83,7 @@ public class WebPieceTests
 	[Test]
 	public async Task When_IsAPageTimeElementInUtc()
 		=> await Assert.That(MarkupText.When(new TimeMarkup(ChristmasEve, "America/Chicago", TimeStyle.Countdown) { Ahead = "starts in" }, ThreeDaysBefore).Render(MarkupFormat.Html, Registry))
-			.IsEqualTo("<time class=\"ms-time\" datetime=\"2026-12-25T02:00:00Z\" data-style=\"countdown\" data-zone=\"America/Chicago\" data-ahead=\"starts in\">starts in 3 days 1 hour</time>");
+			.IsEqualTo("<time class=\"ms-time\" datetime=\"2026-12-25T02:00:00Z\" data-style=\"countdown\" data-zone=\"America/Chicago\" data-ahead=\"starts in\" aria-live=\"off\">starts in 3 days 1 hour</time>");
 
 	[Test]
 	public async Task WithTimesIn_ShowsEachMomentInTheReadersZoneKeepingItsMarkup()
@@ -121,7 +121,7 @@ public class WebPieceTests
 		var copy = MarkupText.Copyable(P("connect guest guest"));
 		await Assert.That(copy.Render(MarkupFormat.Ansi, Registry)).IsEqualTo("connect guest guest");
 		await Assert.That(copy.Render(MarkupFormat.Html, Registry))
-			.IsEqualTo("<span class=\"ms-copy\">connect guest guest<button type=\"button\" class=\"ms-copy-button\" data-copy=\"connect guest guest\" aria-label=\"Copy\" title=\"Copy\"></button></span>");
+			.IsEqualTo("<span class=\"ms-copy\">connect guest guest<button type=\"button\" class=\"ms-copy-button\" data-copy=\"connect guest guest\" aria-label=\"Copy\"></button><span class=\"ms-copy-status\" role=\"status\"></span></span>");
 	}
 
 	[Test]

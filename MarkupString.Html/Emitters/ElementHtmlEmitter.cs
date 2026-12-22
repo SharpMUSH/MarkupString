@@ -172,7 +172,9 @@ internal sealed class ElementHtmlEmitter(Type markupType, HtmlTagPolicy? policy 
 					("class", "ms-time"), ("datetime", time.IsoInstant()),
 					("data-style", TimeMarkup.StyleName(time.Style)), ("data-zone", time.Zone),
 					("data-format", time.Pattern is { } pattern && TimeMarkup.Forms.TryGetValue(pattern, out var named) ? named : time.Pattern),
-					("data-ahead", time.Ahead), ("data-past", time.Past));
+					("data-ahead", time.Ahead), ("data-past", time.Past),
+					// A page keeps a relative time current; inside a live log, each change would be read out again.
+					("aria-live", time.Style is TimeStyle.Relative or TimeStyle.Countdown ? "off" : null));
 				return;
 
 			// The text and its explanation share one host, so the card opens from either and stays while the pointer crosses.
@@ -204,8 +206,15 @@ internal sealed class ElementHtmlEmitter(Type markupType, HtmlTagPolicy? policy 
 					if (!context.EndsRegion(markup)) return;
 
 					// The button comes last, after the whole stretch it copies, so the text copied by hand is the text alone.
+					// The status says the copy aloud: a button's changing label is not announced.
 					Open(button, output);
-					output.Write("</button></span>");
+					output.Write("</button>");
+					if (Held("span", [("class", "ms-copy-status"), ("role", "status")]) is { } status)
+					{
+						Open(status, output);
+						output.Write("</span>");
+					}
+					output.Write("</span>");
 					return;
 				}
 
@@ -296,7 +305,7 @@ internal sealed class ElementHtmlEmitter(Type markupType, HtmlTagPolicy? policy 
 	}
 
 	private static (string Name, string? Value)[] CopyButton(CopyMarkup copy) =>
-		[("type", "button"), ("class", "ms-copy-button"), ("data-copy", copy.Text), ("aria-label", "Copy"), ("title", "Copy")];
+		[("type", "button"), ("class", "ms-copy-button"), ("data-copy", copy.Text), ("aria-label", "Copy")];
 
 	private static void Open(HtmlMarkup tag, IBufferWriter<char> output)
 	{

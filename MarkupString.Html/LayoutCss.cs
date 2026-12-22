@@ -229,7 +229,9 @@ public static class LayoutCss
 		"@supports (background-image: linear-gradient(in oklch, red, blue)) { .ms-shaded.ms-toned:not(.ms-shade-borders) { background-image: var(--ms-shade-toned); } .ms-shaded.ms-toned:not(.ms-shade-text) :is(.ms-box, .ms-section, .ms-gauge-bar), .ms-shaded.ms-toned:not(.ms-shade-text) :is(.ms-rule, .ms-divider)::before, .ms-shaded.ms-toned:not(.ms-shade-text) :is(.ms-rule, .ms-divider)::after, .ms-shaded.ms-toned:not(.ms-shade-text) .ms-line { border-image: var(--ms-shade-toned) 1; } .ms-gauge-fill.ms-toned { background-image: var(--ms-shade-toned) !important; } }\n" +
 		".ms-table-wrap { max-width: 100%; overflow-x: auto; }\n" +
 		".ms-table-wrap.ms-sets { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 2em; }\n" +
-		".ms-sets > .ms-filter { flex-basis: 100%; }\n" +
+		".ms-sets > .ms-filter, .ms-sets > .ms-filter-status { flex-basis: 100%; }\n" +
+		".ms-filter-status { display: block; margin: -0.2em 0 0.4em; font-size: 0.9em; opacity: 0.8; }\n" +
+		".ms-filter-status:empty { position: absolute; margin: 0; }\n" +
 		".ms-sets > .ms-table { flex: 1 1 calc(var(--ms-set-width) + 2ch); width: auto; }\n" +
 		".ms-table { border-collapse: collapse; }\n" +
 		".ms-table.ms-fill { width: 100%; }\n" +
@@ -248,8 +250,11 @@ public static class LayoutCss
 		".ms-tip-note:not(:popover-open) { display: none; }\n" +
 		".ms-copy { display: inline-flex; align-items: baseline; gap: 0.5ch; }\n" +
 		".ms-copy-button { font: inherit; font-size: 0.8em; line-height: 1; padding: 0.15em 0.5ch; border: 1px solid var(--ms-border, var(--ms-border-default, currentColor)); border-radius: 0.3em; background: transparent; color: inherit; cursor: pointer; }\n" +
-		".ms-copy-button::before { content: \"Copy\"; }\n" +
-		".ms-copy-button[data-copied]::before { content: \"Copied\"; }\n" +
+		".ms-copy-button::before { content: var(--ms-copy-label, \"Copy\"); }\n" +
+		".ms-copy-button[data-copied]::before { content: var(--ms-copied-label, \"Copied\"); }\n" +
+		".ms-copy-button[data-copy-failed]::before { content: var(--ms-copy-failed-label, \"Selected\"); }\n" +
+		".ms-copy-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }\n" +
+		".ms-tip:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 0.2em; }\n" +
 		".ms-chart { margin: 0; color: var(--ms-gauge, var(--ms-gauge-default, currentColor)); }\n" +
 		".ms-chart-caption { margin-bottom: 0.25em; font-weight: 600; color: var(--ms-title, var(--ms-title-default, inherit)); }\n" +
 		".ms-chart-spark { display: inline-block; vertical-align: middle; width: min(100%, var(--ms-spark, 12ch)); height: 1lh; }\n" +

@@ -117,9 +117,16 @@ const check = (ok, name, extra = '') => { console.log((ok ? 'PASS ' : 'FAIL ') +
   await page.click('.ms-copy-button'); await tick();
   check(JSON.stringify(await ev(() => copied)) === '["ABC-123"]', 'copy button copies its text', JSON.stringify(await ev(() => copied)));
   check(await ev(() => document.querySelector('.ms-copy-button').hasAttribute('data-copied')), 'copy button says it copied');
+  check(await ev(() => document.querySelector('.ms-copy-status').textContent) === 'Copied', 'copy status says it aloud');
+  await ev(() => Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('no')) }, configurable: true }));
+  await page.click('.ms-copy-button'); await tick();
+  check(await ev(() => getSelection().toString()) === 'ABC-123', 'a refused copy selects the text', await ev(() => getSelection().toString()));
+  check(await ev(() => document.querySelector('.ms-copy-button').hasAttribute('data-copy-failed')), 'a refused copy says so on the button');
+  await ev(() => getSelection().removeAllRanges());
 
   await add('tip');
   check(!(await ev(() => document.querySelector('.ms-tip-note').matches(':popover-open'))), 'tip note starts closed');
+  check(await ev(() => document.querySelector('.ms-tip').getAttribute('aria-describedby') === document.querySelector('.ms-tip-note').id && document.querySelector('.ms-tip-note').id !== ''), 'tip is described by its note');
   await page.hover('.ms-tip');
   check(await ev(() => document.querySelector('.ms-tip-note').matches(':popover-open')), 'tip note opens on hover');
   await page.mouse.move(5, 590);
@@ -139,6 +146,13 @@ const check = (ok, name, extra = '') => { console.log((ok ? 'PASS ' : 'FAIL ') +
   await ev(() => document.activeElement.blur());
   await page.focus('.ms-tip');
   check(await ev(() => document.querySelector('.ms-tip-note').matches(':popover-open')), 'tip note opens on focus');
+  await ev(() => document.activeElement.blur());
+  await page.waitForTimeout(250);
+  await page.hover('.ms-tip');
+  await page.keyboard.press('Escape');
+  check(!(await ev(() => document.querySelector('.ms-tip-note').matches(':popover-open'))), 'Escape closes a note opened by pointing');
+  await page.mouse.move(5, 590);
+  await page.waitForTimeout(250);
 
   await add('table');
   const names = () => ev(() => [...document.querySelectorAll('.ms-sortable tbody tr')].filter(r => !r.hidden).map(r => r.cells[0].textContent.trim()).join(','));
@@ -149,6 +163,11 @@ const check = (ok, name, extra = '') => { console.log((ok ? 'PASS ' : 'FAIL ') +
   check(await names() === 'Ivo,Wren,Ada', 'second click sorts descending', await names());
   await page.fill('input.ms-filter', 'wr');
   check(await names() === 'Wren', 'filter hides rows without the words', await names());
+  check(await ev(() => document.querySelector('.ms-filter-status').textContent) === '1 of 3 rows', 'filter status counts the rows left', await ev(() => document.querySelector('.ms-filter-status').textContent));
+  await page.fill('input.ms-filter', 'zz');
+  check(await ev(() => document.querySelector('.ms-filter-status').textContent) === 'No rows match.', 'filter status says when nothing is left');
+  await page.fill('input.ms-filter', '');
+  check(await ev(() => document.querySelector('.ms-filter-status').textContent) === '', 'an empty filter says nothing');
 
   await add('sets');
   const sets = () => ev(() => [...document.querySelectorAll('.ms-sets table')].map(t => [...t.tBodies[0].rows].filter(r => !r.hidden).map(r => r.cells[0].textContent.trim()).join(',')).join(' | '));
