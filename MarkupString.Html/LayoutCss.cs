@@ -258,7 +258,7 @@ public static class LayoutCss
 		".ms-chart-fill { display: block; height: 100%; border-radius: inherit; background: var(--ms-gauge, var(--ms-gauge-default, currentColor)); }\n" +
 		".ms-chart-value { font-variant-numeric: tabular-nums; text-align: right; }\n" +
 		".ms-chart-plot { display: flex; gap: 1ch; align-items: stretch; }\n" +
-		".ms-chart-axis { display: flex; flex-direction: column; justify-content: space-between; font-size: 0.85em; color: var(--ms-label, var(--ms-label-default, inherit)); }\n" +
+		".ms-chart-axis { flex: none; white-space: nowrap; text-align: right; display: flex; flex-direction: column; justify-content: space-between; font-size: 0.85em; color: var(--ms-label, var(--ms-label-default, inherit)); }\n" +
 		".ms-chart-svg { flex: 1 1 auto; min-width: 0; max-height: 12em; overflow: visible; }\n" +
 		".ms-chart-dot { fill: currentColor; }\n" +
 		".ms-chart-ends { display: flex; justify-content: space-between; font-size: 0.85em; color: var(--ms-label, var(--ms-label-default, inherit)); }\n" +
