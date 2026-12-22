@@ -612,7 +612,7 @@ public sealed partial class MarkupText : IEquatable<MarkupText>
 		foreach (var run in runs)
 		{
 			if (run.Length <= 0 || run.Start < previousEnd || run.End > length) return false;
-			if (previous is not null && run.Start == previousEnd && previous.Equals(run.Markups)) return false;
+			if (previous is not null && run.Start == previousEnd && Joins(previous, run.Markups)) return false;
 			if (!ReferenceEquals(WithoutMisplacedPoints(run.Markups, text.AsSpan(run.Start, run.Length)), run.Markups))
 				return false;
 
@@ -620,6 +620,20 @@ public sealed partial class MarkupText : IEquatable<MarkupText>
 			previous = run.Markups;
 		}
 
+		return true;
+	}
+
+	/// <summary>
+	/// Whether two adjacent runs carrying these sets are one run. Equal sets are, except over an inline
+	/// picture: each <see cref="Image"/> is a picture of its own, so a row of the same tile stays a row of
+	/// tiles rather than becoming one picture over all their descriptions.
+	/// </summary>
+	private static bool Joins(MarkupSet before, MarkupSet after)
+	{
+		if (!before.Equals(after)) return false;
+		foreach (var markup in after.Items)
+			if (markup is ImageMarkup { Row: null })
+				return false;
 		return true;
 	}
 
@@ -649,7 +663,7 @@ public sealed partial class MarkupText : IEquatable<MarkupText>
 			{
 				var prev = builder[^1];
 				if (run.Start < prev.End) throw new ArgumentException("Runs must not overlap.");
-				if (prev.End == run.Start && prev.Markups.Equals(run.Markups))
+				if (prev.End == run.Start && Joins(prev.Markups, run.Markups))
 				{
 					builder[^1] = prev with { Length = prev.Length + run.Length };
 					changed = true;
