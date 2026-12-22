@@ -96,7 +96,8 @@ public sealed record Areas(ImmutableArray<ImmutableArray<string>> Template, Immu
 			var (title, body) = piece is Region region ? Titled(region) : (null, Pane(piece, context));
 			if (index == 0) frameTitle = title;
 			else rows.Add(new Rule(title) { Border = Border, TitleAlignment = Alignment.Left });
-			rows.Add(body);
+			// A card's own dividers (its footer's) meet the frame's edges too.
+			rows.AddRange(body is Stack { Children.IsDefault: false } stack ? stack.Children : [body]);
 		}
 		return new Frame(new Stack([.. rows])) { Title = frameTitle, TitleAlignment = Alignment.Left, Border = Border };
 	}
@@ -149,7 +150,7 @@ public sealed record Areas(ImmutableArray<ImmutableArray<string>> Template, Immu
 			// A divider meets the frame's edges only in a pane; out of one, a region's title is a heading.
 			if (index > 0 && edged) parts.Add(new Rule(title) { Border = Border, TitleAlignment = Alignment.Left });
 			else if (title is not null) parts.Add(new TextBlock(context.Paint(theme => theme.TitleColor, title)));
-			parts.Add(body);
+			parts.AddRange(edged && body is Stack { Children.IsDefault: false } stack ? stack.Children : [body]);
 		}
 		return parts.Count == 1 ? parts[0] : new Stack([.. parts]);
 	}

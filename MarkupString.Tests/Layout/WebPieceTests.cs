@@ -437,7 +437,7 @@ public class WebPieceTests
 		var sheet = new Areas(
 			[["head", "head"], ["side", "main"], ["side", "note"]],
 			[
-				new AreaItem("head", new Card(P("Raya Venn")) { Title = P("Sheet") }),
+				new AreaItem("head", new Card(P("Raya Venn")) { Title = P("Sheet"), Footer = P("Fighter 3") }),
 				new AreaItem("side", new Themed(new Card(new Stack([new TextBlock(P("STR 15")), new TextBlock(P("DEX 14")), new TextBlock(P("CON 14"))])) { Title = P("Abilities") }, new LayoutTheme())),
 				// A card keeps its place through the wrappers a layout function puts round it.
 				new AreaItem("main", new Bounded(new Card(P("Athletics +4")) { Title = P("Skills") }, 30)),
@@ -448,6 +448,8 @@ public class WebPieceTests
 		{
 			"┌─┤ Sheet ├────────────────────────────┐",
 			"│ Raya Venn                            │",
+			"├──────────────────────────────────────┤",
+			"│ Fighter 3                            │",
 			"├───────────────────┬──────────────────┤",
 			"│ Abilities         │ Skills           │",
 			"│ STR 15            │ Athletics +4     │",
@@ -460,6 +462,8 @@ public class WebPieceTests
 		{
 			"┌─┤ Sheet ├────────┐",
 			"│ Raya Venn        │",
+			"├──────────────────┤",
+			"│ Fighter 3        │",
 			"├─┤ Abilities ├────┤",
 			"│ STR 15           │",
 			"│ DEX 14           │",
