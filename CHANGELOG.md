@@ -101,6 +101,8 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- The same inline picture twice in a row is two pictures in HTML, MXP and Pueblo, so a row of one map tile draws
+  every tile; it was drawn once, over all their descriptions.
 - A gauge's label and value stay on one line in HTML; in a narrow column the bar gives way first, then the label, which
   ends in an ellipsis rather than spilling out of its box.
 - A graph's edge label in HTML sits on its edge; it was drawn up and to the left, over the node it leaves.

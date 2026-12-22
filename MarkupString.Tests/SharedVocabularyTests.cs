@@ -766,6 +766,69 @@ public class SharedVocabularyTests
 			.IsEqualTo("<img class=\"ms-image ms-c-ok\" src=\"map.png\" alt=\"A map\">");
 	}
 
+	/// <summary>A row of the same tile is a row of tiles: adjacent identical pictures stay apart.</summary>
+	[Test]
+	public async Task TheSamePictureTwiceIsTwoPictures()
+	{
+		var tile = MarkupText.Image("t.png", "tree", 16, 16);
+		var row = MarkupText.Concat([tile, tile, tile]);
+
+		await Assert.That(Render(row, MarkupFormat.Html))
+			.IsEqualTo(string.Concat(Enumerable.Repeat("<img class=\"ms-image\" src=\"t.png\" alt=\"tree\" width=\"16\" height=\"16\">", 3)));
+		await Assert.That(Render(row, MarkupFormat.Mxp)).IsEqualTo("<IMAGE t.png W=16 H=16><IMAGE t.png W=16 H=16><IMAGE t.png W=16 H=16>");
+		await Assert.That(Render(row, MarkupFormat.Pueblo))
+			.IsEqualTo(string.Concat(Enumerable.Repeat("<img src=\"t.png\" alt=\"tree\" width=\"16\" height=\"16\">", 3)));
+		await Assert.That(Render(row, MarkupFormat.Ansi)).IsEqualTo("treetreetree");
+
+		var back = MarkupTextSerializer.Deserialize(MarkupTextSerializer.Serialize(row, MarkupRegistry.Empty), MarkupRegistry.Empty);
+		await Assert.That(Render(back, MarkupFormat.Mxp)).IsEqualTo(Render(row, MarkupFormat.Mxp));
+	}
+
+	/// <summary>A picture whose description is styled in parts is still one picture.</summary>
+	[Test]
+	public async Task APictureOverStyledWordsIsOnePicture()
+	{
+		var described = MarkupText.Concat([MarkupText.Plain("a "), MarkupText.Wrap(AnsiMarkup.Create(bold: true), MarkupText.Plain("tall")), MarkupText.Plain(" tree")]);
+		var picture = MarkupText.Wrap(new ImageMarkup("t.png", "a tall tree"), described);
+
+		await Assert.That(Render(picture, MarkupFormat.Mxp)).IsEqualTo("<IMAGE t.png>");
+	}
+
+	private sealed record DataMark : IDataMarkup;
+
+	/// <summary>Taking a layer off part of one picture leaves one picture, not two.</summary>
+	[Test]
+	public async Task APictureWithALayerTakenOffIsStillOnePicture()
+	{
+		var described = MarkupText.Concat([MarkupText.Plain("a"), MarkupText.Wrap(new DataMark(), MarkupText.Plain("b"))]);
+		var picture = MarkupText.Wrap(new ImageMarkup("t.png", "ab"), described);
+
+		await Assert.That(Render(picture.WithoutDataMarkup(), MarkupFormat.Mxp)).IsEqualTo("<IMAGE t.png>");
+	}
+
+	/// <summary>A tile joined to a pair of the same tile is three tiles.</summary>
+	[Test]
+	public async Task ATileBeforeAPairIsThreeTiles()
+	{
+		var tile = MarkupText.Image("t.png", "tree");
+		var row = MarkupText.Concat(tile, MarkupText.Concat(tile, tile));
+		var spanRow = MarkupText.Concat([MarkupText.Concat(tile, tile), MarkupText.Concat(tile, tile)]);
+
+		await Assert.That(Render(row, MarkupFormat.Mxp)).IsEqualTo("<IMAGE t.png><IMAGE t.png><IMAGE t.png>");
+		await Assert.That(Render(spanRow, MarkupFormat.Mxp)).IsEqualTo(string.Concat(Enumerable.Repeat("<IMAGE t.png>", 4)));
+	}
+
+	/// <summary>A long row, joined only when it is read, keeps every tile.</summary>
+	[Test]
+	public async Task ALongRowOfTheSameTileKeepsEveryTile()
+	{
+		var tile = MarkupText.Image("t.png", new string('t', 100));
+		var row = MarkupText.Empty;
+		for (var i = 0; i < 30; i++) row = MarkupText.Concat(row, tile);
+
+		await Assert.That(Render(row, MarkupFormat.Mxp)).IsEqualTo(string.Concat(Enumerable.Repeat("<IMAGE t.png>", 30)));
+	}
+
 	// ── Arguments ────────────────────────────────────────────────────────────────
 
 	[Test]

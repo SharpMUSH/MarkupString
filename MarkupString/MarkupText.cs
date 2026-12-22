@@ -130,7 +130,8 @@ public sealed partial class MarkupText : IEquatable<MarkupText>
 			var start = 0;
 			foreach (var leaf in leaves)
 			{
-				foreach (var run in leaf._runs) builder.Add(run with { Start = run.Start + start });
+				foreach (var run in ApartFrom(builder.Count == 0 ? null : builder[^1], start, leaf._runs))
+					builder.Add(run with { Start = run.Start + start });
 				start += leaf.Length;
 			}
 			runs = Normalise(builder.MoveToImmutable(), text, text.Length);
@@ -270,6 +271,7 @@ public sealed partial class MarkupText : IEquatable<MarkupText>
 		var runs = new Run[aRuns.Length + bRuns.Length];
 		aRuns.CopyTo(runs);
 		var offset = a.Length;
+		bRuns = ApartFrom(aRuns.IsEmpty ? null : aRuns[^1], offset, bRuns);
 		for (var i = 0; i < bRuns.Length; i++) runs[aRuns.Length + i] = bRuns[i] with { Start = bRuns[i].Start + offset };
 		return new MarkupText(text, ImmutableCollectionsMarshal.AsImmutableArray(runs));
 	}
@@ -313,7 +315,7 @@ public sealed partial class MarkupText : IEquatable<MarkupText>
 		var r = 0;
 		foreach (var p in parts)
 		{
-			foreach (var run in p.Runs) runs[r++] = run with { Start = run.Start + start };
+			foreach (var run in ApartFrom(r == 0 ? null : runs[r - 1], start, p.Runs)) runs[r++] = run with { Start = run.Start + start };
 			start += p.Length;
 		}
 		return new MarkupText(text, ImmutableCollectionsMarshal.AsImmutableArray(runs));
@@ -621,6 +623,61 @@ public sealed partial class MarkupText : IEquatable<MarkupText>
 		}
 
 		return true;
+	}
+
+	/// <summary>
+	/// A part's runs, ready to follow <paramref name="before"/> at <paramref name="offset"/>. Equal sets either
+	/// side of the join would be one region, so a picture that opens the part where an equal picture ends is
+	/// given the other <see cref="ImageMarkup.Occurrence"/>, and so is every other copy of it in the part: two of
+	/// the same tile side by side are two tiles.
+	/// A picture split and joined again by anything other than a concatenation stays one picture.
+	/// </summary>
+	private static ImmutableArray<Run> ApartFrom(Run? before, int offset, ImmutableArray<Run> runs)
+	{
+		if (before is not { } last || last.End != offset || runs.IsDefaultOrEmpty || runs[0].Start != 0) return runs;
+
+		ImageMarkup? shared = null;
+		foreach (var markup in runs[0].Markups.Items)
+			if (markup is ImageMarkup { Row: null } image && Holds(last.Markups, image))
+			{
+				shared = image;
+				break;
+			}
+		if (shared is null) return runs;
+
+		// Every occurrence of that picture in the part swaps, not only the first: the part's own joins
+		// between equal pictures stay joins between different occurrences.
+		var plain = shared with { Occurrence = 0 };
+		var builder = runs.ToBuilder();
+		for (var i = 0; i < builder.Count; i++)
+		{
+			var set = builder[i].Markups;
+			if (!HoldsPicture(set, plain)) continue;
+
+			var markups = new IMarkup[set.Count];
+			for (var m = 0; m < markups.Length; m++)
+				markups[m] = set[m] is ImageMarkup image && Equals(image with { Occurrence = 0 }, plain)
+					? image with { Occurrence = image.Occurrence ^ 1 }
+					: set[m];
+			builder[i] = builder[i] with { Markups = MarkupSet.Of(markups) };
+		}
+		return builder.ToImmutable();
+	}
+
+	private static bool HoldsPicture(MarkupSet markups, ImageMarkup plain)
+	{
+		foreach (var item in markups.Items)
+			if (item is ImageMarkup image && Equals(image with { Occurrence = 0 }, plain))
+				return true;
+		return false;
+	}
+
+	private static bool Holds(MarkupSet markups, IMarkup markup)
+	{
+		foreach (var item in markups.Items)
+			if (Equals(item, markup))
+				return true;
+		return false;
 	}
 
 	private static ImmutableArray<Run> Normalise(ImmutableArray<Run> runs, string text, int length)
