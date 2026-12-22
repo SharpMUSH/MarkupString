@@ -151,6 +151,94 @@ public class WebPieceTests
 		await Assert.That(Lines(Abilities, 40)[0]).IsEqualTo("Str ████████████████████████████▉ 14");
 	}
 
+	private static readonly Chart Week = new(ChartKind.Spark, [3, 5, 9, 4, 7, 12, 6]);
+
+	private static readonly LayoutContext Folded = new() { AsciiOnly = true, Fold = AsciiFold.Default };
+
+	private static MarkupText Sentence(Block block) =>
+		MarkupText.Concat([P("Trade "), BlockLayout.Build(block, 78, fluid: true), P(" this week")]);
+
+	[Test]
+	public async Task Chart_InASentenceKeepsItsShapeWithoutUtf8()
+	{
+		await Assert.That(BlockLayout.Relayout(Sentence(Week), 78, Folded).ToPlainText()).IsEqualTo("Trade ,-+,=#= this week");
+		await Assert.That(BlockLayout.Relayout(Sentence(Week), 78, LayoutContext.Default).ToPlainText()).IsEqualTo("Trade ▃▄▆▃▅█▅ this week");
+	}
+
+	[Test]
+	public async Task Chart_InASentenceIsReadAsWords()
+	{
+		await Assert.That(BlockLayout.Relayout(Sentence(Week), 78, Reader).ToPlainText()).IsEqualTo("Trade 3, 5, 9, 4, 7, 12, 6 this week");
+
+		// Words that take more than one line are still one stretch of the sentence.
+		var labelled = Week with { Labels = [.. Enumerable.Range(0, 7).Select(day => P($"Day number {day}"))] };
+		var read = BlockLayout.Relayout(Sentence(labelled), 78, Reader).ToPlainText();
+		await Assert.That(read).StartsWith("Trade Day number 0 3, ").And.EndsWith(" Day number 6 6 this week").And.DoesNotContain("\n");
+	}
+
+	[Test]
+	public async Task Chart_InASentenceInABoxKeepsItsShapeOrIsRead()
+	{
+		var box = BlockLayout.Build(new TextBlock(Sentence(Week)).Bordered(), 40);
+
+		await Assert.That(BlockLayout.Relayout(box, 40, Folded).ToPlainText()).Contains("Trade ,-+,=#= this week").And.DoesNotContain("####");
+		await Assert.That(BlockLayout.Relayout(box, 40, Reader).ToPlainText()).IsEqualTo("Trade 3, 5, 9, 4, 7, 12, 6 this week");
+	}
+
+	[Test]
+	public async Task Chart_TwoInASentenceEachKeepTheirShape()
+	{
+		var text = MarkupText.Concat([Sentence(Week), P(", was "), BlockLayout.Build(new Chart(ChartKind.Spark, [0, 4, 8]), 78, fluid: true)]);
+
+		await Assert.That(BlockLayout.Relayout(text, 78, Folded).ToPlainText()).IsEqualTo("Trade ,-+,=#= this week, was _=#");
+	}
+
+	[Test]
+	public async Task Chart_InASentenceIsReadWithItsNumbersWhole()
+	{
+		var text = MarkupText.Concat([P("Sold "), BlockLayout.Build(new Chart(ChartKind.Spark, [12345]), 1), P(" today")]);
+
+		await Assert.That(BlockLayout.Relayout(text, 78, Reader).ToPlainText()).IsEqualTo("Sold 12345 today");
+	}
+
+	[Test]
+	public async Task Chart_InASentenceKeepsTheMarkupRoundIt()
+	{
+		var link = AnsiMarkup.Create(linkUrl: "+trade", linkKind: LinkKind.Command);
+		var text = MarkupText.Concat([P("Trade "), MarkupText.Wrap(link, BlockLayout.Build(Week, 78, fluid: true)), P(" this week")]);
+
+		foreach (var context in new[] { Folded, Reader })
+		{
+			var laid = BlockLayout.Relayout(text, 78, context);
+			var linked = laid.Runs.Where(run => run.Markups.Contains(link)).ToArray();
+			await Assert.That(string.Concat(linked.Select(run => laid.Text.Substring(run.Start, run.Length))))
+				.IsEqualTo(context.Linear ? "3, 5, 9, 4, 7, 12, 6" : ",-+,=#=");
+		}
+	}
+
+	[Test]
+	public async Task Chart_InASentenceKeepsItsOwnColourUnderAReadersTheme()
+	{
+		var red = AnsiCodeParser.Parse("r");
+		var chart = Week.Themed(new LayoutTheme { GaugeFilledColor = red });
+		var context = Folded with { Theme = new LayoutTheme { GaugeFilledColor = AnsiCodeParser.Parse("b") } };
+
+		foreach (var text in new[] { Sentence(chart), BlockLayout.Build(new TextBlock(Sentence(chart)), 40) })
+		{
+			var laid = BlockLayout.Relayout(text, 78, context);
+			var spark = laid.Runs.Single(run => laid.Text.Substring(run.Start, run.Length) == ",-+,=#=");
+			await Assert.That(spark.Markups.Contains(red)).IsTrue();
+		}
+	}
+
+	[Test]
+	public async Task Block_OfSeveralLinesSharingOneIsLeftAsItIs()
+	{
+		var text = Sentence(new Chart(ChartKind.Bar, [1, 2]));
+
+		await Assert.That(BlockLayout.Relayout(text, 78, Folded).ToPlainText()).IsEqualTo(text.ToPlainText());
+	}
+
 	[Test]
 	public async Task Chart_NarrowerThanTwentyCellsIsASpark()
 		=> await Assert.That(Lines(Abilities, 15)).IsEquivalentTo(new[] { "▇▆█▅" });
