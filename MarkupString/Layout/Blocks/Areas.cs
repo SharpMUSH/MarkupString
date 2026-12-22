@@ -140,17 +140,36 @@ public sealed record Areas(ImmutableArray<ImmutableArray<string>> Template, Immu
 	/// One pane: its regions one over another, the first with its title as a heading and each after it with its
 	/// title in the divider above. Parts side by side inside a pane sit apart, as a frame has one row of panes.
 	/// </summary>
-	private Block PaneBody(Piece piece, LayoutContext context)
+	private Block PaneBody(Piece piece, LayoutContext context, bool edged = true)
 	{
 		var parts = new List<Block>();
 		foreach (var (part, index) in Rows(piece).Select((part, index) => (part, index)))
 		{
-			var (title, body) = part is Region region ? Titled(region) : (null, Cut(part));
-			if (index > 0) parts.Add(new Rule(title) { Border = Border, TitleAlignment = Alignment.Left });
+			var (title, body) = part is Region region ? Titled(region) : (null, Bare(part, context));
+			// A divider meets the frame's edges only in a pane; out of one, a region's title is a heading.
+			if (index > 0 && edged) parts.Add(new Rule(title) { Border = Border, TitleAlignment = Alignment.Left });
 			else if (title is not null) parts.Add(new TextBlock(context.Paint(theme => theme.TitleColor, title)));
 			parts.Add(body);
 		}
 		return parts.Count == 1 ? parts[0] : new Stack([.. parts]);
+	}
+
+	/// <summary>
+	/// Parts side by side inside a pane: each region under its title as a heading, out of its own box, since the frame
+	/// already holds it.
+	/// </summary>
+	private Block Bare(Piece piece, LayoutContext context)
+	{
+		var panes = new List<(Piece Piece, int Columns)>();
+		Panes(piece, panes);
+		var total = panes.Sum(pane => pane.Columns);
+		return new Flex([.. panes.Select(pane => (Block)new Sized(PaneBody(pane.Piece, context, edged: false))
+		{
+			Basis = BlockSize.Percent(pane.Columns * 100 / total),
+			Min = MinRegion,
+			Grow = pane.Columns,
+		})])
+		{ Gap = Gap };
 	}
 
 	/// <summary>A part as the blocks the plain layout draws it as.</summary>
@@ -162,12 +181,20 @@ public sealed record Areas(ImmutableArray<ImmutableArray<string>> Template, Immu
 	};
 
 	/// <summary>A region's title, from the card or box it holds, and what it holds without that card's or box's own edges.</summary>
-	private (MarkupText? Title, Block Body) Titled(Region region) => Content(region.Name) switch
+	private (MarkupText? Title, Block Body) Titled(Region region) => Content(region.Name) is { } content ? Titled(content) : (null, new Stack([]));
+
+	/// <summary>
+	/// A card's or titled box's title and what it holds, through the wrappers a layout function puts round it: its look
+	/// stays on what it holds, and its width and names give way to the frame's.
+	/// </summary>
+	private static (MarkupText? Title, Block Body) Titled(Block content) => content switch
 	{
 		Card { Background: null, Backdrop: null } card => (Heading(card.Title), card.Footer is null ? card.Body : new Stack([card.Body, new Rule(), card.Footer])),
 		Frame { Background: null } frame when Heading(frame.Title) is not null => (Heading(frame.Title), frame.Body),
-		{ } content => (null, content),
-		null => (null, new Stack([])),
+		Themed themed when Titled(themed.Content) is ({ } title, var body) => (title, themed with { Content = body }),
+		Bounded bounded when Titled(bounded.Content) is ({ } title, var body) => (title, body),
+		Styled styled when Titled(styled.Content) is ({ } title, var body) => (title, body),
+		_ => (null, content),
 	};
 
 	private static MarkupText? Heading(MarkupText? title) => title is { } text && text.ToPlainText().Trim().Length > 0 ? text : null;

@@ -405,15 +405,43 @@ public class WebPieceTests
 	}
 
 	[Test]
+	public async Task Areas_JoinedPartsSideBySideInsideAPaneLoseTheirBoxes()
+	{
+		var sheet = new Areas(
+			[["a", "b", "c"], ["d", "b", "e"], ["t", "t", "e"]],
+			[
+				new AreaItem("a", new Card(P("STR 15")) { Title = P("Abilities") }),
+				new AreaItem("b", new Card(P("Athletics +4")) { Title = P("Skills") }),
+				new AreaItem("c", new Card(P("HP 24")) { Title = P("Combat") }),
+				new AreaItem("d", new Card(P("STR +4")) { Title = P("Saves") }),
+				new AreaItem("e", new Card(P("Second Wind")) { Title = P("Features") }),
+				new AreaItem("t", new Card(P("Longsword")) { Title = P("Attacks") }),
+			])
+		{ Joined = true, Border = BorderStyle.Single };
+		await Assert.That(Lines(sheet, 50)).IsEquivalentTo(new[]
+		{
+			"┌────────────────────────────────┬───────────────┐",
+			"│ Abilities       Skills         │ Combat        │",
+			"│ STR 15          Athletics +4   │ HP 24         │",
+			"│ Saves                          ├─┤ Features ├──┤",
+			"│ STR +4                         │ Second Wind   │",
+			"├─┤ Attacks ├────────────────────┤               │",
+			"│ Longsword                      │               │",
+			"└────────────────────────────────┴───────────────┘",
+		}, TUnit.Assertions.Enums.CollectionOrdering.Matching);
+	}
+
+	[Test]
 	public async Task Areas_JoinedShareOneFrameWithTitlesInTheEdges()
 	{
 		var sheet = new Areas(
 			[["head", "head"], ["side", "main"], ["side", "note"]],
 			[
 				new AreaItem("head", new Card(P("Raya Venn")) { Title = P("Sheet") }),
-				new AreaItem("side", new Card(new Stack([new TextBlock(P("STR 15")), new TextBlock(P("DEX 14")), new TextBlock(P("CON 14"))])) { Title = P("Abilities") }),
-				new AreaItem("main", new Card(P("Athletics +4")) { Title = P("Skills") }),
-				new AreaItem("note", new Card(P("Brave")) { Title = P("Notes") }),
+				new AreaItem("side", new Themed(new Card(new Stack([new TextBlock(P("STR 15")), new TextBlock(P("DEX 14")), new TextBlock(P("CON 14"))])) { Title = P("Abilities") }, new LayoutTheme())),
+				// A card keeps its place through the wrappers a layout function puts round it.
+				new AreaItem("main", new Bounded(new Card(P("Athletics +4")) { Title = P("Skills") }, 30)),
+				new AreaItem("note", new Styled(new Card(P("Brave")) { Title = P("Notes") }) { Classes = ["note"] }),
 			])
 		{ Joined = true, Border = BorderStyle.Single };
 		await Assert.That(Lines(sheet, 40)).IsEquivalentTo(new[]
