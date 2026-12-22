@@ -37,6 +37,8 @@ repeat capture is byte-for-byte identical.
 with `libvpx-vp9` and `libwebp`. From the repository root:
 
 ```sh
+npm install --prefix docs/showcase --no-save --no-package-lock playwright@1.63.0
+docs/showcase/node_modules/.bin/playwright install chromium
 dotnet run --project docs/showcase
 node docs/showcase/capture-media.mjs
 ```

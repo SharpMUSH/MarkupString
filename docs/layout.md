@@ -368,7 +368,7 @@ a flex row with the line drawn between them.
 | `Timeline` (`Layout`, `Dates`) | dated entries along a line, as rows, spaced rows or across | the same, drawn in CSS | a paragraph an entry, its date first |
 | `Crumbs` | a trail that keeps its ends when too wide | a breadcrumb list | the trail as one line, separated by commas |
 | `Pager` (`Previous`, `Next`) | a page count between what leads either side | the same, as a row | the count, then what leads either side |
-| `Tabs` (`Selected`, `Otherwise`) | every pane under its label, or `Otherwise` | panes switched in place | each pane under its label in bold |
+| `Tabs` (`Selected`, `Otherwise`) | every pane under its label, or `Otherwise` | panes switched in place | each pane under its label in bold, or `Otherwise` |
 | `Chart` (`Labels`, `Caption`, `Min`, `Max`) | a spark, bars or a line in block characters; a spark under 20 cells | the same, sized to the page | its text, in a fenced block |
 | `Graph` (`Direction`, `Start`) | boxes and lines up to 12 nodes that fit, else a line for each node | boxes joined by curves | its text, in a fenced block |
 | `Areas` (`Joined`, `Border`, `Gap`) | blocks in the named regions of a template, in template order when narrow | a CSS grid with those area names | its text, in a fenced block |
