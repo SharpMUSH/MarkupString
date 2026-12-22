@@ -10,5 +10,6 @@
     <ProjectReference Include="../../MarkupString/MarkupString.csproj" />
     <ProjectReference Include="../../MarkupString.Ansi/MarkupString.Ansi.csproj" />
     <ProjectReference Include="../../MarkupString.Html/MarkupString.Html.csproj" />
+    <ProjectReference Include="../../MarkupString.Web/MarkupString.Web.csproj" />
   </ItemGroup>
 </Project>

@@ -99,6 +99,8 @@ WriteThemePage(
 		generated,
 		registry);
 
+MediaPages.Write(output);
+
 static MarkupText P(string text) => MarkupText.Plain(text);
 
 static void WritePage(string path, string title, string subtitle, MarkupText value, MarkupRegistry registry)
