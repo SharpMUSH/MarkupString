@@ -44,6 +44,8 @@ internal static class ElementCodecs
 				if (m.Width is { } width) w.WriteNumber("w", width);
 				if (m.Height is { } height) w.WriteNumber("h", height);
 				if (m.Align is { } align) w.WriteString("a", align.ToString().ToLowerInvariant());
+				if (m.Classes is { } classes) w.WriteString("cl", classes);
+				if (m.Id is { } id) w.WriteString("id", id);
 				if (m.Row is { } row)
 				{
 					w.WriteNumber("r", row.Row);
@@ -67,6 +69,8 @@ internal static class ElementCodecs
 						FirstColumn = Int(e, "fc") ?? 0,
 					}
 					: null,
+				Classes = String(e, "cl"),
+				Id = String(e, "id"),
 			}),
 		new Codec<PaneMarkup>("pane",
 			static (w, m) =>

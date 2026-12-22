@@ -740,6 +740,32 @@ public class SharedVocabularyTests
 		}
 	}
 
+	/// <summary>A picture's class names and id reach the page, prefixed like a block's, and survive storage.</summary>
+	[Test]
+	public async Task APictureCarriesItsClassesAndId()
+	{
+		var picture = MarkupText.Wrap(
+			new ImageMarkup("map.png", "A map") { Classes = "tile wall", Id = "here" }, MarkupText.Plain("A map"));
+
+		await Assert.That(Render(picture, MarkupFormat.Html))
+			.IsEqualTo("<img class=\"ms-image ms-c-tile ms-c-wall\" id=\"ms-id-here\" src=\"map.png\" alt=\"A map\">");
+
+		var back = MarkupTextSerializer.Deserialize(
+			MarkupTextSerializer.Serialize(picture, MarkupRegistry.Empty), MarkupRegistry.Empty);
+		await Assert.That(back.Runs.SequenceEqual(picture.Runs)).IsTrue();
+	}
+
+	/// <summary>A name a stylesheet could not use is left off rather than written into the page.</summary>
+	[Test]
+	public async Task APictureLeavesOffNamesThatAreNotNames()
+	{
+		var picture = MarkupText.Wrap(
+			new ImageMarkup("map.png", "A map") { Classes = "ok 9bad", Id = "\"x" }, MarkupText.Plain("A map"));
+
+		await Assert.That(Render(picture, MarkupFormat.Html))
+			.IsEqualTo("<img class=\"ms-image ms-c-ok\" src=\"map.png\" alt=\"A map\">");
+	}
+
 	// ── Arguments ────────────────────────────────────────────────────────────────
 
 	[Test]

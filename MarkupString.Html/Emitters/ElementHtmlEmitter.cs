@@ -91,7 +91,8 @@ internal sealed class ElementHtmlEmitter(Type markupType, HtmlTagPolicy? policy 
 				{
 					ReadOnlySpan<(string, string?)> attributes =
 					[
-						("class", "ms-image"),
+						("class", ImageClasses(image)),
+						("id", Layout.Styled.IsName(image.Id) ? "ms-id-" + image.Id : null),
 						("src", image.Source),
 						("alt", image.Description ?? string.Empty),
 						("width", Number(image.Width)),
@@ -345,4 +346,11 @@ internal sealed class ElementHtmlEmitter(Type markupType, HtmlTagPolicy? policy 
 	}
 
 	private static string? Number(int? value) => value?.ToString(CultureInfo.InvariantCulture);
+
+	/// <summary><c>ms-image</c>, then the picture's own class names as <c>ms-c-&lt;name&gt;</c>, each once.</summary>
+	private static string ImageClasses(ImageMarkup image) =>
+		image.Classes is not { Length: > 0 } classes
+			? "ms-image"
+			: string.Join(' ', ["ms-image", .. classes.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+				.Where(Layout.Styled.IsName).Distinct(StringComparer.Ordinal).Select(name => "ms-c-" + name)]);
 }

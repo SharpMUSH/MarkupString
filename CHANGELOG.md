@@ -34,6 +34,9 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   narrow), `Video` (a clip with controls on a page, its caption and address elsewhere) and `Styled` (classes and an id,
   prefixed `ms-c-` and `ms-id-`, on the element a page draws a block as).
 
+- `ImageMarkup.Classes` and `ImageMarkup.Id`: class names and an id for a picture, written on its `<img>` with the
+  same `ms-c-` and `ms-id-` prefixes; a name that is not one is left off.
+
 - On a page each region of an `Areas` keeps its author's name, as its grid area and an `ms-area-<name>` class, and
   the template is the `--ms-areas` property (with `--ms-area-columns`, `--ms-areas-gap`, `--ms-areas-row-gap`), so a
   stylesheet can lay the same regions out another way by name. A name CSS cannot use is numbered instead.

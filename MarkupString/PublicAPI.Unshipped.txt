@@ -1619,3 +1619,7 @@ MarkupString.Layout.Areas.Joined.get -> bool
 MarkupString.Layout.Areas.Joined.init -> void
 MarkupString.Layout.Areas.Border.get -> MarkupString.Layout.BorderStyle?
 MarkupString.Layout.Areas.Border.init -> void
+MarkupString.ImageMarkup.Classes.get -> string?
+MarkupString.ImageMarkup.Classes.init -> void
+MarkupString.ImageMarkup.Id.get -> string?
+MarkupString.ImageMarkup.Id.init -> void

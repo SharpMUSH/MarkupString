@@ -51,6 +51,15 @@ public sealed record ImageMarkup(
 	public PictureRow? Row { get; init; }
 
 	/// <summary>
+	/// Class names for a page's stylesheet, split by spaces, each written as <c>ms-c-&lt;name&gt;</c> as a
+	/// <see cref="Layout.Styled"/> block's are; none when null. A name <see cref="Layout.Styled.IsName"/> refuses is left out.
+	/// </summary>
+	public string? Classes { get; init; }
+
+	/// <summary>An id for a page's stylesheet, written as <c>ms-id-&lt;name&gt;</c>; none when null.</summary>
+	public string? Id { get; init; }
+
+	/// <summary>
 	/// Whether the run <paramref name="context"/> describes is where a format that writes the picture as an
 	/// element of its own writes it: the start of an inline picture, or of row 0 of a laid-out one. Every
 	/// other run of the picture writes no element, so a description in several runs, or art over several
