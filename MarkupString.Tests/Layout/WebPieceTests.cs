@@ -194,6 +194,44 @@ public class WebPieceTests
 	}
 
 	[Test]
+	public async Task Chart_InASentenceIsReadWithItsNumbersWhole()
+	{
+		var text = MarkupText.Concat([P("Sold "), BlockLayout.Build(new Chart(ChartKind.Spark, [12345]), 1), P(" today")]);
+
+		await Assert.That(BlockLayout.Relayout(text, 78, Reader).ToPlainText()).IsEqualTo("Sold 12345 today");
+	}
+
+	[Test]
+	public async Task Chart_InASentenceKeepsTheMarkupRoundIt()
+	{
+		var link = AnsiMarkup.Create(linkUrl: "+trade", linkKind: LinkKind.Command);
+		var text = MarkupText.Concat([P("Trade "), MarkupText.Wrap(link, BlockLayout.Build(Week, 78, fluid: true)), P(" this week")]);
+
+		foreach (var context in new[] { Folded, Reader })
+		{
+			var laid = BlockLayout.Relayout(text, 78, context);
+			var linked = laid.Runs.Where(run => run.Markups.Contains(link)).ToArray();
+			await Assert.That(string.Concat(linked.Select(run => laid.Text.Substring(run.Start, run.Length))))
+				.IsEqualTo(context.Linear ? "3, 5, 9, 4, 7, 12, 6" : ",-+,=#=");
+		}
+	}
+
+	[Test]
+	public async Task Chart_InASentenceKeepsItsOwnColourUnderAReadersTheme()
+	{
+		var red = AnsiCodeParser.Parse("r");
+		var chart = Week.Themed(new LayoutTheme { GaugeFilledColor = red });
+		var context = Folded with { Theme = new LayoutTheme { GaugeFilledColor = AnsiCodeParser.Parse("b") } };
+
+		foreach (var text in new[] { Sentence(chart), BlockLayout.Build(new TextBlock(Sentence(chart)), 40) })
+		{
+			var laid = BlockLayout.Relayout(text, 78, context);
+			var spark = laid.Runs.Single(run => laid.Text.Substring(run.Start, run.Length) == ",-+,=#=");
+			await Assert.That(spark.Markups.Contains(red)).IsTrue();
+		}
+	}
+
+	[Test]
 	public async Task Block_OfSeveralLinesSharingOneIsLeftAsItIs()
 	{
 		var text = Sentence(new Chart(ChartKind.Bar, [1, 2]));

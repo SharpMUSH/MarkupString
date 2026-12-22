@@ -176,18 +176,32 @@ public static class BlockLayout
 		return Apply(text, edits);
 	}
 
+	/// <summary>The width a screen reader's line in a sentence is laid out at: room for its words unbroken.</summary>
+	private const int Unbroken = 10_000;
+
 	/// <summary>
 	/// The one line <paramref name="layout"/> takes for <paramref name="context"/>'s reader in the place of
 	/// <paramref name="region"/>, or null to leave it as it is: when it was not one line, or would not be. What a screen
-	/// reader hears over several lines is joined into one. A section keeps the branch it was given.
+	/// reader hears over several lines is joined into one. A section keeps the branch it was given, and the look is the
+	/// one the block was laid out in, as it is for every other reader of a block in a sentence.
 	/// </summary>
 	private static MarkupText? InlineLine(MarkupText text, BlockRegions.Region region, LayoutMarkup layout, LayoutContext context)
 	{
 		if (text.Text.AsSpan(region.Start, region.End - region.Start).Contains('\n') || Pictured.Root(layout.Root)) return null;
-		var lines = Lines(layout.Root, layout.Width, context);
+		var lines = Lines(layout.Root, context.Linear ? Math.Max(Unbroken, layout.Width) : layout.Width, context with { Theme = LayoutTheme.Default, Tones = null });
 		if (lines.Count == 0 || (lines.Count > 1 && !context.Linear)) return null;
-		var line = MarkupText.Join(MarkupText.Space, lines);
-		return line.Length == 0 ? null : MarkupText.Wrap(new LayoutMarkup(layout.Root, layout.Width, layout.Fluid, line.Text), line);
+		var line = context.Linear ? MarkupText.Join(MarkupText.Space, lines.Select(spoken => spoken.Trim(TrimType.TrimBoth))) : lines[0];
+		if (line.Length == 0) return null;
+		line = MarkupText.Wrap(new LayoutMarkup(layout.Root, layout.Width, layout.Fluid, line.Text), line);
+		return Around(text, region).Aggregate(line, (inner, outer) => MarkupText.Wrap(outer, inner));
+	}
+
+	/// <summary>The layers over the whole of <paramref name="region"/>'s block, such as a link or a colour round it, innermost first.</summary>
+	private static IEnumerable<IMarkup> Around(MarkupText text, BlockRegions.Region region)
+	{
+		var sets = text.Runs.Where(run => run.Start < region.End && run.End > region.Start).Select(run => run.Markups).ToArray();
+		return sets[0].SkipWhile(markup => !Equals(markup, region.Markup)).Skip(1)
+			.Where(markup => sets.All(set => BlockRegions.Contains(set, markup)));
 	}
 
 	private static MarkupText Apply(MarkupText text, List<(int Start, int Length, MarkupText Replacement)> edits)
