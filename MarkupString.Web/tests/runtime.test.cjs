@@ -175,7 +175,13 @@ const check = (ok, name, extra = '') => { console.log((ok ? 'PASS ' : 'FAIL ') +
   await page.click('#dn a[xch_cmd]');
   check(JSON.stringify(await ev(() => calls)) === '[["OnEffect","bell",{}],["Send","look"]]', 'attachDotNet forwards', JSON.stringify(await ev(() => calls)));
 
+  await add('tip');
+  await page.hover('#out .ms-tip >> nth=-1');
+  await page.mouse.move(5, 590);
   await ev(() => rt.detach());
+  await page.waitForTimeout(250);
+  check(await ev(() => [...document.querySelectorAll('#out .ms-tip-note')].at(-1).matches(':popover-open')), 'detach drops a tip waiting to close');
+  await ev(() => [...document.querySelectorAll('#out .ms-tip-note')].at(-1).hidePopover());
   await add('cmd');
   const n = await ev(() => sent.length);
   await page.click('#out a[xch_cmd="look"]');

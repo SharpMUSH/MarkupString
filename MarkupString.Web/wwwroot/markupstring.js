@@ -157,6 +157,8 @@ export class MarkupRuntime {
   /** Stops the runtime: no more effects, sounds stopped, listeners removed. */
   detach() {
     this._observer.disconnect();
+    for (const timer of this._tipClosing?.values() ?? []) clearTimeout(timer);
+    this._tipClosing?.clear();
     this.root.removeEventListener('click', this._onClick);
     this.root.removeEventListener('keydown', this._onKey);
     this.root.removeEventListener('submit', this._onSubmit);
@@ -278,8 +280,9 @@ export class MarkupRuntime {
     }
     // Closed a moment later, and only if neither the pointer nor focus is still on the tip or its note, so the
     // pointer can cross the gap to the note and leaving one does not close what the other holds open.
-    this._tipClosing ??= new WeakMap();
+    this._tipClosing ??= new Map();
     this._tipClosing.set(tip, setTimeout(() => {
+      this._tipClosing.delete(tip);
       if (!tip.isConnected || tip.matches(':hover') || tip.contains(tip.ownerDocument.activeElement)) return;
       this._tip(tip, false);
     }, 150));
