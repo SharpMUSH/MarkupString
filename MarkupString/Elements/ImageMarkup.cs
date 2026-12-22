@@ -60,17 +60,17 @@ public sealed record ImageMarkup(
 	public string? Id { get; init; }
 
 	/// <summary>
+	/// Tells this picture from an equal one that ends where it begins, so the two stay two pictures rather
+	/// than one region over both descriptions. <see cref="MarkupText.Concat(MarkupText, MarkupText)"/> sets it
+	/// when it joins a picture to an equal one; it is 0 or 1.
+	/// </summary>
+	internal int Occurrence { get; init; }
+
+	/// <summary>
 	/// Whether the run <paramref name="context"/> describes is where a format that writes the picture as an
 	/// element of its own writes it: the start of an inline picture, or of row 0 of a laid-out one. Every
 	/// other run of the picture writes no element, so a description in several runs, or art over several
-	/// rows, is still one picture. A run carrying exactly what the run before it carries is the next
-	/// picture rather than more of this one, since <see cref="MarkupText"/> keeps adjacent inline pictures
-	/// apart instead of joining them.
+	/// rows, is still one picture.
 	/// </summary>
-	public bool StartsPicture(in EmitContext context) => Row switch
-	{
-		{ Row: > 0 } => false,
-		null => context.StartsRegion(this) || context.Markups.Equals(context.Previous),
-		_ => context.StartsRegion(this),
-	};
+	public bool StartsPicture(in EmitContext context) => Row is not { Row: > 0 } && context.StartsRegion(this);
 }

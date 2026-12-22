@@ -794,6 +794,29 @@ public class SharedVocabularyTests
 		await Assert.That(Render(picture, MarkupFormat.Mxp)).IsEqualTo("<IMAGE t.png>");
 	}
 
+	private sealed record DataMark : IDataMarkup;
+
+	/// <summary>Taking a layer off part of one picture leaves one picture, not two.</summary>
+	[Test]
+	public async Task APictureWithALayerTakenOffIsStillOnePicture()
+	{
+		var described = MarkupText.Concat([MarkupText.Plain("a"), MarkupText.Wrap(new DataMark(), MarkupText.Plain("b"))]);
+		var picture = MarkupText.Wrap(new ImageMarkup("t.png", "ab"), described);
+
+		await Assert.That(Render(picture.WithoutDataMarkup(), MarkupFormat.Mxp)).IsEqualTo("<IMAGE t.png>");
+	}
+
+	/// <summary>A long row, joined only when it is read, keeps every tile.</summary>
+	[Test]
+	public async Task ALongRowOfTheSameTileKeepsEveryTile()
+	{
+		var tile = MarkupText.Image("t.png", new string('t', 100));
+		var row = MarkupText.Empty;
+		for (var i = 0; i < 30; i++) row = MarkupText.Concat(row, tile);
+
+		await Assert.That(Render(row, MarkupFormat.Mxp)).IsEqualTo(string.Concat(Enumerable.Repeat("<IMAGE t.png>", 30)));
+	}
+
 	// ── Arguments ────────────────────────────────────────────────────────────────
 
 	[Test]

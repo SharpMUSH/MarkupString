@@ -130,7 +130,8 @@ public sealed partial class MarkupText : IEquatable<MarkupText>
 			var start = 0;
 			foreach (var leaf in leaves)
 			{
-				foreach (var run in leaf._runs) builder.Add(run with { Start = run.Start + start });
+				foreach (var run in ApartFrom(builder.Count == 0 ? null : builder[^1], start, leaf._runs))
+					builder.Add(run with { Start = run.Start + start });
 				start += leaf.Length;
 			}
 			runs = Normalise(builder.MoveToImmutable(), text, text.Length);
@@ -270,6 +271,7 @@ public sealed partial class MarkupText : IEquatable<MarkupText>
 		var runs = new Run[aRuns.Length + bRuns.Length];
 		aRuns.CopyTo(runs);
 		var offset = a.Length;
+		bRuns = ApartFrom(aRuns.IsEmpty ? null : aRuns[^1], offset, bRuns);
 		for (var i = 0; i < bRuns.Length; i++) runs[aRuns.Length + i] = bRuns[i] with { Start = bRuns[i].Start + offset };
 		return new MarkupText(text, ImmutableCollectionsMarshal.AsImmutableArray(runs));
 	}
@@ -313,7 +315,7 @@ public sealed partial class MarkupText : IEquatable<MarkupText>
 		var r = 0;
 		foreach (var p in parts)
 		{
-			foreach (var run in p.Runs) runs[r++] = run with { Start = run.Start + start };
+			foreach (var run in ApartFrom(r == 0 ? null : runs[r - 1], start, p.Runs)) runs[r++] = run with { Start = run.Start + start };
 			start += p.Length;
 		}
 		return new MarkupText(text, ImmutableCollectionsMarshal.AsImmutableArray(runs));
@@ -612,7 +614,7 @@ public sealed partial class MarkupText : IEquatable<MarkupText>
 		foreach (var run in runs)
 		{
 			if (run.Length <= 0 || run.Start < previousEnd || run.End > length) return false;
-			if (previous is not null && run.Start == previousEnd && Joins(previous, run.Markups)) return false;
+			if (previous is not null && run.Start == previousEnd && previous.Equals(run.Markups)) return false;
 			if (!ReferenceEquals(WithoutMisplacedPoints(run.Markups, text.AsSpan(run.Start, run.Length)), run.Markups))
 				return false;
 
@@ -624,17 +626,44 @@ public sealed partial class MarkupText : IEquatable<MarkupText>
 	}
 
 	/// <summary>
-	/// Whether two adjacent runs carrying these sets are one run. Equal sets are, except over an inline
-	/// picture: each <see cref="Image"/> is a picture of its own, so a row of the same tile stays a row of
-	/// tiles rather than becoming one picture over all their descriptions.
+	/// A part's runs, ready to follow <paramref name="before"/> at <paramref name="offset"/>. Equal sets either
+	/// side of the join would be one region, so a picture that opens the part where an equal picture ends is
+	/// given the other <see cref="ImageMarkup.Occurrence"/>: two of the same tile side by side are two tiles.
+	/// A picture split and joined again by anything other than a concatenation stays one picture.
 	/// </summary>
-	private static bool Joins(MarkupSet before, MarkupSet after)
+	private static ImmutableArray<Run> ApartFrom(Run? before, int offset, ImmutableArray<Run> runs)
 	{
-		if (!before.Equals(after)) return false;
-		foreach (var markup in after.Items)
-			if (markup is ImageMarkup { Row: null })
-				return false;
-		return true;
+		if (before is not { } last || last.End != offset || runs.IsDefaultOrEmpty || runs[0].Start != 0) return runs;
+
+		ImageMarkup? shared = null;
+		foreach (var markup in runs[0].Markups.Items)
+			if (markup is ImageMarkup { Row: null } image && Holds(last.Markups, image))
+			{
+				shared = image;
+				break;
+			}
+		if (shared is null) return runs;
+
+		var apart = shared with { Occurrence = shared.Occurrence ^ 1 };
+		var builder = runs.ToBuilder();
+		var end = 0;
+		for (var i = 0; i < builder.Count && builder[i].Start == end && Holds(builder[i].Markups, shared); i++)
+		{
+			var markups = new IMarkup[builder[i].Markups.Count];
+			for (var m = 0; m < markups.Length; m++)
+				markups[m] = Equals(builder[i].Markups[m], shared) ? apart : builder[i].Markups[m];
+			builder[i] = builder[i] with { Markups = MarkupSet.Of(markups) };
+			end = builder[i].End;
+		}
+		return builder.ToImmutable();
+	}
+
+	private static bool Holds(MarkupSet markups, IMarkup markup)
+	{
+		foreach (var item in markups.Items)
+			if (Equals(item, markup))
+				return true;
+		return false;
 	}
 
 	private static ImmutableArray<Run> Normalise(ImmutableArray<Run> runs, string text, int length)
@@ -663,7 +692,7 @@ public sealed partial class MarkupText : IEquatable<MarkupText>
 			{
 				var prev = builder[^1];
 				if (run.Start < prev.End) throw new ArgumentException("Runs must not overlap.");
-				if (prev.End == run.Start && Joins(prev.Markups, run.Markups))
+				if (prev.End == run.Start && prev.Markups.Equals(run.Markups))
 				{
 					builder[^1] = prev with { Length = prev.Length + run.Length };
 					changed = true;
