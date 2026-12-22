@@ -383,8 +383,17 @@ public class WebPieceTests
 	public async Task Areas_OnAPageIsAGridNamedFromTheTemplate()
 	{
 		var html = Html(Sheet);
-		await Assert.That(html).Contains("grid-template-areas:&#39;a0 a0&#39; &#39;a1 a2&#39;;grid-template-columns:repeat(2,minmax(0,1fr))");
-		await Assert.That(html.IndexOf("grid-area:a0", StringComparison.Ordinal)).IsLessThan(html.IndexOf("grid-area:a2", StringComparison.Ordinal));
+		await Assert.That(html).Contains("--ms-areas:&#39;head head&#39; &#39;side main&#39;;--ms-area-columns:2");
+		await Assert.That(html).Contains("<div class=\"ms-area ms-area-head\" style=\"grid-area:head\">");
+		await Assert.That(html.IndexOf("grid-area:head", StringComparison.Ordinal)).IsLessThan(html.IndexOf("grid-area:main", StringComparison.Ordinal));
+	}
+
+	[Test]
+	public async Task Areas_ANameAStylesheetCannotUseIsNumbered()
+	{
+		var html = Html(new Areas([["auto", "2x"]], [new AreaItem("auto", P("A")), new AreaItem("2x", P("B"))]));
+		await Assert.That(html).Contains("--ms-areas:&#39;a0 a1&#39;");
+		await Assert.That(html).Contains("<div class=\"ms-area\" style=\"grid-area:a0\">");
 	}
 
 	[Test]

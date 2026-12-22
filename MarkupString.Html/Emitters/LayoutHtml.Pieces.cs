@@ -350,24 +350,25 @@ internal static partial class LayoutHtml
 
 	/// <summary>
 	/// Regions in a CSS grid named from the template. A narrow page lays them out one under another in template order,
-	/// the order they are written in.
+	/// the order they are written in. Each region keeps its author's name, as its grid area and an <c>ms-area-</c>
+	/// class, where the name can be one; the template is the <c>--ms-areas</c> property, so a stylesheet can lay the same
+	/// regions out another way with a <c>grid-template-areas</c> of its own.
 	/// </summary>
 	private static void Areas(Areas areas, HtmlLayoutWriter html)
 	{
 		var order = areas.Order();
 		if (order.Count == 0) return;
-		var names = order.Select((name, index) => (name, css: "a" + Number(index))).ToDictionary(pair => pair.name, pair => pair.css, StringComparer.Ordinal);
+		var names = order.Select((name, index) => (name, css: AreaName(name) ?? "a" + Number(index))).ToDictionary(pair => pair.name, pair => pair.css, StringComparer.Ordinal);
 		var template = string.Join(' ', areas.Template.Select(row =>
 			"'" + string.Join(' ', Enumerable.Range(0, areas.ColumnCount).Select(c =>
 				!row.IsDefault && c < row.Length && names.TryGetValue(row[c], out var css) ? css : ".")) + "'"));
-		html.Write(areas.Joined ? "<div class=\"ms-areas-host\"><div class=\"ms-areas ms-joined\" style=\"grid-template-areas:" : "<div class=\"ms-areas-host\"><div class=\"ms-areas\" style=\"grid-template-areas:");
+		html.Write(areas.Joined ? "<div class=\"ms-areas-host\"><div class=\"ms-areas ms-joined\" style=\"--ms-areas:" : "<div class=\"ms-areas-host\"><div class=\"ms-areas\" style=\"--ms-areas:");
 		html.Attribute(template);
-		html.Write(";grid-template-columns:repeat(");
+		html.Write(";--ms-area-columns:");
 		html.Write(Number(areas.ColumnCount));
-		html.Write(",minmax(0,1fr))");
 		if (!areas.Joined)
 		{
-			html.Write(";column-gap:");
+			html.Write(";--ms-areas-gap:");
 			html.Write(Number(Math.Max(0, areas.Gap)));
 			html.Write("ch");
 		}
@@ -375,7 +376,13 @@ internal static partial class LayoutHtml
 		foreach (var name in order)
 		{
 			if ((areas.Regions.IsDefault ? [] : areas.Regions).FirstOrDefault(region => string.Equals(region.Name, name, StringComparison.Ordinal)) is not { } region) continue;
-			html.Write("<div class=\"ms-area\" style=\"grid-area:");
+			html.Write("<div class=\"ms-area");
+			if (AreaName(name) is { } own)
+			{
+				html.Write(" ms-area-");
+				html.Write(own);
+			}
+			html.Write("\" style=\"grid-area:");
 			html.Write(names[name]);
 			html.Write("\">");
 			html.Block(region.Content);
@@ -383,6 +390,21 @@ internal static partial class LayoutHtml
 		}
 		html.Write("</div></div>");
 	}
+
+	/// <summary>
+	/// <paramref name="name"/> as a grid area and class may carry it: a letter, then letters, digits, <c>-</c> and
+	/// <c>_</c>, and no word CSS keeps for itself. Null when it cannot be one, and the region is numbered instead.
+	/// </summary>
+	private static string? AreaName(string name)
+		=> name.Length is > 0 and <= 40 && char.IsAsciiLetter(name[0]) && name.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_')
+			&& !ReservedAreaNames.Contains(name)
+				? name
+				: null;
+
+	private static readonly HashSet<string> ReservedAreaNames = new(StringComparer.OrdinalIgnoreCase)
+	{
+		"auto", "span", "none", "inherit", "initial", "unset", "revert", "revert-layer", "default",
+	};
 
 	/// <summary>A clip with its controls, never playing on its own; its caption under it. One the page may not load is its caption and address.</summary>
 	private static void Video(Video video, HtmlLayoutWriter html)

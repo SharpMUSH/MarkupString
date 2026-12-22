@@ -34,6 +34,10 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   narrow), `Video` (a clip with controls on a page, its caption and address elsewhere) and `Styled` (classes and an id,
   prefixed `ms-c-` and `ms-id-`, on the element a page draws a block as).
 
+- On a page each region of an `Areas` keeps its author's name, as its grid area and an `ms-area-<name>` class, and
+  the template is the `--ms-areas` property (with `--ms-area-columns`, `--ms-areas-gap`, `--ms-areas-row-gap`), so a
+  stylesheet can lay the same regions out another way by name. A name CSS cannot use is numbered instead.
+
 - `Areas.Joined`: the regions in one frame, their edges shared and each title set in the line above it, in a terminal
   as on a page; `Areas.Border` picks the frame's lines. Panes too narrow to sit side by side stack in the same frame.
 

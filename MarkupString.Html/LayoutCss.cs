@@ -289,7 +289,7 @@ public static class LayoutCss
 		".ms-graph-edge-word { display: block; padding: 0 0.5ch; font-size: 0.85em; background: var(--ms-canvas, Canvas); }\n" +
 		".ms-graph-loops { margin: 0.25em 0 0; padding: 0; list-style: none; font-size: 0.9em; color: var(--ms-label, var(--ms-label-default, inherit)); }\n" +
 		".ms-areas-host { container-type: inline-size; }\n" +
-		".ms-areas { display: grid; row-gap: 0.5lh; }\n" +
+		".ms-areas { display: grid; grid-template-areas: var(--ms-areas); grid-template-columns: repeat(var(--ms-area-columns, 1), minmax(0, 1fr)); column-gap: var(--ms-areas-gap, 2ch); row-gap: var(--ms-areas-row-gap, 0.5lh); }\n" +
 		".ms-area { min-width: 0; display: flex; flex-direction: column; }\n" +
 		".ms-area > :only-child { flex: 1 0 auto; }\n" +
 		".ms-areas.ms-joined { gap: 1px; row-gap: 1px; border: 1px solid var(--ms-border, var(--ms-border-default, currentColor)); border-radius: 0.75em; overflow: hidden; }\n" +
