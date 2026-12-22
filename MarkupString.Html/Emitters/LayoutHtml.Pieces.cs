@@ -359,13 +359,18 @@ internal static partial class LayoutHtml
 		var template = string.Join(' ', areas.Template.Select(row =>
 			"'" + string.Join(' ', Enumerable.Range(0, areas.ColumnCount).Select(c =>
 				!row.IsDefault && c < row.Length && names.TryGetValue(row[c], out var css) ? css : ".")) + "'"));
-		html.Write("<div class=\"ms-areas-host\"><div class=\"ms-areas\" style=\"grid-template-areas:");
+		html.Write(areas.Joined ? "<div class=\"ms-areas-host\"><div class=\"ms-areas ms-joined\" style=\"grid-template-areas:" : "<div class=\"ms-areas-host\"><div class=\"ms-areas\" style=\"grid-template-areas:");
 		html.Attribute(template);
 		html.Write(";grid-template-columns:repeat(");
 		html.Write(Number(areas.ColumnCount));
-		html.Write(",minmax(0,1fr));column-gap:");
-		html.Write(Number(Math.Max(0, areas.Gap)));
-		html.Write("ch\">");
+		html.Write(",minmax(0,1fr))");
+		if (!areas.Joined)
+		{
+			html.Write(";column-gap:");
+			html.Write(Number(Math.Max(0, areas.Gap)));
+			html.Write("ch");
+		}
+		html.Write("\">");
 		foreach (var name in order)
 		{
 			if ((areas.Regions.IsDefault ? [] : areas.Regions).FirstOrDefault(region => string.Equals(region.Name, name, StringComparison.Ordinal)) is not { } region) continue;

@@ -925,8 +925,28 @@ internal static partial class LayoutHtml
 	{
 		var columns = table.Columns.IsDefault ? [] : table.Columns;
 		var fills = columns.Any(column => column.Grow > 0);
-		html.Write("<div class=\"ms-table-wrap\">");
+		var sorted = table.SortedBy is > 0 and var by && by <= columns.Length ? by - 1 : -1;
+		var rows = sorted >= 0 ? SortRows(table, sorted).ToList() : table.Rows.IsDefault ? [] : table.Rows.ToList();
+		var sets = Math.Clamp(table.Sets, 1, Math.Max(1, rows.Count));
+		html.Write("<div class=\"ms-table-wrap");
+		if (sets > 1)
+		{
+			// A table for each set, each under the headings; the sets wrap under one another when the page is narrow.
+			// Sorting and filtering read the rows of every set and share them out again.
+			html.Write(" ms-sets\" style=\"--ms-set-width:");
+			html.Write(Number(Math.Max(1, (table with { Sets = 1 }).Measure(html.Context, html.Width).Natural)));
+			html.Write("ch");
+		}
+		html.Write("\">");
 		if (table.Filterable) html.Write("<input type=\"search\" class=\"ms-filter\" placeholder=\"Filter\" aria-label=\"Filter rows\">");
+		var each = (rows.Count + sets - 1) / sets;
+		for (var set = 0; set < sets; set++)
+			TableSet(table, columns, fills, sorted, rows.Skip(set * each).Take(each), html);
+		html.Write("</div>");
+	}
+
+	private static void TableSet(Table table, ImmutableArray<TableColumn> columns, bool fills, int sorted, IEnumerable<ImmutableArray<Block>> rows, HtmlLayoutWriter html)
+	{
 		html.Write("<table class=\"ms-table");
 		if (table.Striped) html.Write(" ms-striped");
 		if (fills) html.Write(" ms-fill");
@@ -935,7 +955,6 @@ internal static partial class LayoutHtml
 		html.Write("\">");
 		if (fills) Proportions(columns, table.ColumnWidths(html.Context, html.Width), html);
 		html.Write("<thead><tr>");
-		var sorted = table.SortedBy is > 0 and var by && by <= columns.Length ? by - 1 : -1;
 		for (var c = 0; c < columns.Length; c++)
 		{
 			var column = columns[c];
@@ -955,7 +974,7 @@ internal static partial class LayoutHtml
 			html.Write("</th>");
 		}
 		html.Write("</tr></thead><tbody>");
-		foreach (var row in sorted >= 0 ? SortRows(table, sorted) : table.Rows.IsDefault ? [] : table.Rows)
+		foreach (var row in rows)
 		{
 			html.Write("<tr>");
 			for (var c = 0; c < columns.Length; c++)
@@ -968,7 +987,7 @@ internal static partial class LayoutHtml
 			}
 			html.Write("</tr>");
 		}
-		html.Write("</tbody></table></div>");
+		html.Write("</tbody></table>");
 	}
 
 	/// <summary>

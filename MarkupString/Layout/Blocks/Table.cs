@@ -50,6 +50,15 @@ public sealed record Table(ImmutableArray<TableColumn> Columns, ImmutableArray<I
 	/// <summary>Whether a page gives its reader a box that hides the rows without the words typed in it.</summary>
 	public bool Filterable { get; init; }
 
+	/// <summary>
+	/// The most sets of rows drawn side by side, each under the headings: 2 puts the first half of a narrow table's rows
+	/// beside the second where both fit. A reader too narrow for that many gets as many as fit; a screen reader, one.
+	/// </summary>
+	public int Sets { get; init; } = 1;
+
+	/// <summary>Cells between two sets of rows side by side.</summary>
+	public const int SetGap = 4;
+
 	private ImmutableArray<ImmutableArray<Block>> AllRows => Rows.IsDefault ? [] : Rows;
 
 	private static readonly Block Blank = new TextBlock(MarkupText.Empty);
@@ -61,6 +70,11 @@ public sealed record Table(ImmutableArray<TableColumn> Columns, ImmutableArray<I
 	public override void Draw(LayoutContext context, int width, IList<MarkupText> lines)
 	{
 		if (Columns.IsDefaultOrEmpty) return;
+		if (Sets > 1 && AllRows.Length > 1 && SetsThatFit(context, width) is > 1 and var sets)
+		{
+			DrawSets(context, width, sets, lines);
+			return;
+		}
 		// Measured as drawn: an ASCII reader's separator may be the wider " | " stand-in.
 		var divider = Separator is { } drawn ? context.PaintLine(theme => theme.SeparatorColor, context.Glyph(drawn, " | ")) : BlockText.Blank(Gap);
 		if (Widths(context, width, divider.DisplayWidth) is not { } widths)
@@ -95,6 +109,35 @@ public sealed record Table(ImmutableArray<TableColumn> Columns, ImmutableArray<I
 			if (Striped) context.Stripe(lines, first, index);
 			index++;
 		}
+	}
+
+	/// <summary>How many sets of rows sit side by side in <paramref name="width"/>, each as wide as the whole table needs.</summary>
+	private int SetsThatFit(LayoutContext context, int width)
+	{
+		var one = this with { Sets = 1 };
+		var natural = one.Measure(context, width).Natural;
+		var sets = Math.Min(Sets, AllRows.Length);
+		while (sets > 1 && sets * natural + (sets - 1) * SetGap > width) sets--;
+		return sets;
+	}
+
+	/// <summary>The rows in <paramref name="sets"/> runs, top to bottom then left to right, each under the headings.</summary>
+	private void DrawSets(LayoutContext context, int width, int sets, IList<MarkupText> lines)
+	{
+		var each = (AllRows.Length + sets - 1) / sets;
+		// Every set as wide as the whole table needs, so the columns line up from one set to the next.
+		var setWidth = Math.Min((this with { Sets = 1 }).Measure(context, width).Natural, (width - (sets - 1) * SetGap) / sets);
+		var widths = (this with { Sets = 1 }).ColumnWidths(context, setWidth);
+		var aligned = widths.IsEmpty ? Columns : Columns.Select((column, c) => column with { Min = Math.Max(column.Min, widths[c]) }).ToImmutableArray();
+		var drawn = Enumerable.Range(0, sets)
+			.Select(set => AllRows.Skip(set * each).Take(each).ToImmutableArray())
+			.Where(rows => rows.Length > 0)
+			.Select(rows => context.Lines(this with { Rows = rows, Sets = 1, Columns = aligned }, setWidth))
+			.ToList();
+		var height = drawn.Max(set => set.Count);
+		for (var line = 0; line < height; line++)
+			lines.Add(BlockText.Fit(MarkupText.Join(BlockText.Blank(SetGap),
+				drawn.Select(set => line < set.Count ? BlockText.Fit(set[line], setWidth) : BlockText.Blank(setWidth))).Trim(TrimType.TrimEnd), width));
 	}
 
 	/// <summary>

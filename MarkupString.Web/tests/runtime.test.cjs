@@ -139,6 +139,17 @@ const check = (ok, name, extra = '') => { console.log((ok ? 'PASS ' : 'FAIL ') +
   await page.fill('input.ms-filter', 'wr');
   check(await names() === 'Wren', 'filter hides rows without the words', await names());
 
+  await add('sets');
+  const sets = () => ev(() => [...document.querySelectorAll('.ms-sets table')].map(t => [...t.tBodies[0].rows].filter(r => !r.hidden).map(r => r.cells[0].textContent.trim()).join(',')).join(' | '));
+  check(await sets() === 'Stealth,Arcana | Insight,History', 'a table in sets is drawn as one table per set', await sets());
+  await (await page.$$('.ms-sets .ms-sort'))[1].click();
+  check(await sets() === 'Insight,History | Arcana,Stealth', 'sorting shares the rows of every set out again', await sets());
+  check(await ev(() => [...document.querySelectorAll('.ms-sets th:nth-child(2)')].every(th => th.getAttribute('aria-sort') === 'ascending')), 'every set shows the order');
+  await page.fill('.ms-sets input.ms-filter', 'i');
+  check(await sets() === 'Insight | History', 'filtering keeps the sets even', await sets());
+  await page.fill('.ms-sets input.ms-filter', '');
+  check(await sets() === 'Insight,History | Arcana,Stealth', 'clearing the filter keeps the sorted order', await sets());
+
   await add('clear');
   check(await ev(() => document.getElementById('out').children.length === 1 && document.getElementById('out').textContent.includes('fresh')), 'clear removes earlier lines');
 

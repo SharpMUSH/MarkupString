@@ -228,6 +228,9 @@ public static class LayoutCss
 		".ms-shaded.ms-toned:not(.ms-shade-borders) { background-image: var(--ms-shade); }\n" +
 		"@supports (background-image: linear-gradient(in oklch, red, blue)) { .ms-shaded.ms-toned:not(.ms-shade-borders) { background-image: var(--ms-shade-toned); } .ms-shaded.ms-toned:not(.ms-shade-text) :is(.ms-box, .ms-section, .ms-gauge-bar), .ms-shaded.ms-toned:not(.ms-shade-text) :is(.ms-rule, .ms-divider)::before, .ms-shaded.ms-toned:not(.ms-shade-text) :is(.ms-rule, .ms-divider)::after, .ms-shaded.ms-toned:not(.ms-shade-text) .ms-line { border-image: var(--ms-shade-toned) 1; } .ms-gauge-fill.ms-toned { background-image: var(--ms-shade-toned) !important; } }\n" +
 		".ms-table-wrap { max-width: 100%; overflow-x: auto; }\n" +
+		".ms-table-wrap.ms-sets { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 2em; }\n" +
+		".ms-sets > .ms-filter { flex-basis: 100%; }\n" +
+		".ms-sets > .ms-table { flex: 1 1 calc(var(--ms-set-width) + 2ch); width: auto; }\n" +
 		".ms-table { border-collapse: collapse; }\n" +
 		".ms-table.ms-fill { width: 100%; }\n" +
 		".ms-table th, .ms-table td { padding: 0 1ch; vertical-align: top; text-align: left; }\n" +
@@ -282,7 +285,11 @@ public static class LayoutCss
 		".ms-graph-loops { margin: 0.25em 0 0; padding: 0; list-style: none; font-size: 0.9em; color: var(--ms-label, var(--ms-label-default, inherit)); }\n" +
 		".ms-areas-host { container-type: inline-size; }\n" +
 		".ms-areas { display: grid; row-gap: 0.5lh; }\n" +
-		".ms-area { min-width: 0; }\n" +
+		".ms-area { min-width: 0; display: flex; flex-direction: column; }\n" +
+		".ms-area > :only-child { flex: 1 0 auto; }\n" +
+		".ms-areas.ms-joined { gap: 1px; row-gap: 1px; border: 1px solid var(--ms-border, var(--ms-border-default, currentColor)); border-radius: 0.75em; overflow: hidden; }\n" +
+		".ms-joined > .ms-area { box-shadow: 0 0 0 1px var(--ms-border, var(--ms-border-default, currentColor)); }\n" +
+		".ms-joined > .ms-area > .ms-card, .ms-joined > .ms-area > .ms-box { border: 0; border-radius: 0; }\n" +
 		"@container (max-width: 44ch) { .ms-areas { display: flex; flex-direction: column; } }\n" +
 		".ms-video { margin: 0; }\n" +
 		".ms-video-player { display: block; max-width: 100%; border-radius: 0.4em; }\n" +

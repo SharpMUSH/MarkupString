@@ -28,6 +28,13 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   narrow), `Video` (a clip with controls on a page, its caption and address elsewhere) and `Styled` (classes and an id,
   prefixed `ms-c-` and `ms-id-`, on the element a page draws a block as).
 
+- `Areas.Joined`: the regions in one frame, their edges shared and each title set in the line above it, in a terminal
+  as on a page; `Areas.Border` picks the frame's lines. Panes too narrow to sit side by side stack in the same frame.
+
+- `Table.Sets`: a narrow table's rows in up to that many sets side by side, each under the headings, when they fit.
+  A page draws a table per set, which wrap under one another on a narrow screen; sorting and filtering share the rows
+  out again.
+
 - `Tree.Layout`: `Down` and `Right` draw a tree as an org chart, as the outline when it does not fit. `Flex.Wrap`:
   as many items on each row as fit, the rows even, instead of every item stacking. `Table.Sortable`, `SortedBy`,
   `Descending` and `Filterable`: sort buttons on the headings and a filter box on a page, the rows as given elsewhere;

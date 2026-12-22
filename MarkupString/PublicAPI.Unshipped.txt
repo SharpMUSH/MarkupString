@@ -1452,6 +1452,9 @@ MarkupString.Layout.Table.Descending.get -> bool
 MarkupString.Layout.Table.Descending.init -> void
 MarkupString.Layout.Table.Filterable.get -> bool
 MarkupString.Layout.Table.Filterable.init -> void
+MarkupString.Layout.Table.Sets.get -> int
+MarkupString.Layout.Table.Sets.init -> void
+const MarkupString.Layout.Table.SetGap = 4 -> int
 MarkupString.Layout.Table.Sortable.get -> bool
 MarkupString.Layout.Table.Sortable.init -> void
 MarkupString.Layout.Table.SortedBy.get -> int
@@ -1611,3 +1614,7 @@ static MarkupString.MarkupText.When(MarkupString.TimeMarkup! markup, System.Date
 static MarkupString.TimeMarkup.Format(System.DateTimeOffset local, string! pattern) -> string!
 static MarkupString.TimeMarkup.Forms.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
 static MarkupString.TimeMarkup.IsPattern(string? pattern) -> bool
+MarkupString.Layout.Areas.Joined.get -> bool
+MarkupString.Layout.Areas.Joined.init -> void
+MarkupString.Layout.Areas.Border.get -> MarkupString.Layout.BorderStyle?
+MarkupString.Layout.Areas.Border.init -> void

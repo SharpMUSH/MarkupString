@@ -316,22 +316,34 @@ const DEFAULTS = {
     const th = element.closest('th');
     const table = element.closest('table');
     if (!th || !table || !table.tBodies.length || column < 0) return;
-    for (const heading of th.parentNode.children) {
-      if (heading.hasAttribute('aria-sort')) heading.setAttribute('aria-sort', 'none');
+    // A table in sets is one table drawn several times: every set's headings show the order, and the rows are shared out again.
+    const bodies = tableSet(table).map(each => each.tBodies[0]).filter(Boolean);
+    for (const each of tableSet(table)) {
+      const headings = each.tHead?.rows[0]?.cells ?? [];
+      for (const heading of headings) {
+        if (heading.hasAttribute('aria-sort')) heading.setAttribute('aria-sort', 'none');
+      }
+      headings[column]?.setAttribute('aria-sort', descending ? 'descending' : 'ascending');
     }
-    th.setAttribute('aria-sort', descending ? 'descending' : 'ascending');
-    const body = table.tBodies[0];
-    const rows = [...body.rows].map((row, index) => ({ row, index, key: cellKey(row.cells[column]) }));
+    const rows = bodies.flatMap(body => [...body.rows]).map((row, index) => ({ row, index, key: cellKey(row.cells[column]) }));
     rows.sort((a, b) => (descending ? -compareKeys(a.key, b.key) : compareKeys(a.key, b.key)) || a.index - b.index);
-    for (const { row } of rows) body.appendChild(row);
+    rows.forEach(({ row }, at) => { row.dataset.msAt = at; });
+    shareRows(bodies, rows.map(({ row }) => row));
   },
   filter({ words }, element) {
-    const table = element.closest('.ms-table-wrap')?.querySelector('table');
-    if (!table || !table.tBodies.length) return;
-    for (const row of table.tBodies[0].rows) {
+    const first = element.closest('.ms-table-wrap')?.querySelector('table');
+    if (!first) return;
+    const bodies = tableSet(first).map(each => each.tBodies[0]).filter(Boolean);
+    // In the order the rows were last sorted into, not where an earlier filter moved them.
+    const rows = bodies.flatMap(body => [...body.rows]).map((row, index) => ({ row, at: Number(row.dataset.msAt ?? index) }))
+      .sort((a, b) => a.at - b.at).map(({ row }) => row);
+    rows.forEach((row, at) => { row.dataset.msAt ??= at; });
+    for (const row of rows) {
       const text = row.textContent.toLowerCase();
       row.hidden = !words.every(word => text.includes(word));
     }
+    // The rows still shown are shared out so the sets stay even.
+    if (bodies.length > 1) shareRows(bodies, [...rows.filter(row => !row.hidden), ...rows.filter(row => row.hidden)], rows.filter(row => !row.hidden).length);
   },
   // The note is a manual popover, placed under its tip and kept on the screen.
   tip({ open }, element) {
@@ -542,6 +554,18 @@ function read(effect, element) {
     default:
       return {};
   }
+}
+
+// The tables a table in sets is drawn as, in order; a table on its own is a set of one.
+function tableSet(table) {
+  const wrap = table.parentElement;
+  return wrap?.classList.contains('ms-sets') ? [...wrap.children].filter(child => child.tagName === 'TABLE') : [table];
+}
+
+// Puts rows into bodies in order, an even share of the first count (all of them unless given) in each; the rest go last.
+function shareRows(bodies, rows, shown = rows.length) {
+  const each = Math.max(1, Math.ceil(shown / bodies.length));
+  rows.forEach((row, index) => bodies[Math.min(bodies.length - 1, index < shown ? Math.floor(index / each) : bodies.length - 1)].appendChild(row));
 }
 
 // A cell's sort key: the moment of a <time datetime> in it, else a number when it reads as one, else its words.

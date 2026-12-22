@@ -243,6 +243,7 @@ internal static class LayoutJson
 				w.Int("sb", b.SortedBy);
 				w.Bool("de", b.Descending);
 				w.Bool("fi", b.Filterable);
+				w.Int("st", b.Sets, 1);
 			},
 			r => new Table(
 				r.Array("cols", cr => new TableColumn(cr.Text("h") ?? MarkupText.Empty)
@@ -264,6 +265,7 @@ internal static class LayoutJson
 				SortedBy = r.Int("sb", 0, 0, 4096),
 				Descending = r.Bool("de"),
 				Filterable = r.Bool("fi"),
+				Sets = r.Int("st", 1, 1, 8),
 			}),
 		BlockCodec.Create<Aligned>("aligned",
 			(b, w) =>
@@ -491,12 +493,16 @@ internal static class LayoutJson
 					gw.Block("c", region.Content);
 				});
 				w.Int("g", b.Gap, 2);
+				w.Bool("jn", b.Joined);
+				w.Border("bs", b.Border);
 			},
 			r => new Areas(
 				r.Array("tp", rr => rr.Array("c", nr => nr.String("n") ?? ".")),
 				r.Array("rg", gr => new AreaItem(gr.String("n") ?? string.Empty, gr.Block("c") ?? new Stack([]))))
 			{
 				Gap = r.Int("g", 2, 0, 64),
+				Joined = r.Bool("jn"),
+				Border = r.Border("bs"),
 			}),
 		BlockCodec.Create<Video>("video",
 			(b, w) =>

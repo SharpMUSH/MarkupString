@@ -386,6 +386,66 @@ public class WebPieceTests
 		await Assert.That(Lines(crossed, 40)).IsEquivalentTo(new[] { "Ay", "Bee" }, TUnit.Assertions.Enums.CollectionOrdering.Matching);
 	}
 
+	private static Table SkillTable(int sets) => new(
+		[new TableColumn(P("Skill")), new TableColumn(P("Bonus")) { Alignment = Alignment.Right }],
+		[[P("Acrobatics"), P("+2")], [P("Arcana"), P("+5")], [P("Athletics"), P("+4")], [P("History"), P("+5")], [P("Insight"), P("+1")]])
+	{ Sets = sets };
+
+	[Test]
+	public async Task Table_SetsSitSideBySideUnderTheirOwnHeadings()
+	{
+		var lines = Lines(SkillTable(2), 60);
+		await Assert.That(lines[0]).IsEqualTo("Skill       Bonus    Skill       Bonus");
+		await Assert.That(lines[2]).IsEqualTo("Acrobatics     +2    History        +5");
+		await Assert.That(lines.Length).IsEqualTo(5);
+		// Too narrow for two, one set as before.
+		await Assert.That(Lines(SkillTable(2), 30)).IsEquivalentTo(Lines(SkillTable(1), 30), TUnit.Assertions.Enums.CollectionOrdering.Matching);
+		await Assert.That(Html(SkillTable(2))).Contains("class=\"ms-table-wrap ms-sets\" style=\"--ms-set-width:");
+		await Assert.That(Html(SkillTable(1))).DoesNotContain("ms-sets");
+	}
+
+	[Test]
+	public async Task Areas_JoinedShareOneFrameWithTitlesInTheEdges()
+	{
+		var sheet = new Areas(
+			[["head", "head"], ["side", "main"], ["side", "note"]],
+			[
+				new AreaItem("head", new Card(P("Raya Venn")) { Title = P("Sheet") }),
+				new AreaItem("side", new Card(new Stack([new TextBlock(P("STR 15")), new TextBlock(P("DEX 14")), new TextBlock(P("CON 14"))])) { Title = P("Abilities") }),
+				new AreaItem("main", new Card(P("Athletics +4")) { Title = P("Skills") }),
+				new AreaItem("note", new Card(P("Brave")) { Title = P("Notes") }),
+			])
+		{ Joined = true, Border = BorderStyle.Single };
+		await Assert.That(Lines(sheet, 40)).IsEquivalentTo(new[]
+		{
+			"┌─┤ Sheet ├────────────────────────────┐",
+			"│ Raya Venn                            │",
+			"├───────────────────┬──────────────────┤",
+			"│ Abilities         │ Skills           │",
+			"│ STR 15            │ Athletics +4     │",
+			"│ DEX 14            ├─┤ Notes ├────────┤",
+			"│ CON 14            │ Brave            │",
+			"└───────────────────┴──────────────────┘",
+		}, TUnit.Assertions.Enums.CollectionOrdering.Matching);
+		// Too narrow for two panes, each region is a part of the frame of its own, its title in the line above.
+		await Assert.That(Lines(sheet, 20)).IsEquivalentTo(new[]
+		{
+			"┌─┤ Sheet ├────────┐",
+			"│ Raya Venn        │",
+			"├─┤ Abilities ├────┤",
+			"│ STR 15           │",
+			"│ DEX 14           │",
+			"│ CON 14           │",
+			"├─┤ Skills ├───────┤",
+			"│ Athletics +4     │",
+			"├─┤ Notes ├────────┤",
+			"│ Brave            │",
+			"└──────────────────┘",
+		}, TUnit.Assertions.Enums.CollectionOrdering.Matching);
+		await Assert.That(Html(sheet)).Contains("class=\"ms-areas ms-joined\"");
+		await Assert.That(RoundTrip(sheet) is { Joined: true, Border.Name: "single" }).IsTrue();
+	}
+
 	[Test]
 	public async Task Areas_SurviveTheSerializer()
 		=> await Assert.That(RoundTrip(Sheet).Order()).IsEquivalentTo(new[] { "head", "side", "main" });
