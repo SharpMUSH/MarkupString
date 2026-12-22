@@ -230,6 +230,16 @@ public class WebPieceTests
 	}
 
 	[Test]
+	public async Task Graph_AnEdgeLabelIsPlacedInTheCanvasUnitsAndShrinksOnlyItsWord()
+	{
+		var html = Html(Skills);
+		await Assert.That(System.Text.RegularExpressions.Regex.IsMatch(html,
+			"<span class=\"ms-graph-edge-label\" style=\"left:[0-9.]+ch;top:[0-9.]+em\"><span class=\"ms-graph-edge-word\">needs</span></span>")).IsTrue();
+		var rule = LayoutCss.Fixed.Split('\n').Single(line => line.StartsWith(".ms-graph-edge-label "));
+		await Assert.That(rule).DoesNotContain("font-size");
+	}
+
+	[Test]
 	public async Task Graph_SurvivesTheSerializer()
 	{
 		var back = RoundTrip(Skills with { Direction = GraphDirection.Right, Start = ["DUAL"] });

@@ -250,9 +250,9 @@ internal static partial class LayoutHtml
 			html.Write(Decimal(lx));
 			html.Write("ch;top:");
 			html.Write(Decimal(ly));
-			html.Write("em\">");
+			html.Write("em\"><span class=\"ms-graph-edge-word\">");
 			html.Text(word);
-			html.Write("</span>");
+			html.Write("</span></span>");
 		}
 		html.Write("</div></div>");
 

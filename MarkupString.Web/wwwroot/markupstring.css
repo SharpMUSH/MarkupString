@@ -260,7 +260,8 @@
 .ms-graph-node.ms-shape-round { border-radius: 1.1em; }
 .ms-graph-node.ms-shape-diamond { border-radius: 0; clip-path: polygon(1.2ch 0, calc(100% - 1.2ch) 0, 100% 50%, calc(100% - 1.2ch) 100%, 1.2ch 100%, 0 50%); border: none; background: color-mix(in srgb, var(--ms-border, var(--ms-border-default, currentColor)) 22%, var(--ms-canvas, Canvas)); }
 .ms-graph-node.ms-graph-highlight { border: 2px solid var(--ms-gauge, var(--ms-gauge-default, currentColor)); font-weight: 600; }
-.ms-graph-edge-label { position: absolute; transform: translate(-50%, -50%); padding: 0 0.5ch; font-size: 0.85em; background: var(--ms-canvas, Canvas); white-space: nowrap; }
+.ms-graph-edge-label { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; }
+.ms-graph-edge-word { display: block; padding: 0 0.5ch; font-size: 0.85em; background: var(--ms-canvas, Canvas); }
 .ms-graph-loops { margin: 0.25em 0 0; padding: 0; list-style: none; font-size: 0.9em; color: var(--ms-label, var(--ms-label-default, inherit)); }
 .ms-areas-host { container-type: inline-size; }
 .ms-areas { display: grid; row-gap: 0.5lh; }
