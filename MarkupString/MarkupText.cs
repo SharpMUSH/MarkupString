@@ -628,7 +628,8 @@ public sealed partial class MarkupText : IEquatable<MarkupText>
 	/// <summary>
 	/// A part's runs, ready to follow <paramref name="before"/> at <paramref name="offset"/>. Equal sets either
 	/// side of the join would be one region, so a picture that opens the part where an equal picture ends is
-	/// given the other <see cref="ImageMarkup.Occurrence"/>: two of the same tile side by side are two tiles.
+	/// given the other <see cref="ImageMarkup.Occurrence"/>, and so is every other copy of it in the part: two of
+	/// the same tile side by side are two tiles.
 	/// A picture split and joined again by anything other than a concatenation stays one picture.
 	/// </summary>
 	private static ImmutableArray<Run> ApartFrom(Run? before, int offset, ImmutableArray<Run> runs)
@@ -644,18 +645,31 @@ public sealed partial class MarkupText : IEquatable<MarkupText>
 			}
 		if (shared is null) return runs;
 
-		var apart = shared with { Occurrence = shared.Occurrence ^ 1 };
+		// Every occurrence of that picture in the part swaps, not only the first: the part's own joins
+		// between equal pictures stay joins between different occurrences.
+		var plain = shared with { Occurrence = 0 };
 		var builder = runs.ToBuilder();
-		var end = 0;
-		for (var i = 0; i < builder.Count && builder[i].Start == end && Holds(builder[i].Markups, shared); i++)
+		for (var i = 0; i < builder.Count; i++)
 		{
-			var markups = new IMarkup[builder[i].Markups.Count];
+			var set = builder[i].Markups;
+			if (!HoldsPicture(set, plain)) continue;
+
+			var markups = new IMarkup[set.Count];
 			for (var m = 0; m < markups.Length; m++)
-				markups[m] = Equals(builder[i].Markups[m], shared) ? apart : builder[i].Markups[m];
+				markups[m] = set[m] is ImageMarkup image && Equals(image with { Occurrence = 0 }, plain)
+					? image with { Occurrence = image.Occurrence ^ 1 }
+					: set[m];
 			builder[i] = builder[i] with { Markups = MarkupSet.Of(markups) };
-			end = builder[i].End;
 		}
 		return builder.ToImmutable();
+	}
+
+	private static bool HoldsPicture(MarkupSet markups, ImageMarkup plain)
+	{
+		foreach (var item in markups.Items)
+			if (item is ImageMarkup image && Equals(image with { Occurrence = 0 }, plain))
+				return true;
+		return false;
 	}
 
 	private static bool Holds(MarkupSet markups, IMarkup markup)

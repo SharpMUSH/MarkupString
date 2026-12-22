@@ -806,6 +806,18 @@ public class SharedVocabularyTests
 		await Assert.That(Render(picture.WithoutDataMarkup(), MarkupFormat.Mxp)).IsEqualTo("<IMAGE t.png>");
 	}
 
+	/// <summary>A tile joined to a pair of the same tile is three tiles.</summary>
+	[Test]
+	public async Task ATileBeforeAPairIsThreeTiles()
+	{
+		var tile = MarkupText.Image("t.png", "tree");
+		var row = MarkupText.Concat(tile, MarkupText.Concat(tile, tile));
+		var spanRow = MarkupText.Concat([MarkupText.Concat(tile, tile), MarkupText.Concat(tile, tile)]);
+
+		await Assert.That(Render(row, MarkupFormat.Mxp)).IsEqualTo("<IMAGE t.png><IMAGE t.png><IMAGE t.png>");
+		await Assert.That(Render(spanRow, MarkupFormat.Mxp)).IsEqualTo(string.Concat(Enumerable.Repeat("<IMAGE t.png>", 4)));
+	}
+
 	/// <summary>A long row, joined only when it is read, keeps every tile.</summary>
 	[Test]
 	public async Task ALongRowOfTheSameTileKeepsEveryTile()
