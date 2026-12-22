@@ -123,11 +123,22 @@ const check = (ok, name, extra = '') => { console.log((ok ? 'PASS ' : 'FAIL ') +
   await page.hover('.ms-tip');
   check(await ev(() => document.querySelector('.ms-tip-note').matches(':popover-open')), 'tip note opens on hover');
   await page.mouse.move(5, 590);
+  await page.waitForTimeout(250);
   check(!(await ev(() => document.querySelector('.ms-tip-note').matches(':popover-open'))), 'tip note closes when the pointer leaves');
+  await page.hover('.ms-tip');
+  await page.mouse.move(5, 590);
+  await page.hover('.ms-tip');
+  await page.waitForTimeout(250);
+  check(await ev(() => document.querySelector('.ms-tip-note').matches(':popover-open')), 'tip note stays open when the pointer comes back in time');
   await page.focus('.ms-tip');
-  check(await ev(() => document.querySelector('.ms-tip-note').matches(':popover-open')), 'tip note opens on focus');
+  await page.mouse.move(5, 590);
+  await page.waitForTimeout(250);
+  check(await ev(() => document.querySelector('.ms-tip-note').matches(':popover-open')), 'tip note stays open while the tip has focus');
   await page.keyboard.press('Escape');
   check(!(await ev(() => document.querySelector('.ms-tip-note').matches(':popover-open'))), 'Escape closes the tip note');
+  await ev(() => document.activeElement.blur());
+  await page.focus('.ms-tip');
+  check(await ev(() => document.querySelector('.ms-tip-note').matches(':popover-open')), 'tip note opens on focus');
 
   await add('table');
   const names = () => ev(() => [...document.querySelectorAll('.ms-sortable tbody tr')].filter(r => !r.hidden).map(r => r.cells[0].textContent.trim()).join(','));

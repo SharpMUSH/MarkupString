@@ -271,7 +271,18 @@ export class MarkupRuntime {
     if (!tip || !this.root.contains(tip)) return;
     const next = event.relatedTarget;
     if (!entering && next instanceof Element && tip.contains(next)) return;
-    this._tip(tip, entering);
+    clearTimeout(this._tipClosing?.get(tip));
+    if (entering) {
+      this._tip(tip, true);
+      return;
+    }
+    // Closed a moment later, and only if neither the pointer nor focus is still on the tip or its note, so the
+    // pointer can cross the gap to the note and leaving one does not close what the other holds open.
+    this._tipClosing ??= new WeakMap();
+    this._tipClosing.set(tip, setTimeout(() => {
+      if (!tip.isConnected || tip.matches(':hover') || tip.contains(tip.ownerDocument.activeElement)) return;
+      this._tip(tip, false);
+    }, 150));
   }
 
   _tip(tip, open) {

@@ -123,11 +123,8 @@ public sealed class GraphPlan
 		foreach (var node in start) Seed(node);
 		Drain();
 		for (var node = 0; node < count; node++)
-			if (incoming[node] == 0)
-			{
-				Seed(node);
-				Drain();
-			}
+			if (incoming[node] == 0) Seed(node);
+		Drain();
 		for (var node = 0; node < count; node++)
 		{
 			Seed(node);

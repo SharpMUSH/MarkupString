@@ -68,6 +68,13 @@ public sealed record Chart(ChartKind Kind, ImmutableArray<double> Values) : Bloc
 	/// <summary>Where <paramref name="value"/> sits on the scale, from 0 to 1.</summary>
 	public double Share(double value) => Share(value, Scale());
 
+	/// <summary>Each value's <see cref="Share(double)"/>, in order, from one reading of the scale.</summary>
+	public double[] Shares()
+	{
+		var scale = Scale();
+		return [.. Values.Select(value => Share(value, scale))];
+	}
+
 	/// <summary>Where <paramref name="value"/> sits on <paramref name="scale"/>, from 0 to 1; a value the scale cannot place is at the bottom.</summary>
 	private static double Share(double value, (double Floor, double Ceiling) scale)
 	{

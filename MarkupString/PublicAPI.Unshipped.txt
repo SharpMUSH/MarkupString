@@ -1388,6 +1388,7 @@ MarkupString.Layout.Chart.Min.get -> double?
 MarkupString.Layout.Chart.Min.init -> void
 MarkupString.Layout.Chart.Scale() -> (double Floor, double Ceiling)
 MarkupString.Layout.Chart.Share(double value) -> double
+MarkupString.Layout.Chart.Shares() -> double[]!
 MarkupString.Layout.Chart.Values.get -> System.Collections.Immutable.ImmutableArray<double>
 MarkupString.Layout.Chart.Values.init -> void
 MarkupString.Layout.ChartKind

@@ -15,6 +15,7 @@ internal static partial class LayoutHtml
 	{
 		if (chart.Values.IsDefaultOrEmpty) return;
 		var spoken = Spoken(chart, html);
+		var shares = chart.Shares();
 		switch (chart.Kind)
 		{
 			case ChartKind.Bar:
@@ -30,7 +31,7 @@ internal static partial class LayoutHtml
 					html.Write("\"><span class=\"ms-chart-label\">");
 					html.Text(label);
 					html.Write("</span><span class=\"ms-chart-track\"><span class=\"ms-chart-fill\" style=\"width:");
-					html.Write(Percent(chart.Share(chart.Values[i])));
+					html.Write(Percent(shares[i]));
 					html.Write("\"></span></span><span class=\"ms-chart-value\">");
 					html.Encode(value);
 					html.Write("</span></div>");
@@ -52,7 +53,7 @@ internal static partial class LayoutHtml
 					html.Attribute(spoken);
 					html.Write("\"><polyline class=\"ms-chart-stroke\" points=\"");
 					var points = Enumerable.Range(0, chart.Values.Length).Select(i =>
-						(X: chart.Values.Length == 1 ? wide / 2 : wide * i / (chart.Values.Length - 1), Y: tall * (1 - chart.Share(chart.Values[i])))).ToArray();
+						(X: chart.Values.Length == 1 ? wide / 2 : wide * i / (chart.Values.Length - 1), Y: tall * (1 - shares[i]))).ToArray();
 					html.Write(string.Join(' ', points.Select(p => Decimal(p.X) + "," + Decimal(p.Y))));
 					html.Write("\" vector-effect=\"non-scaling-stroke\"/>");
 					for (var i = 0; i < points.Length; i++)
@@ -91,7 +92,7 @@ internal static partial class LayoutHtml
 					html.Write(Number(Math.Max(1, count - 1)));
 					html.Write(" 10\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><polyline class=\"ms-chart-stroke\" points=\"");
 					html.Write(string.Join(' ', Enumerable.Range(0, count).Select(i =>
-						Decimal(count == 1 ? 0.5 : i) + "," + Decimal(1 + 8 * (1 - chart.Share(chart.Values[i]))))));
+						Decimal(count == 1 ? 0.5 : i) + "," + Decimal(1 + 8 * (1 - shares[i])))));
 					html.Write("\" vector-effect=\"non-scaling-stroke\"/></svg></span>");
 					return;
 				}

@@ -191,6 +191,14 @@ public class WebPieceTests
 		[new GraphEdge("WHIRL", "DUAL"), new GraphEdge("WHIRL", "RIPOSTE") { Label = P("needs") }, new GraphEdge("RIPOSTE", "WHIRL")]);
 
 	[Test]
+	public async Task Graph_EveryRootIsReadBeforeWhatOneLeadsTo()
+	{
+		// Roots 0 and 1, and 0 leads to 2: both roots come first.
+		var plan = GraphPlan.Of(3, [(0, 2)], []);
+		await Assert.That(string.Join(",", plan.Order)).IsEqualTo("0,1,2");
+	}
+
+	[Test]
 	public async Task Graph_ASmallOneIsBoxesAndLinesWithItsLabelsAndLoopsToldUnder()
 		=> await Assert.That(Lines(Skills, 60)).IsEquivalentTo(new[]
 		{
