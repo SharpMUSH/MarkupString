@@ -135,8 +135,8 @@ public static class LayoutCss
 		".ms-card-inner { display: flex; flex-direction: column; }\n" +
 		".ms-card-title { padding: 0.5em 1.5ch 0; font-weight: 600; color: var(--ms-title, var(--ms-title-default, inherit)); white-space: pre-wrap; overflow-wrap: anywhere; }\n" +
 		".ms-card-body { padding: 0.5em 1.5ch; }\n" +
-		".ms-card-body > .ms-stack > .ms-figure:first-child, .ms-card-body > .ms-figure:first-child { margin: -0.5em -1.5ch 0.5em; }\n" +
-		".ms-card-body > .ms-stack > .ms-figure:first-child .ms-figure-image, .ms-card-body > .ms-figure:first-child .ms-figure-image { display: block; width: 100%; max-width: none; max-height: none; object-fit: cover; }\n" +
+		".ms-card-body > .ms-stack > .ms-figure:not(.ms-float-left, .ms-float-right):first-child, .ms-card-body > .ms-figure:not(.ms-float-left, .ms-float-right):first-child { margin: -0.5em -1.5ch 0.5em; }\n" +
+		".ms-card-body > .ms-stack > .ms-figure:not(.ms-float-left, .ms-float-right):first-child .ms-figure-image, .ms-card-body > .ms-figure:not(.ms-float-left, .ms-float-right):first-child .ms-figure-image { display: block; width: 100%; max-width: none; max-height: none; object-fit: cover; }\n" +
 		".ms-card-footer { padding: 0.4em 1.5ch; border-top: 1px solid var(--ms-separator, var(--ms-separator-default, color-mix(in srgb, currentColor 30%, transparent))); }\n" +
 		":has(> .ms-card-tinted), :has(> .ms-box-tinted) { display: block; }\n" +
 		".ms-card-tinted { background: color-mix(in srgb, currentColor 14%, transparent); border-color: color-mix(in srgb, currentColor 45%, transparent); }\n" +
