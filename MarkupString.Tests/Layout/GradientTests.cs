@@ -228,6 +228,98 @@ public class GradientTests
 		await Assert.That(html).DoesNotContain("background-image:");
 	}
 
+	/// <summary>Plain text in a gradient from the theme's primary colour (red when written) to blue.</summary>
+	private static MarkupText TonedText(GradientSpace space = GradientSpace.Oklch) =>
+		new ColorGradient([Red, Blue], space) { Roles = [ThemeRole.Primary, null] }.Shade(MarkupText.Plain("abc"));
+
+	private static IColorMarkup? LimePrimary(ThemeRole role) => role == ThemeRole.Primary ? Lime : null;
+
+	[Test]
+	public async Task TextShadedWithAThemeColour_IsBlendedFromItsVariable_OnAPage()
+	{
+		await Assert.That(TonedText().Render(MarkupFormat.Html, Registry)).IsEqualTo(
+			"<span style=\"color: var(--ms-tone-primary, #ff0000)\" class=\"ms-toned\">a</span>"
+			+ "<span style=\"color: color-mix(in oklch, var(--ms-tone-primary, #ff0000), #0000ff 50%)\" class=\"ms-toned\">b</span>"
+			+ "<span style=\"color: #0000ff\">c</span>");
+		await Assert.That(TonedText(GradientSpace.Hsl).Render(MarkupFormat.Html, Registry)).Contains("color-mix(in hsl, ");
+	}
+
+	[Test]
+	public async Task TextShadedWithNoThemeColour_IsPlainColour_OnAPage()
+	{
+		var html = Gradient(GradientSpace.Oklch, Red, Blue).Shade(MarkupText.Plain("abc")).Render(MarkupFormat.Html, Registry);
+
+		await Assert.That(html).DoesNotContain("color-mix").And.DoesNotContain("ms-toned");
+	}
+
+	[Test]
+	public async Task ReverseVideo_PutsTheBlendBehindTheText()
+	{
+		var inverted = MarkupText.Wrap(AnsiMarkup.Create(inverted: true), TonedText());
+
+		await Assert.That(inverted.Render(MarkupFormat.Html, Registry)).Contains("background-color: var(--ms-tone-primary, #ff0000)\" class=\"ms-toned\"");
+	}
+
+	/// <summary>Stored and read back, text for a reader whose theme has a green primary is what a green to blue gradient draws.</summary>
+	[Test]
+	[Arguments(AnsiColorDepth.TrueColor)]
+	[Arguments(AnsiColorDepth.Xterm256)]
+	[Arguments(AnsiColorDepth.Standard)]
+	public async Task WithTones_ShadesTextInTheReadersTheme(AnsiColorDepth depth)
+	{
+		var client = Registry.WithAnsiOutput(depth, hyperlinks: false);
+		foreach (var space in Enum.GetValues<GradientSpace>())
+		{
+			var read = MarkupTextSerializer.Deserialize(MarkupTextSerializer.Serialize(TonedText(space), Registry), Registry);
+			var green = Gradient(space, Lime, Blue).Shade(MarkupText.Plain("abc"));
+
+			await Assert.That(read.Render(MarkupFormat.Html, Registry)).IsEqualTo(TonedText(space).Render(MarkupFormat.Html, Registry));
+			await Assert.That(read.WithTones(_ => null).Render(MarkupFormat.Ansi, client)).IsEqualTo(TonedText(space).Render(MarkupFormat.Ansi, client));
+			// The middle character is as near to either end; which one a sixteen-colour client is sent for it does not matter here.
+			await Assert.That(Ends(read.WithTones(LimePrimary))).IsEqualTo(Ends(green));
+		}
+
+		string Ends(MarkupText text) => depth == AnsiColorDepth.Standard
+			? text.Substring(0, 1).Render(MarkupFormat.Ansi, client) + text.Substring(2, 1).Render(MarkupFormat.Ansi, client)
+			: text.Render(MarkupFormat.Ansi, client);
+	}
+
+	[Test]
+	public async Task WithTones_LeavesColourTheTextSetsItself()
+	{
+		var gradient = new ColorGradient([Red, Blue]) { Roles = [ThemeRole.Primary, ThemeRole.Info] };
+		var text = gradient.Shade(MarkupText.Concat(MarkupText.Plain("a"), MarkupText.Wrap(Red, "b")));
+
+		var output = text.WithTones(_ => Lime).Render(MarkupFormat.Ansi, Registry);
+
+		await Assert.That(output).Contains("38;2;0;255;0ma").And.Contains("38;2;255;0;0mb");
+	}
+
+	[Test]
+	public async Task ShadedTextInsideALayout_FollowsTheReadersTones()
+	{
+		var box = BlockLayout.Build(new TextBlock(TonedText()).Bordered(), 10);
+
+		var output = BlockLayout.Relayout(box, 0, LayoutContext.Default with { Tones = LimePrimary }).Render(MarkupFormat.Ansi, Registry);
+
+		await Assert.That(output).Contains("38;2;0;255;0ma").And.DoesNotContain("38;2;255;0;0m");
+	}
+
+	[Test]
+	[Arguments("""["#ff0000","nosuch","#0000ff",null,0.5]""")]
+	[Arguments("""["red","primary","#0000ff",null,0.5]""")]
+	[Arguments("""["#ff0000","primary","#0000ff",null,7]""")]
+	[Arguments("""["#ff0000","primary","#0000ff",null,0.5,"nosuch"]""")]
+	[Arguments("""["#ff0000",4,null,null,"x"]""")]
+	[Arguments("""[]""")]
+	[Arguments("4")]
+	public async Task ABlendThatCannotBeRead_LeavesTheColour(string blend)
+	{
+		var read = MarkupTextSerializer.Deserialize("""{"t":"a","p":[null,[{"k":"ansi","f":"#ff0000","fb":""" + blend + """}]],"r":[1,1]}""", Registry);
+
+		await Assert.That(read.WithTones(LimePrimary).Render(MarkupFormat.Html, Registry)).IsEqualTo("<span style=\"color: #ff0000\">a</span>");
+	}
+
 	/// <summary>
 	/// Text inside a gradient is transparent and shows the gradient behind the block, so a piece that covers what is
 	/// under it hides its own words unless it paints the gradient above its cover.

@@ -8,7 +8,8 @@ namespace MarkupString.Ansi;
 /// <remarks>
 /// <para>
 /// Keys are two characters because a game database holds one of these objects per distinct style
-/// per attribute: <c>f</c>/<c>g</c> are the foreground and background, <c>fs</c> the foreground a sixteen-colour client is sent instead, <c>lt</c>/<c>lu</c>/<c>lk</c>
+/// per attribute: <c>f</c>/<c>g</c> are the foreground and background, <c>fs</c> the foreground a sixteen-colour client is sent instead,
+/// <c>fb</c> the blend of theme colours the foreground is the colour of, <c>lt</c>/<c>lu</c>/<c>lk</c>
 /// the link's hint, target and kind, and the remaining flags (<c>bl bo cl fa in it ov un st</c>)
 /// are written as <c>1</c> only when set and read back by presence.
 /// </para>
@@ -39,6 +40,8 @@ public sealed class AnsiMarkupCodec : IMarkupCodec
 		WriteColor(writer, "g", style.Background);
 		WriteColor(writer, "fs", style.StandardForeground);
 
+		if (style.Foreground is AnsiColor.Rgb { Blend: { } blend }) WriteBlend(writer, blend);
+
 		if (style.LinkText is { Length: > 0 }) writer.WriteString("lt", style.LinkText);
 		if (style.LinkUrl is { Length: > 0 }) writer.WriteString("lu", style.LinkUrl);
 		if (style.LinkKind != LinkKind.Url) writer.WriteNumber("lk", (int)style.LinkKind);
@@ -68,7 +71,7 @@ public sealed class AnsiMarkupCodec : IMarkupCodec
 	{
 		// The values are kept and read after the loop, so only the one that counts is read: an earlier value of a key
 		// written twice is never read, as a lookup by name never reads it.
-		JsonElement? f = null, g = null, fs = null, lt = null, lu = null, lk = null;
+		JsonElement? f = null, g = null, fs = null, fb = null, lt = null, lu = null, lk = null;
 		bool blink = false, bold = false, clear = false, faint = false, inverted = false, italic = false, overlined = false,
 			underlined = false, strikeThrough = false, concealed = false, blinkOff = false, boldOff = false, invertedOff = false,
 			underlinedOff = false;
@@ -81,6 +84,7 @@ public sealed class AnsiMarkupCodec : IMarkupCodec
 			else if (property.NameEquals("bo"u8)) bold = true;
 			else if (property.NameEquals("un"u8)) underlined = true;
 			else if (property.NameEquals("fs"u8)) fs = value;
+			else if (property.NameEquals("fb"u8)) fb = value;
 			else if (property.NameEquals("lu"u8)) lu = value;
 			else if (property.NameEquals("lt"u8)) lt = value;
 			else if (property.NameEquals("lk"u8)) lk = value;
@@ -99,6 +103,7 @@ public sealed class AnsiMarkupCodec : IMarkupCodec
 		}
 
 		var foreground = f is { } fValue ? ReadColor(fValue) : null;
+		if (foreground is AnsiColor.Rgb rgb && fb is { } fbValue && ReadBlend(fbValue) is { } blend) foreground = rgb with { Blend = blend };
 		var background = g is { } gValue ? ReadColor(gValue) : null;
 		var standardForeground = fs is { } fsValue ? ReadColor(fsValue) : null;
 		var linkText = lt is { } ltValue ? ReadString(ltValue) : null;
@@ -130,6 +135,48 @@ public sealed class AnsiMarkupCodec : IMarkupCodec
 			InvertedOff = invertedOff,
 			UnderlinedOff = underlinedOff,
 		});
+	}
+
+	/// <summary>
+	/// A blend as <c>["#ff0000","primary","#0000ff",null,0.25]</c>: each colour and the theme colour it stands for, how
+	/// far from the first to the second, and then the space when it is not Oklch.
+	/// </summary>
+	private static void WriteBlend(Utf8JsonWriter writer, ColorBlend blend)
+	{
+		writer.WriteStartArray("fb");
+		End(blend.From, blend.FromRole);
+		End(blend.To, blend.ToRole);
+		writer.WriteNumberValue(blend.Amount);
+		if (blend.Space != GradientSpace.Oklch) writer.WriteStringValue(blend.Space.ToString().ToLowerInvariant());
+		writer.WriteEndArray();
+
+		void End(RgbColor color, ThemeRole? role)
+		{
+			writer.WriteStringValue(color.ToHex());
+			if (role is { } named) writer.WriteStringValue(ThemePalette.RoleName(named));
+			else writer.WriteNullValue();
+		}
+	}
+
+	/// <summary>The blend <see cref="WriteBlend"/> wrote, or null when any of it cannot be read, which leaves the colour alone.</summary>
+	private static ColorBlend? ReadBlend(JsonElement value)
+	{
+		if (value.ValueKind != JsonValueKind.Array || value.GetArrayLength() is not (5 or 6)) return null;
+		if (!ColorMath.TryParseHex(ReadString(value[0]) ?? string.Empty, out var from) || !ColorMath.TryParseHex(ReadString(value[2]) ?? string.Empty, out var to)) return null;
+		if (!TryReadRole(value[1], out var fromRole) || !TryReadRole(value[3], out var toRole)) return null;
+		if (value[4].ValueKind != JsonValueKind.Number || !value[4].TryGetDouble(out var amount) || amount is not (>= 0 and <= 1)) return null;
+		var space = GradientSpace.Oklch;
+		if (value.GetArrayLength() == 6 && (!Enum.TryParse(ReadString(value[5]), ignoreCase: true, out space) || !Enum.IsDefined(space))) return null;
+		return new ColorBlend(from, to, amount, space) { FromRole = fromRole, ToRole = toRole };
+	}
+
+	private static bool TryReadRole(JsonElement value, out ThemeRole? role)
+	{
+		role = null;
+		if (value.ValueKind == JsonValueKind.Null) return true;
+		if (ReadString(value) is not { } name || !ThemePalette.TryParseRole(name, out var named)) return false;
+		role = named;
+		return true;
 	}
 
 	private static string? ReadString(JsonElement value) =>

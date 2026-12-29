@@ -462,6 +462,12 @@ block's text is clipped to a CSS `linear-gradient` in the same space (after a fa
 worked out here) and its borders are drawn in it; a browser cannot run colour along characters or
 words, so those run across.
 
+A stop can stand for a theme colour: `Roles` names one for each stop, by position. A page draws such a
+stop in its CSS variable, `--ms-tone-primary` for `ThemeRole.Primary`, and in the stop's own colour when
+the variable is not set. Set the variables on the classes `ms-toned`, `ms-shaded` and `ms-gauge-bar`, or
+on anything around them. For a terminal, `LayoutContext.Tones` gives the reader's colours to layouts, and
+`text.WithTones(tones)` gives them to text that `Shade` coloured outside a layout.
+
 Each shaded character carries the layer of the stop it lies nearest. A blend needs 256 colours or
 more: a terminal limited to the sixteen standard colours (`AnsiColorDepth.Standard`) is sent that
 stop's own colour instead (`AnsiStyle.StandardForeground`), so red to blue shows as a red half and a

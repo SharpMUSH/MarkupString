@@ -42,6 +42,7 @@ public static class BlockLayout
 		ArgumentNullException.ThrowIfNull(block);
 		context ??= LayoutContext.Default;
 		if (context.Clock is { } clock) block = block.MapText(text => text.WithTimesIn(clock.Zone, clock.Now));
+		if (context.Tones is { } tones) block = block.MapText(text => text.WithTones(tones));
 		// Before the fold, which would leave a chart in a sentence as a row of one character.
 		if (RedrawsInline(context)) block = block.MapText(text => RelayoutInline(text, context));
 		return context.Lines(context.Fold is { } fold ? block.MapText(fold.Fold) : block, width);

@@ -140,7 +140,8 @@ public sealed record LayoutContext
 	/// <summary>
 	/// For a reader with a theme of their own, the colour it gives each theme colour, or null where it gives
 	/// none; null for a reader without one. A gradient stop that names a theme colour
-	/// (<see cref="ColorGradient.Roles"/>) is drawn in it.
+	/// (<see cref="ColorGradient.Roles"/>) is drawn in it, and so is text such a gradient shaded
+	/// (<see cref="MarkupText.WithTones"/>).
 	/// </summary>
 	public Func<ThemeRole, IColorMarkup?>? Tones { get; init; }
 
