@@ -101,6 +101,9 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- On a page, a title on a double border inside a gradient is drawn in the gradient instead of being invisible, as are
+  the titles of a box with joined panes and the names in a graph. A title on the bottom edge is no longer cut in half.
+
 - `LayoutCss`: a card whose first block is a picture with its text beside it keeps the card's padding. The text and
   the picture no longer touch the card's edges.
 

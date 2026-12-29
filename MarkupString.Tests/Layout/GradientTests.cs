@@ -227,4 +227,26 @@ public class GradientTests
 		await Assert.That(html).Contains(";--ms-shade-toned:linear-gradient(to right in oklch, var(--ms-tone-primary, #ff0000), #0000ff)");
 		await Assert.That(html).DoesNotContain("background-image:");
 	}
+
+	/// <summary>
+	/// Text inside a gradient is transparent and shows the gradient behind the block, so a piece that covers what is
+	/// under it hides its own words unless it paints the gradient above its cover.
+	/// </summary>
+	[Test]
+	public async Task APieceThatCoversWhatIsUnderIt_PaintsTheGradientAboveItsCover()
+	{
+		// A tip's note keeps its own text colour, so the gradient never reaches it.
+		var covers = LayoutCss.Fixed.Split('\n')
+			.Where(rule => rule.Contains("background:") && rule.Contains("var(--ms-canvas") && !rule.StartsWith(".ms-tip-note"))
+			.ToArray();
+
+		await Assert.That(covers).IsNotEmpty();
+		foreach (var rule in covers) await Assert.That(rule).Contains("background: var(--ms-shade-fill,) ");
+		await Assert.That(LayoutCss.Fixed).Contains(
+			".ms-shaded:not(.ms-shade-borders) :is(.ms-box-title, .ms-rule-title, .ms-graph-node, .ms-graph-edge-word) { --ms-shade-fill: var(--ms-shade) ");
+	}
+
+	[Test]
+	public async Task ABottomTitle_StaysInsideTheGradientsBackground()
+		=> await Assert.That(LayoutCss.Fixed).Contains(".ms-shaded:has(.ms-box-bottom) { display: flow-root; }");
 }

@@ -72,9 +72,9 @@ public static class LayoutCss
 		".ms-box > .ms-flex.ms-joined:has(+ :is(.ms-divider, .ms-box-bottom)) { margin-bottom: -0.5lh; }\n" +
 		".ms-box > :is(.ms-box-title, .ms-divider) + .ms-flex.ms-joined > .ms-item { padding-top: 0.5lh; }\n" +
 		".ms-box > .ms-flex.ms-joined:has(+ :is(.ms-divider, .ms-box-bottom)) > .ms-item { padding-bottom: 0.5lh; }\n" +
-		".ms-box:has(> .ms-flex.ms-joined) > .ms-box-title:not(.ms-titles) { position: relative; z-index: 1; background: var(--ms-canvas, Canvas); }\n" +
+		".ms-box:has(> .ms-flex.ms-joined) > .ms-box-title:not(.ms-titles) { position: relative; z-index: 1; background: var(--ms-shade-fill,) var(--ms-canvas, Canvas); }\n" +
 		".ms-box:has(> .ms-flex.ms-joined) > :is(.ms-box-title.ms-titles, .ms-divider, .ms-box-bottom) { gap: 0; }\n" +
-		".ms-box:has(> .ms-flex.ms-joined) > :is(.ms-box-title, .ms-divider, .ms-box-bottom) .ms-rule-title { position: relative; z-index: 1; padding: 0 1ch; background: var(--ms-canvas, Canvas); }\n" +
+		".ms-box:has(> .ms-flex.ms-joined) > :is(.ms-box-title, .ms-divider, .ms-box-bottom) .ms-rule-title { position: relative; z-index: 1; padding: 0 1ch; background: var(--ms-shade-fill,) var(--ms-canvas, Canvas); }\n" +
 		".ms-box > .ms-divider:empty:has(+ .ms-flex.ms-joined), .ms-box > .ms-flex.ms-joined + .ms-divider:empty, .ms-flex.ms-joined .ms-divider:empty { gap: 0; min-height: 1lh; }\n" +
 		".ms-figure { display: flow-root; }\n" +
 		".ms-figure-image { max-width: 100%; height: auto; vertical-align: top; }\n" +
@@ -83,12 +83,12 @@ public static class LayoutCss
 		".ms-box.ms-sectioned, .ms-box.ms-sectioned:has(> .ms-box-bottom) { display: flex; flex-direction: column; gap: 1px; padding: 1px; border: 1px solid var(--ms-border, var(--ms-border-default, currentColor)); }\n" +
 		".ms-section { min-width: 0; padding: 0 var(--ms-pad, 1ch); border: 1px solid var(--ms-border, var(--ms-border-default, currentColor)); }\n" +
 		".ms-box-picture > .ms-section { padding: 0; }\n" +
-		".ms-box.ms-sectioned > .ms-box-title, :is(.ms-box.ms-sectioned, .ms-box.ms-sectioned > .ms-flex.ms-joined > .ms-item) > :is(.ms-divider, .ms-box-bottom) .ms-rule-title { position: relative; z-index: 1; background: var(--ms-canvas, Canvas); }\n" +
+		".ms-box.ms-sectioned > .ms-box-title, :is(.ms-box.ms-sectioned, .ms-box.ms-sectioned > .ms-flex.ms-joined > .ms-item) > :is(.ms-divider, .ms-box-bottom) .ms-rule-title { position: relative; z-index: 1; background: var(--ms-shade-fill,) var(--ms-canvas, Canvas); }\n" +
 		".ms-box.ms-sectioned > .ms-box-title[data-align=\"left\"] { margin-inline: var(--ms-pad, 1ch) auto; }\n" +
 		".ms-box.ms-sectioned > .ms-box-title[data-align=\"right\"] { margin-inline: auto var(--ms-pad, 1ch); }\n" +
 		".ms-box.ms-sectioned > .ms-box-title.ms-titles { margin-inline: -1px; width: calc(100% + 2px); background: none; }\n" +
 		".ms-box.ms-sectioned > .ms-box-title.ms-titles { gap: 0; }\n" +
-		".ms-box.ms-sectioned > .ms-box-title.ms-titles > .ms-rule-title { position: relative; z-index: 1; padding: 0 1ch; background: var(--ms-canvas, Canvas); }\n" +
+		".ms-box.ms-sectioned > .ms-box-title.ms-titles > .ms-rule-title { position: relative; z-index: 1; padding: 0 1ch; background: var(--ms-shade-fill,) var(--ms-canvas, Canvas); }\n" +
 		".ms-box.ms-sectioned > .ms-box-title.ms-titles > .ms-line { border-top: 1px solid var(--ms-border, var(--ms-border-default, currentColor)); }\n" +
 		":is(.ms-box.ms-sectioned, .ms-box.ms-sectioned > .ms-flex.ms-joined > .ms-item) > :is(.ms-divider, .ms-box-bottom) { position: relative; z-index: 1; gap: 0; min-height: 1lh; margin: calc(-0.5lh - 0.5px) 0; }\n" +
 		".ms-box.ms-sectioned > .ms-box-bottom { margin-bottom: calc(-0.5lh - 1.5px); }\n" +
@@ -224,9 +224,19 @@ public static class LayoutCss
 		".ms-shaded:not(:has(.ms-box, .ms-flex, .ms-rule, .ms-divider, .ms-gauge)) { width: fit-content; max-width: 100%; }\n" +
 		".ms-shaded:not(.ms-shade-borders) { -webkit-background-clip: text; background-clip: text; color: transparent; }\n" +
 		".ms-shaded:not(.ms-shade-borders) :is(.ms-box-title, .ms-rule-title, .ms-field > dt, .ms-table th, .ms-bullets .ms-marker) { color: transparent; }\n" +
+		// A title over a border's lines and a node of a graph hide what is behind them, and the gradient shows from behind,
+		// so each paints a gradient of its own over its background: the part of it on the side the title is at.
+		".ms-shaded:not(.ms-shade-borders) :is(.ms-box-title, .ms-rule-title, .ms-graph-node, .ms-graph-edge-word) { --ms-shade-fill: var(--ms-shade) var(--ms-shade-at, center) / 400% 400% text,; }\n" +
+		".ms-shaded .ms-box-title { --ms-shade-at: center top; }\n" +
+		".ms-shaded :is(.ms-box-title[data-align=\"left\"], .ms-box-title > .ms-line.ms-end + .ms-rule-title) { --ms-shade-at: left top; }\n" +
+		".ms-shaded :is(.ms-box-title[data-align=\"right\"], .ms-box-title > .ms-rule-title:has(+ .ms-line.ms-end)) { --ms-shade-at: right top; }\n" +
+		".ms-shaded .ms-box-bottom { --ms-shade-at: center bottom; }\n" +
+		".ms-shaded .ms-box-bottom > .ms-line.ms-end + .ms-rule-title { --ms-shade-at: left bottom; }\n" +
+		".ms-shaded .ms-box-bottom > .ms-rule-title:has(+ .ms-line.ms-end) { --ms-shade-at: right bottom; }\n" +
+		".ms-shaded:has(.ms-box-bottom) { display: flow-root; }\n" +
 		".ms-shaded:not(.ms-shade-text) :is(.ms-box, .ms-section, .ms-gauge-bar), .ms-shaded:not(.ms-shade-text) :is(.ms-rule, .ms-divider)::before, .ms-shaded:not(.ms-shade-text) :is(.ms-rule, .ms-divider)::after, .ms-shaded:not(.ms-shade-text) .ms-line { border-image: var(--ms-shade) 1; }\n" +
 		".ms-shaded.ms-toned:not(.ms-shade-borders) { background-image: var(--ms-shade); }\n" +
-		"@supports (background-image: linear-gradient(in oklch, red, blue)) { .ms-shaded.ms-toned:not(.ms-shade-borders) { background-image: var(--ms-shade-toned); } .ms-shaded.ms-toned:not(.ms-shade-text) :is(.ms-box, .ms-section, .ms-gauge-bar), .ms-shaded.ms-toned:not(.ms-shade-text) :is(.ms-rule, .ms-divider)::before, .ms-shaded.ms-toned:not(.ms-shade-text) :is(.ms-rule, .ms-divider)::after, .ms-shaded.ms-toned:not(.ms-shade-text) .ms-line { border-image: var(--ms-shade-toned) 1; } .ms-gauge-fill.ms-toned { background-image: var(--ms-shade-toned) !important; } }\n" +
+		"@supports (background-image: linear-gradient(in oklch, red, blue)) { .ms-shaded.ms-toned:not(.ms-shade-borders) { background-image: var(--ms-shade-toned); } .ms-shaded.ms-toned:not(.ms-shade-borders) :is(.ms-box-title, .ms-rule-title, .ms-graph-node, .ms-graph-edge-word) { --ms-shade-fill: var(--ms-shade-toned) var(--ms-shade-at, center) / 400% 400% text,; } .ms-shaded.ms-toned:not(.ms-shade-text) :is(.ms-box, .ms-section, .ms-gauge-bar), .ms-shaded.ms-toned:not(.ms-shade-text) :is(.ms-rule, .ms-divider)::before, .ms-shaded.ms-toned:not(.ms-shade-text) :is(.ms-rule, .ms-divider)::after, .ms-shaded.ms-toned:not(.ms-shade-text) .ms-line { border-image: var(--ms-shade-toned) 1; } .ms-gauge-fill.ms-toned { background-image: var(--ms-shade-toned) !important; } }\n" +
 		".ms-table-wrap { max-width: 100%; overflow-x: auto; }\n" +
 		".ms-table-wrap.ms-sets { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 2em; }\n" +
 		".ms-sets > .ms-filter, .ms-sets > .ms-filter-status { flex-basis: 100%; }\n" +
@@ -279,14 +289,14 @@ public static class LayoutCss
 		".ms-graph-edge.ms-line-dotted { stroke-dasharray: 3 3; }\n" +
 		".ms-graph-edge.ms-line-thick { stroke-width: 3; }\n" +
 		".ms-graph-arrow { fill: var(--ms-guide, var(--ms-guide-default, currentColor)); }\n" +
-		".ms-graph-node { position: absolute; box-sizing: border-box; height: 2.2em; display: flex; align-items: center; justify-content: center; padding: 0 1ch; border: 1px solid var(--ms-border, var(--ms-border-default, currentColor)); border-radius: 0.3em; background: var(--ms-canvas, Canvas); text-align: center; }\n" +
+		".ms-graph-node { position: absolute; box-sizing: border-box; height: 2.2em; display: flex; align-items: center; justify-content: center; padding: 0 1ch; border: 1px solid var(--ms-border, var(--ms-border-default, currentColor)); border-radius: 0.3em; background: var(--ms-shade-fill,) var(--ms-canvas, Canvas); text-align: center; }\n" +
 		".ms-graph-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n" +
 		".ms-graph-node.ms-shape-round { border-radius: 1.1em; }\n" +
-		".ms-graph-node.ms-shape-diamond { border-radius: 0; clip-path: polygon(1.2ch 0, calc(100% - 1.2ch) 0, 100% 50%, calc(100% - 1.2ch) 100%, 1.2ch 100%, 0 50%); border: none; background: color-mix(in srgb, var(--ms-border, var(--ms-border-default, currentColor)) 22%, var(--ms-canvas, Canvas)); }\n" +
+		".ms-graph-node.ms-shape-diamond { border-radius: 0; clip-path: polygon(1.2ch 0, calc(100% - 1.2ch) 0, 100% 50%, calc(100% - 1.2ch) 100%, 1.2ch 100%, 0 50%); border: none; background: var(--ms-shade-fill,) color-mix(in srgb, var(--ms-border, var(--ms-border-default, currentColor)) 22%, var(--ms-canvas, Canvas)); }\n" +
 		".ms-graph-node.ms-graph-highlight { border: 2px solid var(--ms-gauge, var(--ms-gauge-default, currentColor)); font-weight: 600; }\n" +
 		// The label is placed in the canvas's own ch and em, so its smaller type is on the word inside it.
 		".ms-graph-edge-label { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; }\n" +
-		".ms-graph-edge-word { display: block; padding: 0 0.5ch; font-size: 0.85em; background: var(--ms-canvas, Canvas); }\n" +
+		".ms-graph-edge-word { display: block; padding: 0 0.5ch; font-size: 0.85em; background: var(--ms-shade-fill,) var(--ms-canvas, Canvas); }\n" +
 		".ms-graph-loops { margin: 0.25em 0 0; padding: 0; list-style: none; font-size: 0.9em; color: var(--ms-label, var(--ms-label-default, inherit)); }\n" +
 		".ms-areas-host { container-type: inline-size; }\n" +
 		".ms-areas { display: grid; grid-template-areas: var(--ms-areas); grid-template-columns: repeat(var(--ms-area-columns, 1), minmax(0, 1fr)); column-gap: var(--ms-areas-gap, 2ch); row-gap: var(--ms-areas-row-gap, 0.5lh); }\n" +
