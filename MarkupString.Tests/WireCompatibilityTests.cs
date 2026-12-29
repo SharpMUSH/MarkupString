@@ -30,10 +30,56 @@ public class WireCompatibilityTests
 		() => """{"t":"Go north","p":[null,[{"k":"ansi","f":14},{"k":"html","h":"send","a":"href=\"north\""}]],"r":[8,1]}""",
 		() => """{"t":"日本語 ünï ✓","p":[null,[{"k":"ansi","f":4}]],"r":[3,1,6,0]}""",
 		() => """{"t":"n","p":[null,[{"k":"neutral"}]],"r":[1,1]}""",
-		() => Layout,
 	];
 
+	/// <summary>The layout payload every release up to 2.37 wrote: the layout is in each palette entry in full.</summary>
 	private const string Layout = """{"t":"+==========< Byron >=========+\n+==========< Quote >=========+\n| Hooooo?                    |\n+============================+","p":[null,[{"k":"layout","w":30,"l":123,"h":"4d6cb6025c3413fb","id":"0e716bc9b9d807a4","n":{"t":"frame","b":{"t":"stack","ch":[{"t":"rule","ti":{"t":"Quote","p":[null,[{"k":"ansi","f":10}]],"r":[5,1]}},{"t":"text","c":{"t":"Hooooo?"}}]},"bs":{"n":"mush"},"ti":{"t":"Byron"}}}],[{"k":"ansi","f":10},{"k":"layout","w":30,"l":123,"h":"4d6cb6025c3413fb","id":"0e716bc9b9d807a4","n":{"t":"frame","b":{"t":"stack","ch":[{"t":"rule","ti":{"t":"Quote","p":[null,[{"k":"ansi","f":10}]],"r":[5,1]}},{"t":"text","c":{"t":"Hooooo?"}}]},"bs":{"n":"mush"},"ti":{"t":"Byron"}}}]],"r":[44,1,5,2,74,1]}""";
+
+	/// <summary><see cref="Layout"/> as it is written: the layout once, under <c>"s"</c>, and its position in each entry.</summary>
+	private const string SharedLayout = """{"t":"+==========< Byron >=========+\n+==========< Quote >=========+\n| Hooooo?                    |\n+============================+","s":[{"k":"layout","w":30,"l":123,"h":"4d6cb6025c3413fb","id":"0e716bc9b9d807a4","n":{"t":"frame","b":{"t":"stack","ch":[{"t":"rule","ti":{"t":"Quote","p":[null,[{"k":"ansi","f":10}]],"r":[5,1]}},{"t":"text","c":{"t":"Hooooo?"}}]},"bs":{"n":"mush"},"ti":{"t":"Byron"}}}],"p":[null,[0],[{"k":"ansi","f":10},0]],"r":[44,1,5,2,74,1]}""";
+
+	[Test]
+	[Arguments(Layout)]
+	[Arguments(SharedLayout)]
+	public async Task Layout_IsComplete_AndWritesItsTreeOnce(string json)
+	{
+		var result = MarkupTextSerializer.Inspect(json, Registry);
+
+		await Assert.That(result.Status).IsEqualTo(MarkupReadStatus.Complete);
+		await Assert.That(result.Diagnostics).IsEmpty();
+		await Assert.That(MarkupTextSerializer.Serialize(result.Value!, Registry)).IsEqualTo(SharedLayout);
+	}
+
+	/// <summary>A layout inside a block's own text was also written in full for each colour in it.</summary>
+	[Test]
+	public async Task LayoutInsideABlocksText_IsComplete_InEitherForm()
+	{
+		foreach (var inner in new[] { Layout, SharedLayout })
+		{
+			var json = $$$"""{"t":"x","p":[null,[{"k":"layout","w":30,"l":1,"h":"af63f54c86021707","id":"01","n":{"t":"text","c":{{{inner}}}}}]],"r":[1,1]}""";
+			var result = MarkupTextSerializer.Inspect(json, Registry);
+
+			await Assert.That(result.Diagnostics).IsEmpty();
+			await Assert.That(result.Status).IsEqualTo(MarkupReadStatus.Complete);
+			await Assert.That(MarkupTextSerializer.Serialize(result.Value!, Registry)).Contains(SharedLayout);
+		}
+	}
+
+	[Test]
+	[Arguments("\"s\":7", MarkupReadStatus.Damaged)]
+	[Arguments("\"s\":[]", MarkupReadStatus.Damaged)]
+	[Arguments("\"s\":[null]", MarkupReadStatus.Damaged)]
+	[Arguments("\"s\":[{\"k\":\"neutral\"},{\"k\":\"neutral\"}]", MarkupReadStatus.Unsupported)]
+	public async Task BadSharedLayers_KeepTheTextAndColours_AndAreReported(string shared, MarkupReadStatus status)
+	{
+		var json = """{"t":"ab","S":0,"p":[null,[{"k":"ansi","f":9},0]],"r":[2,1]}""".Replace("\"S\":0", shared);
+		var result = MarkupTextSerializer.Inspect(json, Registry);
+
+		await Assert.That(result.Status).IsEqualTo(status);
+		await Assert.That(result.Value!.Text).IsEqualTo("ab");
+		await Assert.That(result.Value.Runs[0].Markups[0]).IsTypeOf<AnsiMarkup>();
+		await Assert.That(MarkupTextSerializer.Deserialize(json, Registry).Text).IsEqualTo("ab");
+	}
 
 	[Test]
 	[MethodDataSource(nameof(Released))]
@@ -350,7 +396,7 @@ public class WireCompatibilityTests
 
 		var read = MarkupTextSerializer.Deserialize(Layout, Registry);
 
-		await Assert.That(MarkupTextSerializer.Serialize(read, Registry)).IsEqualTo(Layout);
+		await Assert.That(MarkupTextSerializer.Serialize(read, Registry)).IsEqualTo(SharedLayout);
 	}
 
 	[Test]

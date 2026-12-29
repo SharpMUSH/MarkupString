@@ -19,6 +19,10 @@ namespace MarkupString;
 ///   innermost first, matching <see cref="MarkupSet"/> order. Entries are arrays even in the
 ///   overwhelmingly common single-markup case: two bytes per palette entry buys a reader with no
 ///   union type in it, and a palette holds one entry per <em>distinct</em> set, so it stays tiny.</item>
+///   <item><c>s</c> — the layouts that more than one palette entry carries, each written once. A
+///   whole number in a palette entry stands for the layout at that position (from 0). A layout holds
+///   its whole tree and is a layer of every set inside it, so writing it in each entry would write the
+///   tree once for every colour in it. Omitted when no layout repeats.</item>
 ///   <item><c>r</c> — a flat <c>[length, paletteIndex, …]</c> cover of <c>t</c>. Run starts are the
 ///   running sum, so no start, end, or total length is stored. Gaps between runs are plain text and
 ///   take slot 0; adjacent slot-0 stretches fold into one entry.</item>
@@ -181,12 +185,25 @@ public static class MarkupTextSerializer
 		{
 			if (position < text.Length) Cover(cover, text.Length - position, 0);
 
+			var shared = SharedLayouts(palette);
+			if (shared is not null)
+			{
+				writer.WriteStartArray("s");
+				foreach (var layout in shared) WriteMarkup(writer, layout, registry);
+				writer.WriteEndArray();
+			}
+
 			writer.WriteStartArray("p");
 			writer.WriteNullValue();
 			foreach (var markups in palette)
 			{
 				writer.WriteStartArray();
-				foreach (var markup in markups.Items) WriteMarkup(writer, markup, registry);
+				foreach (var markup in markups.Items)
+				{
+					var index = shared is not null && markup is Layout.LayoutMarkup layout ? shared.IndexOf(layout) : -1;
+					if (index >= 0) writer.WriteNumberValue(index);
+					else WriteMarkup(writer, markup, registry);
+				}
 				writer.WriteEndArray();
 			}
 			writer.WriteEndArray();
@@ -197,6 +214,20 @@ public static class MarkupTextSerializer
 		}
 
 		writer.WriteEndObject();
+	}
+
+	/// <summary>The layouts more than one of <paramref name="palette"/>'s sets carries, in the order they repeat; null when none does.</summary>
+	private static List<Layout.LayoutMarkup>? SharedLayouts(List<MarkupSet> palette)
+	{
+		if (palette.Count < 2) return null;
+		HashSet<Layout.LayoutMarkup>? seen = null;
+		HashSet<Layout.LayoutMarkup>? repeated = null;
+		List<Layout.LayoutMarkup>? shared = null;
+		foreach (var markups in palette)
+			foreach (var markup in markups.Items)
+				if (markup is Layout.LayoutMarkup layout && !(seen ??= []).Add(layout) && (repeated ??= []).Add(layout))
+					(shared ??= []).Add(layout);
+		return shared;
 	}
 
 	/// <summary>Appends a cover entry, extending the previous one when it uses the same palette slot.</summary>
@@ -415,7 +446,8 @@ public static class MarkupTextSerializer
 			return MarkupText.Plain(text);
 		}
 
-		var palette = ReadPalette(paletteElement, registry, check);
+		var shared = ReadShared(root, registry, check);
+		var palette = ReadPalette(paletteElement, shared, registry, check);
 		var used = check is null ? null : new bool[palette.Length];
 		var runs = ImmutableArray.CreateBuilder<Run>();
 		var position = 0;
@@ -484,9 +516,36 @@ public static class MarkupTextSerializer
 		return element.ValueKind == JsonValueKind.Number && element.TryGetInt32(out value);
 	}
 
-	/// <summary>Reads the palette, skipping slot 0 (the reserved null entry); callers subtract one.</summary>
-	private static MarkupSet[] ReadPalette(JsonElement palette, MarkupRegistry? registry, ReadCheck? check)
+	/// <summary>Reads the shared layers, one slot for each entry; an entry that is not a markup object leaves its slot null.</summary>
+	private static IMarkup?[] ReadShared(JsonElement root, MarkupRegistry? registry, ReadCheck? check)
 	{
+		if (!root.TryGetProperty("s", out var element)) return [];
+		if (element.ValueKind != JsonValueKind.Array)
+		{
+			check?.Damage($"\"s\" is {Describe(element)}, not an array.");
+			return [];
+		}
+
+		var shared = new IMarkup?[element.GetArrayLength()];
+		var index = 0;
+		foreach (var markup in element.EnumerateArray())
+		{
+			if (markup.ValueKind == JsonValueKind.Object)
+				shared[index] = check is null ? ReadMarkup(markup, registry) : ReadMarkup(markup, registry, check);
+			else
+				check?.Damage($"Shared entry {index} is {Describe(markup)}, not a markup object.");
+			index++;
+		}
+		return shared;
+	}
+
+	/// <summary>
+	/// Reads the palette, skipping slot 0 (the reserved null entry); callers subtract one. A number in an
+	/// entry is the layer at that position in <paramref name="shared"/>.
+	/// </summary>
+	private static MarkupSet[] ReadPalette(JsonElement palette, IMarkup?[] shared, MarkupRegistry? registry, ReadCheck? check)
+	{
+		var used = check is null ? null : new bool[shared.Length];
 		var entries = new List<MarkupSet>();
 		var markups = new List<IMarkup>();
 		var first = true;
@@ -505,6 +564,15 @@ public static class MarkupTextSerializer
 				foreach (var markup in entry.EnumerateArray())
 					if (markup.ValueKind == JsonValueKind.Object)
 						markups.Add(check is null ? ReadMarkup(markup, registry) : ReadMarkup(markup, registry, check));
+					else if (markup.ValueKind == JsonValueKind.Number)
+					{
+						if (TryReadInt32(markup, out var index) && index >= 0 && index < shared.Length)
+						{
+							if (shared[index] is { } layer) markups.Add(layer);
+							if (used is not null) used[index] = true;
+						}
+						else check?.Damage($"Palette entry {entries.Count + 1} names shared entry {markup.GetRawText()}, which \"s\" does not have.");
+					}
 					else
 						check?.Damage($"Palette entry {entries.Count + 1} holds {Describe(markup)} where a markup object belongs.");
 			}
@@ -522,6 +590,11 @@ public static class MarkupTextSerializer
 				_ => MarkupSet.Of(markups)
 			});
 		}
+
+		if (used is not null)
+			for (var i = 0; i < used.Length; i++)
+				if (!used[i]) check!.Loss($"Shared entry {i} is not used by \"p\" and would not be written back.");
+
 		return [.. entries];
 	}
 
@@ -677,7 +750,7 @@ public static class MarkupTextSerializer
 	public static bool NeedsUpgrade(ReadOnlySpan<byte> utf8Json) => VersionOf(utf8Json) < WireVersion;
 
 	/// <summary>The envelope properties of wire version 1.</summary>
-	private static readonly string[] EnvelopeProperties = ["t", "p", "r", "v"];
+	private static readonly string[] EnvelopeProperties = ["t", "s", "p", "r", "v"];
 
 	/// <summary>
 	/// Reads a stored <see cref="MarkupText"/> using <see cref="MarkupRegistry.Default"/> and reports
