@@ -23,6 +23,7 @@ var back = MarkupTextSerializer.Deserialize(utf8Bytes, registry);
 |---|---|
 | `t` | the plain text; omitted when empty |
 | `p` | the palette of **distinct** `MarkupSet`s. Index 0 is always `null`, meaning "no markup"; every other entry is an array of markup objects, innermost first |
+| `s` | the layouts that more than one palette entry carries, each written once; omitted when none is |
 | `r` | a flat `[length, paletteIndex, …]` cover of `t`. Starts are the running sum, so no start, end or total length is stored; unmarked stretches take slot 0 |
 
 Both `p` and `r` are omitted when nothing carries markup, so plain text — the overwhelmingly
@@ -35,6 +36,20 @@ common case in a game database — costs its characters plus eight bytes:
 The palette holds one entry per *distinct* set, not per run, so a document that repeats the same
 three styles a thousand times stores three of them. Non-ASCII text is written as literal UTF-8
 rather than `\uXXXX` escapes, which matters for the games written in CJK and Cyrillic.
+
+A block layout holds its whole tree, and is a layer of every differently styled stretch of text inside
+it. So that the tree is not written again for each colour, a layout that more than one palette entry
+carries is written once under `s`, and a palette entry holds its position there, counted from 0, in
+place of the object:
+
+```json
+{"t":"ab","s":[{"k":"layout",…}],"p":[null,[{"k":"ansi","f":9},0],[{"k":"ansi","f":10},0]],"r":[1,1,1,2]}
+```
+
+A payload with the layout written in full in every entry reads the same. Releases before `s` was
+added skip the numbers: they show the text as it was laid out, with its colours, but cannot draw the
+layout as HTML or lay it out again at another width. Their `Inspect` reports the value as `Damaged`,
+so they do not save it back without its layout.
 
 ## Forward compatibility
 
