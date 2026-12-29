@@ -101,6 +101,9 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- `LayoutCss`: a card whose first block is a picture with its text beside it keeps the card's padding. The text and
+  the picture no longer touch the card's edges.
+
 - A one-line block that shares its line with other text, such as a spark `Chart` in a sentence, is laid out again for
   a reader without UTF-8 or a screen reader, in running text and inside another block. A spark keeps its rising
   characters instead of becoming a row of `#`, and a screen reader hears its values.

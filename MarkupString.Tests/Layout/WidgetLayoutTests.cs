@@ -250,6 +250,15 @@ public class WidgetLayoutTests
 	public async Task Table_TooWide_GrowsNothing()
 		=> await Assert.That(Lines(Growing(1, 3), 30)).IsEquivalentTo(Lines(Who(), 30));
 
+	/// <summary>Only a picture above its text reaches a card's edges; one with its text beside it stays inside the padding.</summary>
+	[Test]
+	public async Task ACardsEdgeToEdgePictureIsNotOneThatFloats()
+	{
+		await Assert.That(LayoutCss.Fixed).Contains(
+			".ms-card-body > .ms-figure:not(.ms-float-left, .ms-float-right):first-child { margin: -0.5em -1.5ch 0.5em; }");
+		await Assert.That(LayoutCss.Fixed).DoesNotContain(".ms-figure:first-child");
+	}
+
 	[Test]
 	public async Task Table_InHtml_AGrowingTableFillsThePage()
 	{
