@@ -306,6 +306,20 @@ public class GradientTests
 	}
 
 	[Test]
+	[Arguments(false)]
+	[Arguments(true)]
+	public async Task ShadedTextInALayoutWithinASentence_FollowsTheReadersTones(bool ascii)
+	{
+		var inline = MarkupText.Concat(MarkupText.Plain("x "), BlockLayout.Build(new TextBlock(TonedText()), 10));
+		var box = BlockLayout.Build(new TextBlock(inline).Bordered(), 20);
+
+		var context = LayoutContext.Default with { Tones = LimePrimary, AsciiOnly = ascii };
+		var output = BlockLayout.Relayout(box, 0, context).Render(MarkupFormat.Ansi, Registry);
+
+		await Assert.That(output).Contains("38;2;0;255;0ma").And.DoesNotContain("38;2;255;0;0m");
+	}
+
+	[Test]
 	[Arguments("""["#ff0000","nosuch","#0000ff",null,0.5]""")]
 	[Arguments("""["red","primary","#0000ff",null,0.5]""")]
 	[Arguments("""["#ff0000","primary","#0000ff",null,7]""")]
