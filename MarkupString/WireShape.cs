@@ -46,7 +46,37 @@ internal static class WireShape
 		if (property.Name is "k" or "t" && property.Value.ValueKind == JsonValueKind.String
 				&& (value.ValueKind != JsonValueKind.String || value.GetString() != property.Value.GetString()))
 			return $"{at} changes from {property.Value.GetRawText()} to {value.GetRawText()}";
-		return Lost(property.Value, value, at);
+		return property.Name == "p" && property.Value.ValueKind == JsonValueKind.Array && written.TryGetProperty("s", out var shared)
+			? LostPalette(property.Value, value, shared, at)
+			: Lost(property.Value, value, at);
+	}
+
+	/// <summary>
+	/// Compares a text's palette with one written back beside shared layers. A layer read as an object and
+	/// written as a number is compared with the shared layer the number stands for.
+	/// </summary>
+	private static string? LostPalette(JsonElement read, JsonElement written, JsonElement shared, string path)
+	{
+		if (written.ValueKind != JsonValueKind.Array || written.GetArrayLength() != read.GetArrayLength()) return Lost(read, written, path);
+		for (var entry = 0; entry < read.GetArrayLength(); entry++)
+		{
+			var (from, to) = (read[entry], written[entry]);
+			var at = $"{path}/{entry}";
+			if (from.ValueKind != JsonValueKind.Array || to.ValueKind != JsonValueKind.Array || from.GetArrayLength() != to.GetArrayLength())
+			{
+				if (Lost(from, to, at) is { } changed) return changed;
+				continue;
+			}
+			for (var layer = 0; layer < from.GetArrayLength(); layer++)
+			{
+				var target = from[layer].ValueKind == JsonValueKind.Object && to[layer].ValueKind == JsonValueKind.Number
+						&& shared.ValueKind == JsonValueKind.Array && to[layer].TryGetInt32(out var index) && index >= 0 && index < shared.GetArrayLength()
+					? shared[index]
+					: to[layer];
+				if (Lost(from[layer], target, $"{at}/{layer}") is { } lost) return lost;
+			}
+		}
+		return null;
 	}
 
 	private static string? Lost(JsonElement read, JsonElement written, string path)
