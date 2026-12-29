@@ -60,7 +60,7 @@ public sealed partial class MarkupText
 	/// <summary>
 	/// The text in a reader's theme: every colour blended from theme colours (<see cref="ColorBlend"/>), as text a
 	/// <see cref="ColorGradient"/> with <see cref="ColorGradient.Roles"/> shaded is, worked out again with the colours
-	/// <paramref name="tones"/> gives. A theme colour it gives none for keeps the colour it was written with. Layout
+	/// <paramref name="tones"/> gives. A theme colour it gives none for keeps the colour it has now. Layout
 	/// blocks are laid out with it through <see cref="Layout.LayoutContext.Tones"/>.
 	/// </summary>
 	public MarkupText WithTones(Func<ThemeRole, IColorMarkup?> tones)
