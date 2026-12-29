@@ -210,8 +210,8 @@ public class JoinedPaneTests
 	public async Task InHtml_ATitleOverJoinedPanes_CutsTheirLines()
 	{
 		// A pane line that meets a title stops at it, between its words as well as under them, in every line.
-		await Assert.That(LayoutCss.Fixed).Contains(".ms-box:has(> .ms-flex.ms-joined) > .ms-box-title:not(.ms-titles) { position: relative; z-index: 1; background: var(--ms-canvas, Canvas); }");
-		await Assert.That(LayoutCss.Fixed).Contains(".ms-box:has(> .ms-flex.ms-joined) > :is(.ms-box-title, .ms-divider, .ms-box-bottom) .ms-rule-title { position: relative; z-index: 1; padding: 0 1ch; background: var(--ms-canvas, Canvas); }");
+		await Assert.That(LayoutCss.Fixed).Contains(".ms-box:has(> .ms-flex.ms-joined) > .ms-box-title:not(.ms-titles) { position: relative; z-index: 1; background: var(--ms-shade-fill,) var(--ms-canvas, Canvas); }");
+		await Assert.That(LayoutCss.Fixed).Contains(".ms-box:has(> .ms-flex.ms-joined) > :is(.ms-box-title, .ms-divider, .ms-box-bottom) .ms-rule-title { position: relative; z-index: 1; padding: 0 1ch; background: var(--ms-shade-fill,) var(--ms-canvas, Canvas); }");
 	}
 
 	[Test]

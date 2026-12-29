@@ -101,6 +101,9 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- On a page, a title on a double border inside a gradient is drawn in the gradient instead of being invisible, as are
+  the titles of a box with joined panes and the names in a graph. A title on the bottom edge is no longer cut in half.
+
 - A layout with many colours in it is written once in the stored form (`MarkupTextSerializer`), under `"s"`, instead of
   once for each colour. A grid of 110 rows with 7 colours each took megabytes. Text stored by earlier releases
   reads the same. An earlier release shows text written this way as it was laid out, with its colours, but without
