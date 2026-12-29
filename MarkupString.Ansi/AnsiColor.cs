@@ -53,7 +53,15 @@ public abstract record AnsiColor
 	public sealed record Xterm(byte Index) : AnsiColor;
 
 	/// <summary>A 24-bit colour.</summary>
-	public sealed record Rgb(byte R, byte G, byte B) : AnsiColor;
+	public sealed record Rgb(byte R, byte G, byte B) : AnsiColor
+	{
+		/// <summary>
+		/// The blend of theme colours this is the colour of, in the theme it was written in, or null for a colour that
+		/// is only itself. HTML writes the blend, so a page shows it in its own theme's colours;
+		/// <see cref="MarkupText.WithTones"/> works it out again for a reader whose theme you know.
+		/// </summary>
+		public ColorBlend? Blend { get; init; }
+	}
 
 	private static readonly Rgb Black = new(0, 0, 0);
 

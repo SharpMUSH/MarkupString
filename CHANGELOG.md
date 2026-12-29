@@ -99,7 +99,15 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   to itself; a terminal that draws pictures puts as many tiles of `Tile` cells on a row as fit; every other reader gets
   each picture, or its description, with its caption under it; a screen reader hears each caption and description.
 
+- `MarkupText.WithTones` draws text in a reader's theme: colours that `ColorGradient.Shade` blended from theme colours
+  (`ColorGradient.Roles`) are blended again from the reader's. `LayoutContext.Tones` does the same for text inside a
+  layout. The blend is a `ColorBlend`, kept on the colour as `AnsiColor.Rgb.Blend` and stored as `"fb"`; earlier
+  releases show the colour it was written in.
+
 ### Fixed
+
+- On a page, text shaded by a gradient of theme colours (`ColorGradient.Roles`) is drawn in the page's own theme,
+  through its `--ms-tone-*` variables, as a layout already was. Its spans have the class `ms-toned`.
 
 - On a page, a title on a double border inside a gradient is drawn in the gradient instead of being invisible, as are
   the titles of a box with joined panes and the names in a graph. A title on the bottom edge is no longer cut in half.

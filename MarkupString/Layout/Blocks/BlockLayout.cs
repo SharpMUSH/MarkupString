@@ -44,6 +44,8 @@ public static class BlockLayout
 		if (context.Clock is { } clock) block = block.MapText(text => text.WithTimesIn(clock.Zone, clock.Now));
 		// Before the fold, which would leave a chart in a sentence as a row of one character.
 		if (RedrawsInline(context)) block = block.MapText(text => RelayoutInline(text, context));
+		// After the redraw, which goes back to the colours the text was written in.
+		if (context.Tones is { } tones) block = block.MapText(text => text.WithTones(tones));
 		return context.Lines(context.Fold is { } fold ? block.MapText(fold.Fold) : block, width);
 	}
 

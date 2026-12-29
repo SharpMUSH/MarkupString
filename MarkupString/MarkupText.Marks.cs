@@ -1,3 +1,5 @@
+using System.Collections.Immutable;
+
 namespace MarkupString;
 
 public sealed partial class MarkupText
@@ -53,6 +55,43 @@ public sealed partial class MarkupText
 	{
 		ArgumentNullException.ThrowIfNull(text);
 		return text.Length == 0 ? text : Wrap(new CopyMarkup(text.ToPlainText()), text);
+	}
+
+	/// <summary>
+	/// The text in a reader's theme: every colour blended from theme colours (<see cref="ColorBlend"/>), as text a
+	/// <see cref="ColorGradient"/> with <see cref="ColorGradient.Roles"/> shaded is, worked out again with the colours
+	/// <paramref name="tones"/> gives. A theme colour it gives none for keeps the colour it has now. Layout
+	/// blocks are laid out with it through <see cref="Layout.LayoutContext.Tones"/>.
+	/// </summary>
+	public MarkupText WithTones(Func<ThemeRole, IColorMarkup?> tones)
+	{
+		ArgumentNullException.ThrowIfNull(tones);
+		if (Runs.IsDefaultOrEmpty) return this;
+
+		ImmutableArray<Run>.Builder? toned = null;
+		for (var i = 0; i < Runs.Length; i++)
+		{
+			if (Toned(Runs[i].Markups, tones) is not { } markups) continue;
+			if (toned is null)
+			{
+				toned = ImmutableArray.CreateBuilder<Run>(Runs.Length);
+				toned.AddRange(Runs);
+			}
+			toned[i] = Runs[i] with { Markups = markups };
+		}
+		return toned is null ? this : new MarkupText(Text, toned.ToImmutable());
+
+		static MarkupSet? Toned(MarkupSet markups, Func<ThemeRole, IColorMarkup?> tones)
+		{
+			IMarkup[]? layers = null;
+			for (var i = 0; i < markups.Count; i++)
+			{
+				if (markups[i] is not IColorMarkup layer || layer.Toned(tones) is var toned && ReferenceEquals(toned, layer)) continue;
+				layers ??= [.. markups];
+				layers[i] = toned;
+			}
+			return layers is null ? null : MarkupSet.Of(layers.AsSpan());
+		}
 	}
 
 	/// <summary>

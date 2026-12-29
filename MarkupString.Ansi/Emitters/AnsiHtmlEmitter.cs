@@ -9,7 +9,8 @@ namespace MarkupString.Ansi;
 /// stylesheet can). A link becomes the anchor inside that span. The sixteen standard colours are
 /// written as <c>var(--ms-ansi-N, #hex)</c>, and as a background <c>var(--ms-ansi-bg-N, var(--ms-ansi-N, #hex))</c>,
 /// so a page can set its own as a terminal's colour scheme does (<see cref="AnsiCss"/>), and shows the usual
-/// colour when it does not.
+/// colour when it does not. A colour blended from theme colours (<see cref="AnsiColor.Rgb.Blend"/>) is written as
+/// that blend of <c>--ms-tone-*</c> variables, and the span has the class <c>ms-toned</c>, so a page can set those.
 /// </summary>
 public sealed class AnsiHtmlEmitter : IMarkupSetEmitter
 {
@@ -36,8 +37,8 @@ public sealed class AnsiHtmlEmitter : IMarkupSetEmitter
 
 		// The terminal default has no fixed value, so it contributes no declaration and the page's
 		// own colour shows through.
-		var foregroundHex = foreground?.ToHex() ?? string.Empty;
-		var backgroundHex = background?.ToHex() ?? string.Empty;
+		var foregroundHex = CssOf(foreground);
+		var backgroundHex = CssOf(background);
 		var foregroundSlot = SlotOf(foreground);
 		var backgroundSlot = SlotOf(background);
 		var hasStyle = foregroundHex.Length > 0 || backgroundHex.Length > 0;
@@ -50,7 +51,8 @@ public sealed class AnsiHtmlEmitter : IMarkupSetEmitter
 			if (foregroundHex.Length == 0) foregroundHex = InvertedForeground;
 			if (backgroundHex.Length == 0) backgroundHex = InvertedBackground;
 		}
-		var hasClasses = HasClasses(style, hasStyle);
+		var toned = style.Foreground is AnsiColor.Rgb { Blend: not null } || style.Background is AnsiColor.Rgb { Blend: not null };
+		var hasClasses = toned || HasClasses(style, hasStyle);
 
 		if (!hasStyle && !hasClasses)
 		{
@@ -80,7 +82,7 @@ public sealed class AnsiHtmlEmitter : IMarkupSetEmitter
 		if (hasClasses)
 		{
 			output.Write(" class=\"");
-			WriteClasses(style, hasStyle, output);
+			WriteClasses(style, hasStyle, toned, output);
 			output.Write("\"");
 		}
 
@@ -88,6 +90,10 @@ public sealed class AnsiHtmlEmitter : IMarkupSetEmitter
 		WriteAnchored(style, body, context.Registry.Links, output);
 		output.Write("</span>");
 	}
+
+	/// <summary><paramref name="color"/> for a page: a blend of theme colours as the blend, any other as hex, the terminal's default as nothing.</summary>
+	private static string CssOf(AnsiColor? color) =>
+		color is AnsiColor.Rgb { Blend: { } blend } ? blend.ToCss() : color?.ToHex() ?? string.Empty;
 
 	/// <summary>The text colour of reverse video whose background is the default: the page's background.</summary>
 	private const string InvertedForeground = "var(--ms-bg, #000)";
@@ -132,7 +138,7 @@ public sealed class AnsiHtmlEmitter : IMarkupSetEmitter
 		|| style.StrikeThrough || style.Overlined || style.Blink || style.Concealed
 		|| (style.Inverted && !hasColourStyle);
 
-	private static void WriteClasses(in AnsiStyle style, bool hasColourStyle, IBufferWriter<char> output)
+	private static void WriteClasses(in AnsiStyle style, bool hasColourStyle, bool toned, IBufferWriter<char> output)
 	{
 		var first = true;
 		AppendClass(style.Bold, "ms-bold", ref first, output);
@@ -144,6 +150,7 @@ public sealed class AnsiHtmlEmitter : IMarkupSetEmitter
 		AppendClass(style.Blink, "ms-blink", ref first, output);
 		AppendClass(style.Concealed, "ms-conceal", ref first, output);
 		AppendClass(style.Inverted && !hasColourStyle, "ms-invert", ref first, output);
+		AppendClass(toned, "ms-toned", ref first, output);
 	}
 
 	private static void AppendClass(bool on, string name, ref bool first, IBufferWriter<char> output)

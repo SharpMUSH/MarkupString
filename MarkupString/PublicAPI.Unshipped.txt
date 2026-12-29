@@ -1623,3 +1623,32 @@ MarkupString.ImageMarkup.Classes.get -> string?
 MarkupString.ImageMarkup.Classes.init -> void
 MarkupString.ImageMarkup.Id.get -> string?
 MarkupString.ImageMarkup.Id.init -> void
+MarkupString.ColorBlend
+MarkupString.ColorBlend.<Clone>$() -> MarkupString.ColorBlend!
+MarkupString.ColorBlend.Amount.get -> double
+MarkupString.ColorBlend.Amount.init -> void
+MarkupString.ColorBlend.Color.get -> MarkupString.RgbColor
+MarkupString.ColorBlend.ColorBlend(MarkupString.RgbColor From, MarkupString.RgbColor To, double Amount, MarkupString.GradientSpace Space = MarkupString.GradientSpace.Oklch) -> void
+MarkupString.ColorBlend.Deconstruct(out MarkupString.RgbColor From, out MarkupString.RgbColor To, out double Amount, out MarkupString.GradientSpace Space) -> void
+MarkupString.ColorBlend.Equals(MarkupString.ColorBlend? other) -> bool
+MarkupString.ColorBlend.From.get -> MarkupString.RgbColor
+MarkupString.ColorBlend.From.init -> void
+MarkupString.ColorBlend.FromRole.get -> MarkupString.ThemeRole?
+MarkupString.ColorBlend.FromRole.init -> void
+MarkupString.ColorBlend.NearestRole.get -> MarkupString.ThemeRole?
+MarkupString.ColorBlend.Space.get -> MarkupString.GradientSpace
+MarkupString.ColorBlend.Space.init -> void
+MarkupString.ColorBlend.To.get -> MarkupString.RgbColor
+MarkupString.ColorBlend.To.init -> void
+MarkupString.ColorBlend.ToCss() -> string!
+MarkupString.ColorBlend.ToRole.get -> MarkupString.ThemeRole?
+MarkupString.ColorBlend.ToRole.init -> void
+MarkupString.ColorBlend.Toned(System.Func<MarkupString.ThemeRole, MarkupString.IColorMarkup?>! tones) -> MarkupString.ColorBlend!
+MarkupString.IColorMarkup.Toned(System.Func<MarkupString.ThemeRole, MarkupString.IColorMarkup?>! tones) -> MarkupString.IColorMarkup!
+MarkupString.IColorMarkup.WithForeground(MarkupString.ColorBlend! blend) -> MarkupString.IColorMarkup!
+MarkupString.MarkupText.WithTones(System.Func<MarkupString.ThemeRole, MarkupString.IColorMarkup?>! tones) -> MarkupString.MarkupText!
+override MarkupString.ColorBlend.Equals(object? obj) -> bool
+override MarkupString.ColorBlend.GetHashCode() -> int
+override MarkupString.ColorBlend.ToString() -> string!
+static MarkupString.ColorBlend.operator !=(MarkupString.ColorBlend? left, MarkupString.ColorBlend? right) -> bool
+static MarkupString.ColorBlend.operator ==(MarkupString.ColorBlend? left, MarkupString.ColorBlend? right) -> bool

@@ -24,6 +24,18 @@ public interface IColorMarkup : IMarkup
 
 	/// <summary>The same layer with its foreground replaced.</summary>
 	IColorMarkup WithForeground(RgbColor color);
+
+	/// <summary>
+	/// The same layer with its foreground replaced by <paramref name="blend"/>'s colour, and the blend kept with it for a
+	/// reader with another theme. A layer that cannot keep it takes the colour alone.
+	/// </summary>
+	IColorMarkup WithForeground(ColorBlend blend) => WithForeground((blend ?? throw new ArgumentNullException(nameof(blend))).Color);
+
+	/// <summary>
+	/// The layer in a reader's theme: a foreground that is a <see cref="ColorBlend"/> worked out again with the colours
+	/// <paramref name="tones"/> gives. The same layer when it has none.
+	/// </summary>
+	IColorMarkup Toned(Func<ThemeRole, IColorMarkup?> tones) => this;
 }
 
 /// <summary>The space a <see cref="ColorGradient"/> blends its colours in.</summary>
@@ -150,7 +162,8 @@ public sealed record ColorGradient(ImmutableArray<IColorMarkup> Stops, GradientS
 	/// <summary>
 	/// <paramref name="text"/> drawn in the colour at <paramref name="position"/>, with the layer of the stop
 	/// nearest it, so a format that cannot show the blend can fall back to that stop's own colour; the text
-	/// unchanged when the gradient has no colour.
+	/// unchanged when the gradient has no colour. Between stops that name a theme colour (<see cref="Roles"/>), the
+	/// layer keeps the blend (<see cref="ColorBlend"/>), so the text can follow each reader's theme.
 	/// </summary>
 	public MarkupText Paint(MarkupText text, double position)
 	{
@@ -160,7 +173,22 @@ public sealed record ColorGradient(ImmutableArray<IColorMarkup> Stops, GradientS
 		var nearest = stops.Length == 1 || !double.IsFinite(position)
 			? stops[0]
 			: stops[(int)Math.Round(Place(position) * (stops.Length - 1))];
-		return MarkupText.Wrap(nearest.WithForeground(At(position)), text);
+		return MarkupText.Wrap(BlendAt(position) is { } blend ? nearest.WithForeground(blend) : nearest.WithForeground(At(position)), text);
+	}
+
+	/// <summary>The blend at <paramref name="position"/>, or null when no theme colour is in it.</summary>
+	private ColorBlend? BlendAt(double position)
+	{
+		if (!HasRoles) return null;
+		var stops = Colored;
+		var scaled = double.IsFinite(position) ? Place(position) * (stops.Length - 1) : 0;
+		var segment = Math.Clamp((int)scaled, 0, Math.Max(0, stops.Length - 2));
+		var from = stops[segment];
+		var to = stops[Math.Min(segment + 1, stops.Length - 1)];
+		// A thousandth is finer than the eye tells apart, and short to store.
+		var amount = Math.Round(scaled - segment, 3);
+		var themed = (from.Role is not null && amount < 1) || (to.Role is not null && amount > 0);
+		return themed ? new ColorBlend(from.Color, to.Color, amount, Space) { FromRole = from.Role, ToRole = to.Role } : null;
 	}
 
 	/// <summary>
@@ -277,12 +305,13 @@ public sealed record ColorGradient(ImmutableArray<IColorMarkup> Stops, GradientS
 	}
 
 	/// <summary>The stops' colours for a page: a stop that names a theme colour as its CSS variable, its own colour the fallback.</summary>
-	private string[] CssColors => [.. (Stops.IsDefault ? [] : Stops)
+	private string[] CssColors => [.. Colored.Select(stop => ColorBlend.Css(stop.Color, stop.Role))];
+
+	/// <summary>The stops with a known colour, each with the theme colour it names.</summary>
+	private (RgbColor Color, ThemeRole? Role)[] Colored => [.. (Stops.IsDefault ? [] : Stops)
 		.Select((stop, i) => (stop.Foreground, Role: !Roles.IsDefault && i < Roles.Length ? Roles[i] : null))
 		.Where(stop => stop.Foreground is not null)
-		.Select(stop => stop.Role is { } role
-			? $"var(--ms-tone-{ThemePalette.RoleName(role)}, {stop.Foreground!.Value.ToHex()})"
-			: stop.Foreground!.Value.ToHex())];
+		.Select(stop => (stop.Foreground!.Value, stop.Role))];
 
 	/// <summary>Whether any stop names a theme colour (<see cref="Roles"/>).</summary>
 	public bool HasRoles => !Roles.IsDefault && Roles.Any(role => role is not null);

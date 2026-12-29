@@ -108,3 +108,7 @@ MarkupString.Ansi.Decoding.PicturesPlugin.Cache.get -> MarkupString.Ansi.Decodin
 MarkupString.Ansi.Decoding.PicturesPlugin.PicturesPlugin(MarkupString.Ansi.Decoding.IPictureCache? cache) -> void
 static MarkupString.Ansi.Decoding.PictureDecoding.WithPictures(this MarkupString.Decoding.DecoderRegistry! registry, MarkupString.Ansi.Decoding.IPictureCache! cache) -> MarkupString.Decoding.DecoderRegistry!
 static MarkupString.Ansi.TerminalProfile.MudForge.get -> MarkupString.Ansi.TerminalProfile!
+MarkupString.Ansi.AnsiColor.Rgb.Blend.get -> MarkupString.ColorBlend?
+MarkupString.Ansi.AnsiColor.Rgb.Blend.init -> void
+MarkupString.Ansi.AnsiMarkup.Toned(System.Func<MarkupString.ThemeRole, MarkupString.IColorMarkup?>! tones) -> MarkupString.IColorMarkup!
+MarkupString.Ansi.AnsiMarkup.WithForeground(MarkupString.ColorBlend! blend) -> MarkupString.IColorMarkup!

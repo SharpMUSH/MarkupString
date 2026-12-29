@@ -54,15 +54,51 @@ public sealed record AnsiMarkup(AnsiStyle Style) : IColorMarkup, IAnsiStyleSourc
 	/// Everything else about the style is kept, and the colour this layer had is what a client with only
 	/// the sixteen standard colours is sent (<see cref="AnsiStyle.StandardForeground"/>).
 	/// </remarks>
-	public IColorMarkup WithForeground(RgbColor color) =>
+	public IColorMarkup WithForeground(RgbColor color) => WithForeground(new AnsiColor.Rgb(color.R, color.G, color.B));
+
+	/// <inheritdoc/>
+	/// <remarks>The blend is kept on the colour (<see cref="AnsiColor.Rgb.Blend"/>).</remarks>
+	public IColorMarkup WithForeground(ColorBlend blend)
+	{
+		ArgumentNullException.ThrowIfNull(blend);
+		return WithForeground(Blended(blend));
+	}
+
+	private AnsiMarkup WithForeground(AnsiColor.Rgb color) =>
 		this with
 		{
 			Style = Style with
 			{
-				Foreground = new AnsiColor.Rgb(color.R, color.G, color.B),
+				Foreground = color,
 				StandardForeground = Style.StandardForeground ?? Style.Foreground,
 			}
 		};
+
+	/// <inheritdoc/>
+	/// <remarks>
+	/// The colour a client with only the sixteen standard colours is sent becomes the theme's for the nearer end of the
+	/// blend.
+	/// </remarks>
+	public IColorMarkup Toned(Func<ThemeRole, IColorMarkup?> tones)
+	{
+		ArgumentNullException.ThrowIfNull(tones);
+		if (Style.Foreground is not AnsiColor.Rgb { Blend: { } blend }) return this;
+		var nearest = blend.NearestRole is { } role ? (tones(role) as AnsiMarkup)?.Style : null;
+		return this with
+		{
+			Style = Style with
+			{
+				Foreground = Blended(blend.Toned(tones)),
+				StandardForeground = nearest?.StandardForeground ?? nearest?.Foreground ?? Style.StandardForeground,
+			}
+		};
+	}
+
+	private static AnsiColor.Rgb Blended(ColorBlend blend)
+	{
+		var color = blend.Color;
+		return new AnsiColor.Rgb(color.R, color.G, color.B) { Blend = blend };
+	}
 
 	/// <inheritdoc/>
 	/// <remarks>This layer is terminal formatting and nothing else, so it folds in every format.</remarks>
