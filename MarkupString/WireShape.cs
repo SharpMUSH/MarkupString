@@ -70,7 +70,8 @@ internal static class WireShape
 			for (var layer = 0; layer < from.GetArrayLength(); layer++)
 			{
 				var target = from[layer].ValueKind == JsonValueKind.Object && to[layer].ValueKind == JsonValueKind.Number
-					? shared[to[layer].GetInt32()]
+						&& shared.ValueKind == JsonValueKind.Array && to[layer].TryGetInt32(out var index) && index >= 0 && index < shared.GetArrayLength()
+					? shared[index]
 					: to[layer];
 				if (Lost(from[layer], target, $"{at}/{layer}") is { } lost) return lost;
 			}

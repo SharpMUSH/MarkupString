@@ -66,6 +66,23 @@ public class WireCompatibilityTests
 	}
 
 	[Test]
+	[Arguments("""{"t":"x","s":[{"k":"future","payload":7}]}""", MarkupReadStatus.Unsupported)]
+	[Arguments("""{"t":"x","s":7}""", MarkupReadStatus.Damaged)]
+	public async Task SharedLayersWithNoPalette_AreReported(string json, MarkupReadStatus status)
+		=> await Assert.That(MarkupTextSerializer.Inspect(json, Registry).Status).IsEqualTo(status);
+
+	/// <summary>A game's own layer may use the names <c>"p"</c> and <c>"s"</c> for something else.</summary>
+	[Test]
+	[Arguments("""{"p":[[0]],"s":7}""")]
+	[Arguments("""{"p":[[4]],"s":[]}""")]
+	public async Task LayerThatWritesAnUnusableReference_IsReportedAsALoss(string written)
+	{
+		using var read = JsonDocument.Parse("""{"p":[[{"a":1}]]}""");
+		using var wrote = JsonDocument.Parse(written);
+		await Assert.That(WireShape.Lost(read.RootElement, wrote.RootElement, ignore: null, "game")).IsNotNull();
+	}
+
+	[Test]
 	[Arguments("\"s\":7", MarkupReadStatus.Damaged)]
 	[Arguments("\"s\":[]", MarkupReadStatus.Damaged)]
 	[Arguments("\"s\":[null]", MarkupReadStatus.Damaged)]

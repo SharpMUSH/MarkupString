@@ -443,6 +443,11 @@ public static class MarkupTextSerializer
 				|| !hasCover || coverElement.ValueKind != JsonValueKind.Array)
 		{
 			if (hasPalette || hasCover) check?.Damage("\"p\" and \"r\" are not both arrays, so the text reads without its markup.");
+			if (check is not null && root.TryGetProperty("s", out var unused))
+			{
+				if (unused.ValueKind != JsonValueKind.Array) check.Damage($"\"s\" is {Describe(unused)}, not an array.");
+				else check.Loss("\"s\" is not used without \"p\" and \"r\" and would not be written back.");
+			}
 			return MarkupText.Plain(text);
 		}
 
