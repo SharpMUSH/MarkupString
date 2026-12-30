@@ -647,8 +647,8 @@ coloured, and colour a piece sets itself still wins. Nothing is coloured by defa
 A `ThemePalette` names its colours by what they are for (`ThemeRole`: background, surface,
 foreground, primary, secondary, tertiary, muted, success, warning, error, info, subtle, link and
 highlight), and `ToTheme` maps them onto the parts: borders and gauge bars primary, titles secondary and
-bold, labels secondary, bullets tertiary, headings primary and bold, guides and separators muted,
-stripes on the surface. The ANSI package does the painting:
+bold, labels secondary, bullets tertiary, headings primary and bold (or in the palette's own `heading`
+colour, where it sets one), guides and separators muted, stripes on the surface. The ANSI package does the painting:
 
 ```csharp
 var sheet = character.Bordered(MarkupText.Plain("Ann")).Themed(ThemePalette.Preset("nord")!.ToLayoutTheme());
@@ -697,7 +697,8 @@ guide, the bullet, a gauge's pieces, the field separator and the rule under tabl
 it is `look`:
 `{"preset":"nord","look":{"border":"double","corners":["❖","❖","❖","❖"],"edge":"═","title":["╡ ","  ╞"],"bullet":"❧","gauge":["[","█","░","]"]}}`.
 Corners and the side are one column wide, the edge is a pattern repeated along the top, the bottom
-and a rule, and no piece may hold a control character; a look that breaks one of these is refused
+and a rule. A `side` of `""` draws boxes without sides: a line above, a line below and dividers, each
+the whole width of the box. No piece may hold a control character; a look that breaks one of these is refused
 with the reason, never drawn.
 A look given with a preset changes only what it names; `"look":null` drops the preset's. A reader
 whose client has only ASCII gets the ASCII form of each piece.

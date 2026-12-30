@@ -398,6 +398,8 @@ internal static partial class LayoutHtml
 		html.Write("<fieldset class=\"ms-box ms-border-");
 		html.Write(Css(border.Name));
 		if (sectioned) html.Write(" ms-sectioned");
+		// A border whose sides were taken away keeps its lines above, below and between.
+		if (border.Name != BorderStyle.None.Name && border.Left.Length == 0 && border.Right.Length == 0) html.Write(" ms-open");
 		if (tinted) html.Write(" ms-box-tinted");
 		// A box round nothing but a picture fits it: no padding, and no wider than the picture.
 		if (frame.Body is Figure { Float: FigureFloat.None, Beside: null } figure && html.AllowsImage(figure.Image.Source))

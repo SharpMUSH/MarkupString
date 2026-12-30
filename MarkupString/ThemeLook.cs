@@ -30,7 +30,10 @@ public sealed record ThemeLook
 	/// <summary>The top and bottom edges and a rule's line, a pattern repeated along them: <c>"━╸"</c>.</summary>
 	public string? Edge { get; init; }
 
-	/// <summary>The left and right sides, one column wide.</summary>
+	/// <summary>
+	/// The left and right sides, one column wide, or empty for a box without sides: a line above, a line below
+	/// and dividers as wide as they are. The corners then run on with the lines unless they are set too.
+	/// </summary>
 	public string? Side { get; init; }
 
 	/// <summary>Before a title set into a box's edge or a rule, joining it to the line: <c>"╡ ❖ "</c>.</summary>
@@ -102,28 +105,41 @@ public sealed record ThemeLook
 		};
 	}
 
-	private BorderStyle BorderOf(BorderStyle preset) => preset with
+	private BorderStyle BorderOf(BorderStyle border)
 	{
-		TitleOpen = TitleOpen is null ? preset.TitleOpen : MarkupText.Plain(TitleOpen),
-		TitleClose = TitleClose is null ? preset.TitleClose : MarkupText.Plain(TitleClose),
-		TopLeft = TopLeft is null ? preset.TopLeft : MarkupText.Plain(TopLeft),
-		TopRight = TopRight is null ? preset.TopRight : MarkupText.Plain(TopRight),
-		BottomLeft = BottomLeft is null ? preset.BottomLeft : MarkupText.Plain(BottomLeft),
-		BottomRight = BottomRight is null ? preset.BottomRight : MarkupText.Plain(BottomRight),
-		Top = Edge is null ? preset.Top : MarkupText.Plain(Edge),
-		Bottom = Edge is null ? preset.Bottom : MarkupText.Plain(Edge),
-		Left = Side is null ? preset.Left : MarkupText.Plain(Side),
-		Right = Side is null ? preset.Right : MarkupText.Plain(Side),
-	};
+		// Without sides nothing meets a corner or the end of a divider, so the lines run the whole way across.
+		var preset = Side is not "" ? border : border with
+		{
+			TopLeft = MarkupText.Empty,
+			TopRight = MarkupText.Empty,
+			BottomLeft = MarkupText.Empty,
+			BottomRight = MarkupText.Empty,
+			TeeLeft = MarkupText.Empty,
+			TeeRight = MarkupText.Empty,
+		};
+		return preset with
+		{
+			TitleOpen = TitleOpen is null ? preset.TitleOpen : MarkupText.Plain(TitleOpen),
+			TitleClose = TitleClose is null ? preset.TitleClose : MarkupText.Plain(TitleClose),
+			TopLeft = TopLeft is null ? preset.TopLeft : MarkupText.Plain(TopLeft),
+			TopRight = TopRight is null ? preset.TopRight : MarkupText.Plain(TopRight),
+			BottomLeft = BottomLeft is null ? preset.BottomLeft : MarkupText.Plain(BottomLeft),
+			BottomRight = BottomRight is null ? preset.BottomRight : MarkupText.Plain(BottomRight),
+			Top = Edge is null ? preset.Top : MarkupText.Plain(Edge),
+			Bottom = Edge is null ? preset.Bottom : MarkupText.Plain(Edge),
+			Left = Side is null ? preset.Left : MarkupText.Plain(Side),
+			Right = Side is null ? preset.Right : MarkupText.Plain(Side),
+		};
+	}
 
 	private static MarkupText? Piece(string? text) => text is null ? null : MarkupText.Plain(text);
 
 	/// <summary>
 	/// Reads a look from JSON: <c>border</c> and <c>guide</c> as preset names, <c>corners</c> as
-	/// <c>[top-left, top-right, bottom-left, bottom-right]</c> and <c>side</c>, each one column wide,
-	/// <c>edge</c> as a pattern, <c>title</c> as <c>[open, close]</c>, <c>gauge</c> as
+	/// <c>[top-left, top-right, bottom-left, bottom-right]</c> and <c>side</c>, each one column wide (or an
+	/// empty <c>side</c> for boxes without sides), <c>edge</c> as a pattern, <c>title</c> as <c>[open, close]</c>, <c>gauge</c> as
 	/// <c>[open, filled, empty, close]</c>, and <c>bullet</c>, <c>separator</c> and <c>rule</c> as text.
-	/// No piece may hold a control character, and every piece but the separator takes up some width.
+	/// No piece may hold a control character, and every piece but the side and the separator takes up some width.
 	/// </summary>
 	public static bool TryRead(JsonElement element, out ThemeLook? look, out string? error)
 	{
@@ -174,9 +190,9 @@ public sealed record ThemeLook
 					result = result with { Edge = value.GetString() };
 					break;
 				case "side":
-					if (value.ValueKind != JsonValueKind.String || !OneColumn(value.GetString()!))
+					if (value.ValueKind != JsonValueKind.String || value.GetString() is not "" && !OneColumn(value.GetString()!))
 					{
-						error = "side is one column wide";
+						error = "side is one column wide, or empty for none";
 						return false;
 					}
 					result = result with { Side = value.GetString() };
