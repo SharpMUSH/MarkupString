@@ -6,7 +6,8 @@ namespace MarkupString.Layout;
 /// Rows under column headings. Columns grow to fit their widest cell; when the table is too wide, the
 /// columns that may wrap give way first, then the least important columns are left out, and when
 /// even one column will not fit each row becomes a card of labelled values. When it is narrower than
-/// its width, the columns that <see cref="TableColumn.Grow"/> share what is left, so the table fills it.
+/// its width, the columns that <see cref="TableColumn.Grow"/> share what is left, so the table fills it;
+/// with <see cref="Fill"/>, every column shares it when none is named to.
 /// </summary>
 /// <param name="Columns">The columns, in order.</param>
 /// <param name="Rows">The rows, a cell per column; a short row is padded with empty cells. A cell's text takes its column's alignment unless it sets its own.</param>
@@ -55,6 +56,16 @@ public sealed record Table(ImmutableArray<TableColumn> Columns, ImmutableArray<I
 	/// beside the second where both fit. A reader too narrow for that many gets as many as fit; a screen reader, one.
 	/// </summary>
 	public int Sets { get; init; } = 1;
+
+	/// <summary>Whether the columns share the width left over when none of them has a <see cref="TableColumn.Grow"/> of its own.</summary>
+	public bool Fill { get; init; }
+
+	/// <summary>Whether the table takes all the width it is given.</summary>
+	public bool FillsWidth => Fill || (!Columns.IsDefault && Columns.Any(column => column.Grow > 0));
+
+	/// <summary>As wide as its columns need, not as wide as <see cref="Fill"/> stretches them.</summary>
+	public override BlockMeasure Measure(LayoutContext context, int width) =>
+		Fill ? (this with { Fill = false }).Measure(context, width) : base.Measure(context, width);
 
 	/// <summary>Cells between two sets of rows side by side.</summary>
 	public const int SetGap = 4;
@@ -126,7 +137,8 @@ public sealed record Table(ImmutableArray<TableColumn> Columns, ImmutableArray<I
 	{
 		var each = (AllRows.Length + sets - 1) / sets;
 		// Every set as wide as the whole table needs, so the columns line up from one set to the next.
-		var setWidth = Math.Min((this with { Sets = 1 }).Measure(context, width).Natural, (width - (sets - 1) * SetGap) / sets);
+		var share = (width - (sets - 1) * SetGap) / sets;
+		var setWidth = Fill ? share : Math.Min((this with { Sets = 1 }).Measure(context, width).Natural, share);
 		var widths = (this with { Sets = 1 }).ColumnWidths(context, setWidth);
 		var aligned = widths.IsEmpty ? Columns : Columns.Select((column, c) => column with { Min = Math.Max(column.Min, widths[c]) }).ToImmutableArray();
 		var drawn = Enumerable.Range(0, sets)
@@ -194,15 +206,18 @@ public sealed record Table(ImmutableArray<TableColumn> Columns, ImmutableArray<I
 
 	/// <summary>
 	/// <paramref name="spare"/> cells shared among the shown columns that grow, by their
-	/// <see cref="TableColumn.Grow"/> shares; the cells a share rounds away go to the first of them.
+	/// <see cref="TableColumn.Grow"/> shares, or evenly among them all when none grows and the table is to
+	/// <see cref="Fill"/>; the cells a share rounds away go to the first of them.
 	/// None grows past its <see cref="TableColumn.Max"/>.
 	/// </summary>
 	private int[] Spread(int[] widths, List<int> shown, int spare)
 	{
-		var growing = shown.Where(c => Columns[c].Grow > 0).ToList();
-		var shares = growing.Sum(c => Columns[c].Grow);
+		var even = Fill && !shown.Any(c => Columns[c].Grow > 0);
+		int Share(int c) => even ? 1 : Columns[c].Grow;
+		var growing = shown.Where(c => Share(c) > 0).ToList();
+		var shares = growing.Sum(Share);
 		if (spare <= 0 || shares == 0) return widths;
-		var added = growing.ToDictionary(c => c, c => spare * Columns[c].Grow / shares);
+		var added = growing.ToDictionary(c => c, c => spare * Share(c) / shares);
 		added[growing[0]] += spare - added.Values.Sum();
 		foreach (var c in growing)
 			widths[c] = Columns[c].Max > 0 ? Math.Min(widths[c] + added[c], Math.Max(widths[c], Columns[c].Max)) : widths[c] + added[c];

@@ -108,6 +108,35 @@ public class WidgetLayoutTests
 		});
 
 	[Test]
+	public async Task Grid_ThatFills_SpreadsItsColumns()
+		=> await Assert.That(Lines(new Grid(Names) { Fill = true }, 36)).IsEquivalentTo(new[]
+		{
+			"Mannaz      Ilse        Bram",
+			"Raya        Quill",
+			"Tomas       Ottoline",
+		});
+
+	[Test]
+	public async Task Table_ThatFills_SharesTheWidthEvenly()
+	{
+		var table = new Table([new(P("Name")), new(P("Idle")) { Alignment = Alignment.Right }], [[P("Raya"), P("5m")]]) { Fill = true };
+		await Assert.That(Lines(table, 20)).IsEquivalentTo(new[]
+		{
+			"Name            Idle",
+			"────────────────────",
+			"Raya              5m",
+		});
+		await Assert.That(Lines(table with { Columns = [new(P("Name")) { Grow = 1 }, new(P("Idle"))] }, 20)[2]).IsEqualTo("Raya            5m");
+	}
+
+	[Test]
+	public async Task ATableThatFills_LeavesRoomBesideIt()
+	{
+		var table = new Table([new(P("A"))], [[P("x")]]) { Fill = true };
+		await Assert.That(Lines(new Flex([new Sized(table) { Basis = BlockSize.Auto }, new Sized(P("beside")) { Basis = BlockSize.Auto }]), 30)[0]).Contains("beside");
+	}
+
+	[Test]
 	public async Task Grid_InHtml_IsAColumnedList()
 		=> await Assert.That(BlockLayout.Build(new Grid(Names), 32).Render(MarkupFormat.Html, Registry))
 			.Contains("<ul class=\"ms-grid ms-down\" style=\"columns:8ch;column-gap:2ch\"><li class=\"ms-grid-item\">Mannaz</li>");
@@ -352,7 +381,7 @@ public class WidgetLayoutTests
 		[
 			new Gauge(2.5, 10) { Label = P("XP"), Filled = red, Show = GaugeShow.Value, BarWidth = 6 },
 			List(BulletStyle.Alpha, 2, "one", "two"),
-			new Grid(Names) { Gap = 3, Across = true },
+			new Grid(Names) { Gap = 3, Across = true, Fill = true },
 			Who() with { Separator = P(" | "), HeaderRule = P("=") },
 		]);
 		var text = BlockLayout.Build(node, 60);

@@ -136,8 +136,8 @@ public enum BulletStyle
 }
 
 /// <summary>
-/// Short items in as many columns as fit, every column as wide as the widest item, filled down each
-/// column first — the way <c>ls</c> lists files, and a name-only who list wants.
+/// Short items in as many columns as fit, every column as wide as the widest item, or wider with <see cref="Fill"/>,
+/// filled down each column first — the way <c>ls</c> lists files, and a name-only who list wants.
 /// </summary>
 /// <param name="Items">The items.</param>
 public sealed record Grid(ImmutableArray<MarkupText> Items) : Block
@@ -152,6 +152,13 @@ public sealed record Grid(ImmutableArray<MarkupText> Items) : Block
 	/// <summary>Fill along each row first instead.</summary>
 	public bool Across { get; init; }
 
+	/// <summary>Whether the columns share the width they leave over, so they reach across all of it.</summary>
+	public bool Fill { get; init; }
+
+	/// <summary>As wide as its columns need, not as wide as <see cref="Fill"/> stretches them.</summary>
+	public override BlockMeasure Measure(LayoutContext context, int width) =>
+		Fill ? (this with { Fill = false }).Measure(context, width) : base.Measure(context, width);
+
 	/// <inheritdoc/>
 	public override void Draw(LayoutContext context, int width, IList<MarkupText> lines)
 	{
@@ -161,6 +168,7 @@ public sealed record Grid(ImmutableArray<MarkupText> Items) : Block
 		var columns = Math.Max(1, (width + gap) / (cell + gap));
 		var rows = (Items.Length + columns - 1) / columns;
 		columns = (Items.Length + rows - 1) / rows;
+		if (Fill) cell = Math.Max(cell, (width - gap * (columns - 1)) / columns);
 		var spacer = BlockText.Blank(gap);
 		var parts = new List<MarkupText>(columns * 2);
 		for (var row = 0; row < rows; row++)

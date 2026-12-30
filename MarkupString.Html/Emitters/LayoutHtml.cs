@@ -924,7 +924,7 @@ internal static partial class LayoutHtml
 	private static void Table(Table table, HtmlLayoutWriter html)
 	{
 		var columns = table.Columns.IsDefault ? [] : table.Columns;
-		var fills = columns.Any(column => column.Grow > 0);
+		var fills = table.FillsWidth;
 		var sorted = table.SortedBy is > 0 and var by && by <= columns.Length ? by - 1 : -1;
 		var rows = sorted >= 0 ? SortRows(table, sorted).ToList() : table.Rows.IsDefault ? [] : table.Rows.ToList();
 		var sets = Math.Clamp(table.Sets, 1, Math.Max(1, rows.Count));
@@ -1037,7 +1037,9 @@ internal static partial class LayoutHtml
 	{
 		var shown = Enumerable.Range(0, widths.Length).Where(c => widths[c] > 0).ToList();
 		if (shown.Count == 0) return;
-		bool Grows(int c) => c < columns.Length && columns[c].Grow > 0;
+		// A table that fills with no column named to grow shares the width among them all.
+		var even = !columns.Any(column => column.Grow > 0);
+		bool Grows(int c) => c < columns.Length && (even || columns[c].Grow > 0);
 		var table = shown.Sum(c => widths[c]) + CellPadding * (shown.Count - 1);
 		var kept = shown.Where(c => !Grows(c)).Sum(c => widths[c] + CellPadding);
 		var growing = shown.Where(Grows).ToList();
