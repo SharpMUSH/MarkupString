@@ -50,7 +50,7 @@ public enum ThemeRole
 	/// <summary>Body text, measured against the background.</summary>
 	Foreground,
 
-	/// <summary>The main accent: borders, headings, gauge bars.</summary>
+	/// <summary>The main accent: borders, gauge bars, and table headings where <see cref="Heading"/> is unset.</summary>
 	Primary,
 
 	/// <summary>Titles and labels.</summary>
@@ -106,6 +106,9 @@ public enum ThemeRole
 
 	/// <summary>Pink, as this theme draws it.</summary>
 	Pink,
+
+	/// <summary>Table headings. Unset, they are in <see cref="Primary"/>.</summary>
+	Heading,
 }
 
 /// <summary>How <see cref="ThemePalette.ToTheme"/> asks for a colour to be painted.</summary>
@@ -234,7 +237,7 @@ public sealed record ThemePalette
 
 	/// <summary>
 	/// The palette as the colours of a layout's parts: borders in the primary colour, titles in the
-	/// secondary one and bold, labels secondary, bullets tertiary, headings primary and bold, gauge bars
+	/// secondary one and bold, labels secondary, bullets tertiary, headings in their own or else primary and bold, gauge bars
 	/// primary, guides, separators, the rule under headings and a gauge's empty part muted, and the
 	/// stripes of a striped table or list on the surface.
 	/// </summary>
@@ -247,7 +250,7 @@ public sealed record ThemePalette
 		{
 			BorderColor = Part(ThemeRole.Primary),
 			TitleColor = Part(ThemeRole.Secondary, ThemePaint.Bold),
-			HeadingColor = Part(ThemeRole.Primary, ThemePaint.Bold),
+			HeadingColor = Part(ThemeRole.Heading, ThemePaint.Bold) ?? Part(ThemeRole.Primary, ThemePaint.Bold),
 			LabelColor = Part(ThemeRole.Secondary),
 			BulletColor = Part(ThemeRole.Tertiary),
 			GaugeFilledColor = Part(ThemeRole.Primary),

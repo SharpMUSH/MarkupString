@@ -58,7 +58,7 @@ public class ThemeTests
 
 		await Assert.That(palette.Check()).IsEmpty();
 		await Assert.That(palette.Mode).IsEqualTo(mode);
-		foreach (var role in Enum.GetValues<ThemeRole>()) await Assert.That(palette[role]).IsNotNull();
+		foreach (var role in Enum.GetValues<ThemeRole>().Where(role => role != ThemeRole.Heading)) await Assert.That(palette[role]).IsNotNull();
 	}
 
 	public static IEnumerable<Func<(ThemeHarmony, ThemeMode)>> Harmonies() =>
@@ -71,7 +71,7 @@ public class ThemeTests
 	{
 		var palette = ThemePalette.Generate(Hex("#5e81ac"), ThemeHarmony.Triadic, ThemeMode.Light, contrast: 1);
 
-		foreach (var role in Enum.GetValues<ThemeRole>().Where(role => role is not (ThemeRole.Background or ThemeRole.Surface or ThemeRole.Highlight)))
+		foreach (var role in Enum.GetValues<ThemeRole>().Where(role => role is not (ThemeRole.Background or ThemeRole.Surface or ThemeRole.Highlight or ThemeRole.Heading)))
 			await Assert.That(ColorMath.Contrast(palette[role]!.Value.Resolved, palette.BackgroundColor)).IsGreaterThanOrEqualTo(7);
 	}
 
@@ -127,8 +127,9 @@ public class ThemeTests
 	public async Task EveryPreset_SetsEveryRole()
 	{
 		var missing = ThemePalette.Presets.SelectMany(palette => Enum.GetValues<ThemeRole>().Where(role => palette[role] is null).Select(role => $"{palette.Name}.{role}"));
-		// The terminal preset stripes nothing, leaving the client's own background alone.
-		await Assert.That(missing).IsEquivalentTo(["terminal.Surface"]);
+		// The terminal preset stripes nothing, leaving the client's own background alone, and every preset's headings
+		// follow its primary colour.
+		await Assert.That(missing.Where(role => !role.EndsWith(".Heading", StringComparison.Ordinal))).IsEquivalentTo(["terminal.Surface"]);
 	}
 
 	[Test]
@@ -222,7 +223,7 @@ public class ThemeTests
 	[Arguments("\"nowhere\"", "no theme named 'nowhere'")]
 	[Arguments("""{"seed":"blue"}""", "seed is a colour like #7aa2f7")]
 	[Arguments("""{"seed":"#123456","preset":"nord"}""", "use one of preset, base16 and seed")]
-	[Arguments("""{"colors":{"accent":"#fff"}}""", "'accent' is not a role; the roles are background, surface, foreground, primary, secondary, tertiary, muted, success, warning, error, info, subtle, link, highlight, red, orange, yellow, green, cyan, blue, purple, pink")]
+	[Arguments("""{"colors":{"accent":"#fff"}}""", "'accent' is not a role; the roles are background, surface, foreground, primary, secondary, tertiary, muted, success, warning, error, info, subtle, link, highlight, red, orange, yellow, green, cyan, blue, purple, pink, heading")]
 	[Arguments("""{"colors":{"primary":16}}""", "'16' is not a colour: use #rrggbb, a standard colour 0 to 15, or {\"rgb\":..,\"slot\":..}")]
 	[Arguments("""{"border":"red"}""", "a theme has no 'border'")]
 	public async Task Json_SaysWhatIsWrong(string json, string error)
@@ -492,6 +493,47 @@ public class ThemeTests
 	}
 
 	[Test]
+	public async Task ALookWithoutSides_DrawsLinesTheWholeWayAcross()
+	{
+		ThemePalette.TryParse("""{"look":{"border":"double","side":""}}""", out var palette, out _);
+		var theme = palette!.ToLayoutTheme();
+		var box = new Stack([P("One").ToBlock(), new Rule { Title = P("Mid") }, P("Two").ToBlock(), new Rule(), P("Three").ToBlock()]).Bordered(P("Top"));
+		var text = BlockLayout.Build(box.Themed(theme), 20).ToPlainText();
+		var ascii = BlockLayout.Build(box.Themed(theme), 20, context: new LayoutContext { AsciiOnly = true }).ToPlainText();
+		var html = BlockLayout.Build(box.Themed(theme), 20).Render(MarkupFormat.Html, Registry);
+		ThemePalette.TryParse(palette!.ToJson(), out var again, out _);
+
+		await Assert.That(string.Join("\n", text.Split('\n').Select(line => line.TrimEnd()))).IsEqualTo(string.Join("\n",
+			"═══════╡ Top ╞══════", " One", "═══════╡ Mid ╞══════", " Two", "════════════════════", " Three", "════════════════════"));
+		await Assert.That(ascii.Split('\n')[^1]).IsEqualTo("====================");
+		await Assert.That(html).Contains("ms-box ms-border-double ms-sectioned ms-open");
+		await Assert.That(again!.Look).IsEqualTo(palette!.Look);
+	}
+
+	[Test]
+	public async Task AJoinedRowInABoxWithoutSides_IsAnOrdinaryRowInTextAndHtml()
+	{
+		ThemePalette.TryParse("""{"look":{"border":"double","side":""}}""", out var palette, out _);
+		var row = new Flex([P("One").ToBlock(), P("Two").ToBlock()]) { Join = true };
+		var layout = BlockLayout.Build(new Stack([row]).Bordered(P("Top")).Themed(palette!.ToLayoutTheme()), 20);
+		var html = layout.Render(MarkupFormat.Html, Registry);
+
+		await Assert.That(layout.ToPlainText()).DoesNotContain("║");
+		await Assert.That(html).Contains("ms-open").And.DoesNotContain("ms-joined");
+	}
+
+	[Test]
+	public async Task HeadingsHaveTheirOwnColour_OrThePrimaryOne()
+	{
+		ThemePalette.TryParse("""{"colors":{"primary":5,"heading":2}}""", out var own, out _);
+		ThemePalette.TryParse("""{"colors":{"primary":5}}""", out var none, out _);
+
+		await Assert.That(own!.ToLayoutTheme().HeadingColor).IsEqualTo(AnsiTheme.Paint(ThemeColor.Standard(2), ThemePaint.Bold));
+		await Assert.That(own!.ToLayoutTheme().BorderColor).IsEqualTo(AnsiTheme.Paint(ThemeColor.Standard(5)));
+		await Assert.That(none!.ToLayoutTheme().HeadingColor).IsEqualTo(AnsiTheme.Paint(ThemeColor.Standard(5), ThemePaint.Bold));
+	}
+
+	[Test]
 	[Arguments("""{"look":{"border":"wavy"}}""", "border is one of none, ascii, mush, single, double, heavy, rounded")]
 	[Arguments("""{"look":{"gauge":["[","#"]}}""", "gauge is [open, filled, empty, close]")]
 	[Arguments("""{"look":{"sparkle":"*"}}""", "a look has no 'sparkle'")]
@@ -501,7 +543,7 @@ public class ThemeTests
 	[Arguments("""{"look":{"title":["\n","x"]}}""", "title is [open, close]")]
 	[Arguments("""{"look":{"corners":["+","+","+","++"]}}""", "corners is [top-left, top-right, bottom-left, bottom-right], each one column wide")]
 	[Arguments("""{"look":{"corners":["界","+","+","+"]}}""", "corners is [top-left, top-right, bottom-left, bottom-right], each one column wide")]
-	[Arguments("""{"look":{"side":"||"}}""", "side is one column wide")]
+	[Arguments("""{"look":{"side":"||"}}""", "side is one column wide, or empty for none")]
 	[Arguments("""{"look":{"edge":"\t"}}""", "edge is text")]
 	public async Task ABadLook_SaysWhy(string json, string error)
 	{

@@ -10,6 +10,11 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- A theme's look can leave out the sides of its boxes: `"look":{"side":""}` draws a line above, a line below and
+  dividers, each the whole width of the box. On a page such a box has the class `ms-open`.
+
+- `ThemeRole.Heading`: a colour for table headings apart from the borders. Unset, headings keep the primary colour.
+
 - `Grid.Fill` and `Table.Fill`: the columns share the width they leave over, so a short list or a narrow table reaches
   across all of it. A column with a `Grow` of its own still takes the spare width first. Both are off unless set.
 
