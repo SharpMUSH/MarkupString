@@ -511,6 +511,18 @@ public class ThemeTests
 	}
 
 	[Test]
+	public async Task AJoinedRowInABoxWithoutSides_IsAnOrdinaryRowInTextAndHtml()
+	{
+		ThemePalette.TryParse("""{"look":{"border":"double","side":""}}""", out var palette, out _);
+		var row = new Flex([P("One").ToBlock(), P("Two").ToBlock()]) { Join = true };
+		var layout = BlockLayout.Build(new Stack([row]).Bordered(P("Top")).Themed(palette!.ToLayoutTheme()), 20);
+		var html = layout.Render(MarkupFormat.Html, Registry);
+
+		await Assert.That(layout.ToPlainText()).DoesNotContain("║");
+		await Assert.That(html).Contains("ms-open").And.DoesNotContain("ms-joined");
+	}
+
+	[Test]
 	public async Task HeadingsHaveTheirOwnColour_OrThePrimaryOne()
 	{
 		ThemePalette.TryParse("""{"colors":{"primary":5,"heading":2}}""", out var own, out _);

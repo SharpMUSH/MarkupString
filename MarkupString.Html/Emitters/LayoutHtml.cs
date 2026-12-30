@@ -399,7 +399,7 @@ internal static partial class LayoutHtml
 		html.Write(Css(border.Name));
 		if (sectioned) html.Write(" ms-sectioned");
 		// A border whose sides were taken away keeps its lines above, below and between.
-		if (border.Name != BorderStyle.None.Name && border.Left.Length == 0 && border.Right.Length == 0) html.Write(" ms-open");
+		if (border.Name != BorderStyle.None.Name && !HasSides(border)) html.Write(" ms-open");
 		if (tinted) html.Write(" ms-box-tinted");
 		// A box round nothing but a picture fits it: no padding, and no wider than the picture.
 		if (frame.Body is Figure { Float: FigureFloat.None, Beside: null } figure && html.AllowsImage(figure.Image.Source))
@@ -437,8 +437,7 @@ internal static partial class LayoutHtml
 			foreach (var child in children)
 			{
 				if (child is Rule divider) Rule(divider, "ms-divider", divider.Border ?? frame.Border, html);
-				// A joined row draws as panes only where the text does: across a frame with a border, side by side.
-				else if (child is Flex { Join: true, Vertical: false } row && border.Name != BorderStyle.None.Name)
+				else if (child is Flex row && DrawsPanes(row, border))
 					Flex(row, html, border);
 				else html.Block(child);
 			}
@@ -457,6 +456,16 @@ internal static partial class LayoutHtml
 		html.Write("</fieldset>");
 	}
 
+	/// <summary>Whether <paramref name="border"/> has a line down its sides.</summary>
+	private static bool HasSides(BorderStyle border) => border.Left.Length > 0 || border.Right.Length > 0;
+
+	/// <summary>
+	/// Whether <paramref name="row"/> is drawn as panes, as the text draws it: joined, side by side, and in a frame whose
+	/// sides can be the lines between them.
+	/// </summary>
+	private static bool DrawsPanes(Flex row, BorderStyle border) =>
+		row is { Join: true, Vertical: false } && border.Name != BorderStyle.None.Name && HasSides(border);
+
 	/// <summary>
 	/// Whether a box in <paramref name="border"/> is drawn as sections: a double line cannot cross another, so the box
 	/// draws its outer line and each run of content between its dividers, and each pane of a joined row, frames itself
@@ -467,7 +476,7 @@ internal static partial class LayoutHtml
 		border.Name == BorderStyle.Double.Name && children.All(child => child switch
 		{
 			Rule rule => BorderOf(rule.Border ?? border, html).Name == border.Name,
-			Flex { Join: true, Vertical: false } row => (row.Items.IsDefault ? [] : row.Items)
+			Flex row when DrawsPanes(row, border) => (row.Items.IsDefault ? [] : row.Items)
 				.All(item => Layout.Flex.SizeOf(item).Content is not Stack { Children.IsDefault: false } stack
 					|| stack.Children.All(inner => inner is not Rule rule || BorderOf(rule.Border ?? border, html).Name == border.Name)),
 			_ => true,
@@ -482,12 +491,13 @@ internal static partial class LayoutHtml
 		var open = false;
 		foreach (var child in children)
 		{
-			var content = child is not Layout.Rule && child is not Flex { Join: true, Vertical: false };
+			var panes = child is Flex joined && DrawsPanes(joined, border);
+			var content = child is not Layout.Rule && !panes;
 			if (content && !open) html.Write("<div class=\"ms-section\">");
 			if (!content && open) html.Write("</div>");
 			open = content;
 			if (child is Rule divider) Rule(divider, "ms-divider", divider.Border ?? border, html);
-			else if (child is Flex { Join: true, Vertical: false } row) Flex(row, html, border, sectioned: true);
+			else if (panes) Flex((Flex)child, html, border, sectioned: true);
 			else html.Block(child);
 		}
 		if (open) html.Write("</div>");

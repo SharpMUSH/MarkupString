@@ -102,8 +102,6 @@ public static class LayoutCss
 		".ms-box.ms-sectioned > .ms-flex.ms-joined > .ms-item, .ms-box.ms-sectioned > .ms-flex.ms-joined > .ms-item + .ms-item { display: flex; flex-direction: column; gap: 1px; padding: 0; border-left: none; }\n" +
 		".ms-box.ms-sectioned > .ms-flex.ms-joined > .ms-item > .ms-section:last-child { flex-grow: 1; }\n" +
 		".ms-box.ms-open, .ms-box.ms-open.ms-sectioned:has(> .ms-box-bottom), .ms-open > .ms-section { border-inline: none; }\n" +
-		".ms-open > .ms-flex.ms-joined > .ms-item:first-child > .ms-section { border-inline-start: none; }\n" +
-		".ms-open > .ms-flex.ms-joined > .ms-item:last-child > .ms-section { border-inline-end: none; }\n" +
 		".ms-figure-art { margin: 0; font: inherit; white-space: pre; }\n" +
 		".ms-float-left > .ms-figure-image, .ms-float-left > .ms-figure-art { float: left; max-width: 50%; margin: 0 2ch 0.5em 0; }\n" +
 		".ms-float-right > .ms-figure-image, .ms-float-right > .ms-figure-art { float: right; max-width: 50%; margin: 0 0 0.5em 2ch; }\n" +
