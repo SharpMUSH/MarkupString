@@ -10,6 +10,9 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- `Grid.Fill` and `Table.Fill`: the columns share the width they leave over, so a short list or a narrow table reaches
+  across all of it. A column with a `Grow` of its own still takes the spare width first. Both are off unless set.
+
 - Moments in the reader's zone: `TimeMarkup` (`MarkupText.When`) marks text as a moment, written as its zone shows it
   in a style (`Date`, `Time`, `Both`, `Relative`, `Countdown`), a `timefmt()` pattern or a named form (`iso`, `rfc`,
   `short`, `long`), with its own words for a time to come or past (`due in`, `overdue by`). HTML writes a `<time>`

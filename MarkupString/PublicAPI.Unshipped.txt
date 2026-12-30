@@ -1652,3 +1652,10 @@ override MarkupString.ColorBlend.GetHashCode() -> int
 override MarkupString.ColorBlend.ToString() -> string!
 static MarkupString.ColorBlend.operator !=(MarkupString.ColorBlend? left, MarkupString.ColorBlend? right) -> bool
 static MarkupString.ColorBlend.operator ==(MarkupString.ColorBlend? left, MarkupString.ColorBlend? right) -> bool
+MarkupString.Layout.Grid.Fill.get -> bool
+MarkupString.Layout.Grid.Fill.init -> void
+override MarkupString.Layout.Grid.Measure(MarkupString.Layout.LayoutContext! context, int width) -> MarkupString.Layout.BlockMeasure
+MarkupString.Layout.Table.Fill.get -> bool
+MarkupString.Layout.Table.Fill.init -> void
+MarkupString.Layout.Table.FillsWidth.get -> bool
+override MarkupString.Layout.Table.Measure(MarkupString.Layout.LayoutContext! context, int width) -> MarkupString.Layout.BlockMeasure

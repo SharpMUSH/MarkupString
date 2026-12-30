@@ -219,8 +219,9 @@ internal static class LayoutJson
 				w.Texts("it", b.Items.IsDefault ? [] : b.Items);
 				w.Int("g", b.Gap, 2);
 				w.Bool("ac", b.Across);
+				w.Bool("fl", b.Fill);
 			},
-			r => new Grid(r.Texts("it")) { Gap = r.Int("g", 2, 0, 64), Across = r.Bool("ac") }),
+			r => new Grid(r.Texts("it")) { Gap = r.Int("g", 2, 0, 64), Across = r.Bool("ac"), Fill = r.Bool("fl") }),
 		BlockCodec.Create<Table>("table",
 			(b, w) =>
 			{
@@ -244,6 +245,7 @@ internal static class LayoutJson
 				w.Bool("de", b.Descending);
 				w.Bool("fi", b.Filterable);
 				w.Int("st", b.Sets, 1);
+				w.Bool("fl", b.Fill);
 			},
 			r => new Table(
 				r.Array("cols", cr => new TableColumn(cr.Text("h") ?? MarkupText.Empty)
@@ -266,6 +268,7 @@ internal static class LayoutJson
 				Descending = r.Bool("de"),
 				Filterable = r.Bool("fi"),
 				Sets = r.Int("st", 1, 1, 8),
+				Fill = r.Bool("fl"),
 			}),
 		BlockCodec.Create<Aligned>("aligned",
 			(b, w) =>
